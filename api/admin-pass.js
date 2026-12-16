@@ -108,19 +108,21 @@ async function _accessToken(sa) {
   return j && j.access_token ? j.access_token : null;
 }
 
-async function _readUserFields(phone) {
+async function _readDoc(collection, docId) {
   var sa = _sa();
   if (!sa) return null;
   var token = await _accessToken(sa);
   if (!token) return null;
   var projectId = String(process.env.FIREBASE_PROJECT_ID || sa.project_id || '').trim();
   var url = 'https://firestore.googleapis.com/v1/projects/' + projectId +
-            '/databases/(default)/documents/users/' + encodeURIComponent(phone);
+            '/databases/(default)/documents/' + collection + '/' + encodeURIComponent(docId);
   var r = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
   if (!r.ok) return null;
   var j = await r.json();
   return j && j.fields ? j.fields : null;
 }
+
+function _readUserFields(phone) { return _readDoc('users', phone); }
 
 function _boolVal(f) { return !!(f && f.booleanValue === true); }
 function _strVal(f) { return (f && typeof f.stringValue === 'string') ? f.stringValue : ''; }
@@ -151,17 +153,42 @@ function _signTokenFor(claims) {
   return { token: payload + '.' + sig, exp: exp };
 }
 
+/* قائمة الأدمن الفرعي متخزنة في settings/sub_admins كـ JSON string في الحقل data */
+async function _subAdminEntry(phone) {
+  var fields = await _readDoc('settings', 'sub_admins');
+  if (!fields) return null;
+  var raw = _strVal(fields.data);
+  if (!raw) return null;
+  var list = null;
+  try { list = JSON.parse(raw); } catch (e) { return null; }
+  if (!Array.isArray(list)) return null;
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i] || {};
+    if (String(it.phone || '').trim() === String(phone).trim()) return it;
+  }
+  return null;
+}
+
 async function subAdminLogin(phone, password) {
   var fields = await _readUserFields(phone);
-  if (!fields) return { ok: false, error: 'not_found' };
-  if (_boolVal(fields.blocked)) return { ok: false, error: 'blocked' };
-  var isFull = _boolVal(fields.isAdmin);
-  var isSub = _boolVal(fields.isSubAdmin);
-  if (!isFull && !isSub) return { ok: false, error: 'not_admin' };
-  if (!_verifyStored(password, _strVal(fields.password))) return { ok: false, error: 'bad_password' };
-  var t = _signTokenFor({ sub: !!isSub, phone: String(phone) });
-  if (!t) return { ok: false, error: 'no_secret' };
-  return { ok: true, configured: true, token: t.token, exp: t.exp, sub: !!isSub };
+  if (fields && _boolVal(fields.blocked)) return { ok: false, error: 'blocked' };
+  /* ١) أدمن فرعي من settings/sub_admins */
+  var sub = await _subAdminEntry(phone);
+  if (sub && _verifyStored(password, String(sub.password || ''))) {
+    var t1 = _signTokenFor({ sub: true, phone: String(phone) });
+    if (!t1) return { ok: false, error: 'no_secret' };
+    return { ok: true, configured: true, token: t1.token, exp: t1.exp, sub: true };
+  }
+  /* ٢) أدمن كامل متسجل في مستند users */
+  if (fields && _boolVal(fields.isAdmin)) {
+    if (!_verifyStored(password, _strVal(fields.password))) return { ok: false, error: 'bad_password' };
+    var t2 = _signTokenFor({ sub: false, phone: String(phone) });
+    if (!t2) return { ok: false, error: 'no_secret' };
+    return { ok: true, configured: true, token: t2.token, exp: t2.exp, sub: false };
+  }
+  if (!fields && !sub) return { ok: false, error: 'not_found' };
+  if (sub) return { ok: false, error: 'bad_password' };
+  return { ok: false, error: 'not_admin' };
 }
 
 module.exports = async function handler(req, res) {
