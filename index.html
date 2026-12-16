@@ -581,8 +581,9 @@ document.addEventListener('keydown', function(e){
       <input type="search" id="listings-search-input" class="cat-search-input" placeholder="ابحث في الفئة: منطقة، نوع، كود الإعلان..." autocomplete="off" oninput="onListingsSearch(this.value)">
       <button type="button" class="cat-search-clear" id="listings-search-clear" onclick="clearListingsSearch()" aria-label="مسح البحث">✕</button>
     </div>
-    <!-- فلتر السعر -->
-    <div class="price-filter-bar" id="price-filter-bar">
+    <!-- فلتر السعر (مطوي افتراضيًا ورا زرار «فلتر السعر» عشان أول كارت يظهر بدري) -->
+    <button type="button" class="price-filter-toggle" id="price-filter-toggle" aria-expanded="false" onclick="togglePriceFilterBar()">💰 فلتر السعر</button>
+    <div class="price-filter-bar" id="price-filter-bar" style="display:none">
       <div style="font-size:12px;font-weight:700;color:#3d4a5c;margin-bottom:8px">💰 فلتر السعر (ج.م)</div>
       <div class="price-filter-row">
         <input class="price-filter-input" type="number" id="price-min" placeholder="من">

@@ -3694,3 +3694,26 @@ body.ai-fab-dim #ai-fab{ opacity:0 !important; transform:scale(.85) !important; 
 }
 .nc-body .nc-tags{ display:flex; flex-wrap:wrap; gap:6px; width:100%; }
 .nc-body .nc-price{ align-self:flex-start; }
+
+
+/* ══════════ تعديلات ديسمبر ٢٠٢٦ (٢) ══════════ */
+/* أزرار التحكم في نافذة الإعلان: ٤٤px على الأقل (كانت ٣٤ و٣٨) */
+.prop-modal-close{ width:44px !important; height:44px !important; font-size:18px !important; }
+.modal-nav-arrow{ width:44px !important; height:44px !important; }
+.modal-nav-prev{ left:8px !important; }
+.modal-nav-next{ right:8px !important; }
+
+/* الرسائل المؤقتة فوق شريط التنقل السفلي بدل ما تغطيه */
+.toast{ bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* فقاعة المساعد تختفي وقت فتح نافذة الإعلان (كانت بتغطي عنوان الكارت) */
+body.prop-modal-open #ai-fab{ display:none !important; }
+
+/* زرار فلتر السعر (الفلتر مطوي افتراضيًا) */
+.price-filter-toggle{
+  width:100%; display:flex; align-items:center; justify-content:center; gap:6px;
+  background:#fff; border:1.5px solid #e2dccb; color:#0a1628;
+  font-family:'Cairo',sans-serif; font-weight:800; font-size:13px;
+  padding:11px 14px; border-radius:14px; cursor:pointer; margin-bottom:10px;
+}
+.price-filter-toggle.open{ border-color:#0077b6; color:#0077b6; background:#eff6ff; }

@@ -995,8 +995,8 @@ function renderFeaturedAds(){
       else priceUnit = 'ج.م';
     } else { priceUnit = 'ج.م'; }
     var tags = [];
-    if(a.size)       tags.push('<span class="hf-tag hf-tag-blue">'+((a.propType==='apt'||a.propType==='house'||a.propType==='chalet')?a.size+' غرف':a.size+' م²')+'</span>');
-    if(a.aptArea)    tags.push('<span class="hf-tag hf-tag-blue">'+escapeHTML(a.aptArea)+' م²</span>');
+    if(a.size)       tags.push('<span class="hf-tag hf-tag-blue">'+((a.propType==='apt'||a.propType==='house'||a.propType==='chalet')?_arDigits(a.size)+' غرف':_arDigits(a.size)+' م²')+'</span>');
+    if(a.aptArea)    tags.push('<span class="hf-tag hf-tag-blue">'+escapeHTML(_arDigits(a.aptArea))+' م²</span>');
     if(a.aptFurnish) tags.push('<span class="hf-tag hf-tag-purple">'+escapeHTML(a.aptFurnish)+'</span>');
     if(a.finishVal)  tags.push('<span class="hf-tag hf-tag-green">'+escapeHTML(a.finishVal)+'</span>');
     var seaLine = a.nearSea
@@ -1007,7 +1007,7 @@ function renderFeaturedAds(){
         imgContent +
         '<div class="hf-deal-badge" style="background:'+dealColor+'">'+dealLabel+'</div>' +
         (timeBadge ? '<div class="hf-time-badge">'+timeBadge+'</div>' : '') +
-        (a.adCode ? '<div class="hf-code-badge">#'+escapeHTML(a.adCode)+'</div>' : '') +
+        (a.adCode ? '<div class="hf-code-badge">#'+escapeHTML(_arDigits(a.adCode))+'</div>' : '') +
       '</div>' +
       '<div class="hf-body">' +
         '<div class="hf-name">'+label+(a.compoundName?' — '+escapeHTML(a.compoundName):'')+' — '+escapeHTML(a.subRegion?a.subRegion+'، '+a.region:a.region)+'</div>' +
@@ -1522,10 +1522,12 @@ function forgotPasswordWhatsApp(){
 }
 
 async function loginWithPhone(){
-  var phone = document.getElementById('otp-phone').value.trim();
+  var phoneRaw = document.getElementById('otp-phone').value.trim();
+  var phone = _normPhone(phoneRaw);
   var password = document.getElementById('otp-password') ? document.getElementById('otp-password').value.trim() : '';
+  if(!phone){ toast('⚠️ اكتب رقم الموبايل الأول'); return; }
   if(!/^(010|011|012|015)\d{8}$/.test(phone)){
-    toast('⚠️ أدخل رقم هاتف مصري صحيح'); return;
+    toast('⚠️ رقم غير صحيح: لازم يبدأ بـ 010 أو 011 أو 012 أو 015 ويكون 11 رقم (مثال: 01012345678)'); return;
   }
   if(!password || password.length < 4){
     toast('⚠️ أدخل كلمة مرور (4 أحرف على الأقل)'); return;
@@ -2243,10 +2245,10 @@ function buildAdCards(ads){
     var safeOwnerName = escapeHTML(a.ownerName);
     var safeRegion    = escapeHTML(a.region);
     var tags=[];
-    if(a.size) tags.push((a.propType==='apt'||a.propType==='house'||a.propType==='chalet')?'🛏 '+escapeHTML(a.size)+' غرف':'📐 '+escapeHTML(a.size)+' م²');
-    if(a.aptArea) tags.push('📐 '+escapeHTML(a.aptArea)+' م²');
+    if(a.size) tags.push((a.propType==='apt'||a.propType==='house'||a.propType==='chalet')?'🛏 '+escapeHTML(_arDigits(a.size))+' غرف':'📐 '+escapeHTML(_arDigits(a.size))+' م²');
+    if(a.aptArea) tags.push('📐 '+escapeHTML(_arDigits(a.aptArea))+' م²');
     if(a.nearSea) tags.push('🌊 '+escapeHTML(a.nearSea));
-    if(a.floor&&a.floor!=='') tags.push('🏢 دور '+escapeHTML(a.floor));
+    if(a.floor&&a.floor!=='') tags.push('🏢 دور '+escapeHTML(_arDigits(a.floor)));
     if(a.finishVal) tags.push('🎨 '+escapeHTML(a.finishVal));
     if(a.aptFurnish) tags.push('🛋 '+escapeHTML(a.aptFurnish));
     var dealBdg=a.dealType==='sale'
@@ -2310,9 +2312,9 @@ function buildAdCards(ads){
     html+='</div></div>';
     html+='<div class="nc-body"><div style="flex:1">';
     html+='<div class="nc-price">'+Number(a.price).toLocaleString('ar-EG')+' <small>ج.م</small></div>';
-    if(a.adCode) html+='<div style="font-size:10px;color:#8a9ab8;font-weight:700;margin-top:2px">#'+escapeHTML(a.adCode)+'</div>';
+    if(a.adCode) html+='<div style="font-size:10px;color:#8a9ab8;font-weight:700;margin-top:2px">#'+escapeHTML(_arDigits(a.adCode))+'</div>';
     if(tags.length) html+='<div class="nc-tags" style="margin-top:6px">'+tags.map(function(t){return'<span class="nc-tag">'+t+'</span>';}).join('')+'</div>';
-    if(viewCount>0) html+='<div style="font-size:10px;color:#8a9ab8;margin-top:5px">👁️ '+viewCount+' مشاهدة</div>';
+    if(viewCount>0) html+='<div style="font-size:10px;color:#8a9ab8;margin-top:5px">👁️ '+_arDigits(viewCount)+' مشاهدة</div>';
     html+=brokerHtml;
     html+='</div>';
     html+='<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">';
@@ -2412,6 +2414,19 @@ function sliderApply(id,total){
 }
 
 /* ════════ PRICE FILTER ════════ */
+/* ✅ فلتر السعر مطوي افتراضيًا ورا زرار «فلتر» عشان أول كارت يظهر بدري */
+function togglePriceFilterBar(force){
+  var bar = document.getElementById('price-filter-bar');
+  var btn = document.getElementById('price-filter-toggle');
+  if(!bar) return;
+  var open = (typeof force === 'boolean') ? force : (bar.style.display === 'none' || !bar.style.display);
+  bar.style.display = open ? 'block' : 'none';
+  if(btn){
+    btn.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+}
+
 var _priceFilterActive = false;
 var _currentListingsData = [];
 function applyPriceFilter(){
@@ -2419,6 +2434,7 @@ function applyPriceFilter(){
   var mx=parseFloat(document.getElementById('price-max').value)||Infinity;
   if(mn>mx){toast('⚠️ السعر الأدنى أكبر من الأقصى');return;}
   _priceFilterActive=true;
+  togglePriceFilterBar(true);
   var clearBtn=document.getElementById('price-filter-clear');
   if(clearBtn) clearBtn.style.display='block';
   var toShow=_currentListingsData.filter(function(a){
@@ -5289,6 +5305,24 @@ updateNotifDot();
 (function(){var _po=document.getElementById('preview-overlay');if(_po)_po.addEventListener('click',function(e){if(e.target===this)closePreview();});})();
 (function(){var _eo=document.getElementById('edit-overlay');if(_eo)_eo.addEventListener('click',function(e){if(e.target===this)closeEditModal();});})();
 (function(){var _pyo=document.getElementById('pay-overlay');if(_pyo)_pyo.addEventListener('click',function(e){if(e.target===this)closePayOverlay();});})();
+/* ✅ تحويل الأرقام اللاتينية لعربية-هندية (لعرض موحّد في الواجهة العربية) */
+function _arDigits(v){
+  return String(v == null ? '' : v).replace(/[0-9]/g, function(d){
+    return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d));
+  });
+}
+/* ✅ تطبيع رقم التليفون قبل الفحص: يشيل المسافات والشرطات والأقواس،
+   يحوّل الأرقام العربية/الفارسية لإنجليزية، ويحوّل +20 / 0020 / 20 لبداية 0. */
+function _normPhone(v){
+  var s = String(v == null ? '' : v);
+  s = s.replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
+  s = s.replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+  s = s.replace(/[\s\-\(\)\.\u00A0]/g, '');
+  s = s.replace(/^\+/, '');
+  s = s.replace(/^00/, '');
+  s = s.replace(/^20/, '0');
+  return s;
+}
 /* ✅ وضع الزائر: التصفح متاح من غير حساب. الدخول مطلوب بس عند التواصل أو إضافة إعلان أو المفضلة. */
 function _guestBrowseStart(){
   var _ov = document.getElementById('otp-overlay');
@@ -7206,6 +7240,7 @@ function openPropModal(id){
   renderPropModal(ad);
   var ov = document.getElementById('prop-modal-overlay');
   if(ov){ ov.style.display='flex'; setTimeout(function(){ ov.classList.add('open'); },10); }
+  document.body.classList.add('prop-modal-open'); // ✅ يخفي فقاعة المساعد فوق النافذة
   _lockScroll();
   document.removeEventListener('keydown', _modalKeyNavHandler); // احتياطي: تجنّب تكرار المستمع لو المودال فُتح مرتين بدون إغلاق
   document.addEventListener('keydown', _modalKeyNavHandler);
@@ -7222,6 +7257,7 @@ function _modalKeyNavHandler(e){
 
 function closePropModal(e){
   if(e && e.target !== document.getElementById('prop-modal-overlay')) return;
+  document.body.classList.remove('prop-modal-open');
   var ov = document.getElementById('prop-modal-overlay');
   if(ov){ ov.classList.remove('open'); setTimeout(function(){ ov.style.display='none'; },300); }
   _unlockScroll();
@@ -7229,6 +7265,7 @@ function closePropModal(e){
   _cleanupModalImgSwipe();
 }
 function closePropModalBtn(){
+  document.body.classList.remove('prop-modal-open');
   var ov = document.getElementById('prop-modal-overlay');
   if(ov){ ov.classList.remove('open'); setTimeout(function(){ ov.style.display='none'; },300); }
   _unlockScroll();
