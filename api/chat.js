@@ -60,10 +60,16 @@ function buildChain() {
   return chain;
 }
 
-/* موديل فشل: نريّحه فترة قصيرة عشان مانضيعش وقت عليه في كل طلب */
-const cooldown = new Map();
+/* موديل فشل: نريّحه فترة قصيرة عشان مانضيعش وقت عليه في كل طلب.
+   ✅ الكولداون للحالات الحقيقية بس (429 / 5xx / مفتاح غلط) وبمدة قصيرة محدودة.
+   أخطاء 400/404 معناها الطلب نفسه أو الموديل مش موجود — مش سبب نوقف المساعد. */
+const COOL_MS = { rate: 60000, server: 60000, auth: 120000 };
 function coolOff(id, status) {
-  const ms = (status === 404 || status === 400) ? 30 * 60000 : (status === 401 || status === 403) ? 10 * 60000 : status === 429 ? 60000 : 30000;
+  let ms = 0;
+  if (status === 429) ms = COOL_MS.rate;
+  else if (status >= 500 && status < 600) ms = COOL_MS.server;
+  else if (status === 401 || status === 403) ms = COOL_MS.auth;
+  if (!ms) { cooldown.delete(id); return; }   // 400/404/408/0 → مفيش كولداون
   cooldown.set(id, Date.now() + ms);
 }
 function isCool(id) { const t = cooldown.get(id); if (!t) return false; if (Date.now() > t) { cooldown.delete(id); return false; } return true; }
@@ -162,29 +168,38 @@ module.exports = async function handler(req, res) {
 
   const started = Date.now();
   const tried = [];
-  /* مرّتين: الأولى بتتخطى الموديلات المريّحة، والتانية (لو كله فشل) بتجرّب أي حاجة */
+  let lastStatus = 0;
+  let sawBadRequest = false;
+  /* مرّتين: الأولى بتتخطى الموديلات المريّحة، والتانية بتجرّب أي حاجة لسه ماتجربتش.
+     أي فشل في مزوّد بينقّلنا للمزوّد اللي بعده (continue) — مفيش break غير لو الوقت خلص. */
   for (let pass = 0; pass < 2; pass++) {
     for (const p of chain) {
       for (const model of p.models) {
         const id = p.provider + ':' + model;
         if (pass === 0 && isCool(id)) continue;
-        if (pass === 1 && tried.indexOf(id) !== -1) continue;
+        if (tried.indexOf(id) !== -1) continue;      // جرّبناه خلاص في الباس اللي فاتت
         const left = TOTAL_BUDGET_MS - (Date.now() - started);
-        if (left < 2000) break;
+        if (left < 2000) break;                      // الوقت خلص — break حقيقي
         const out = await callOne(p, model, payload, Math.min(ATTEMPT_TIMEOUT_MS, left));
         if (out.ok) {
           res.setHeader('X-AI-Provider', p.provider);
-          res.setHeader('X-AI-Model', model); /* الموديل اللي رد فعليًا (بيتغيّر لو السيرفر بدّل لاحتياطي) */
+          res.setHeader('X-AI-Model', model);
           return res.status(200).json(out.data);
         }
         tried.push(id);
-        coolOff(id, out.status);
+        lastStatus = out.status;
+        if (out.status === 400) sawBadRequest = true;
+        coolOff(id, out.status);                     // كولداون للحالات الحقيقية بس
         console.error('[ai] فشل', id, 'status=' + out.status);
+        continue;                                    // ✅ كمّل على المزوّد/الموديل اللي بعده
       }
     }
-    if (pass === 0 && tried.length === 0) break; /* ماجرّبناش حاجة (كله مريّح) → نعمل الباس التانية */
-    if (tried.length) break;
   }
 
+  if (sawBadRequest) {
+    /* خطأ 400 = مشكلة في الطلب نفسه، مش انقطاع. بنرجّع رسالة عادية للمستخدم
+       والمساعد بيفضل شغال عادي في الطلب اللي بعده. */
+    return res.status(502).json({ error: { message: 'مش قادر أجاوب على الطلب ده — جرّب تعيد صياغة السؤال' } });
+  }
   return res.status(502).json({ error: { message: 'المساعد مش متاح دلوقتي، جرّب كمان شوية' } });
 };
