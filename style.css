@@ -3728,3 +3728,6 @@ body.prop-modal-open #ai-fab{ display:none !important; }
   padding:11px 14px; border-radius:14px; cursor:pointer; margin-bottom:10px;
 }
 .price-filter-toggle.open{ border-color:#0077b6; color:#0077b6; background:#eff6ff; }
+
+/* 🏪 صف أزرار فلتر نوع المحل (تمليك / إيجار سنوي) */
+.shop-type-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:2px 0; }
