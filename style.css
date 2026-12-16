@@ -3705,6 +3705,17 @@ body.ai-fab-dim #ai-fab{ opacity:0 !important; transform:scale(.85) !important; 
 
 /* الرسائل المؤقتة فوق شريط التنقل السفلي بدل ما تغطيه */
 .toast{ bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+/* ✅ التوست المخفي لازم يخرج من الشاشة فعلاً — كان translateY(80px) مع bottom:96px
+   يسيبه ظاهر فوق شريط التنقل كأنه ثابت */
+.toast{
+  transform: translateX(-50%) translateY(160px) !important;
+  opacity: 0 !important;
+  transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .22s ease !important;
+}
+.toast.show{
+  transform: translateX(-50%) translateY(0) !important;
+  opacity: 1 !important;
+}
 
 /* فقاعة المساعد تختفي وقت فتح نافذة الإعلان (كانت بتغطي عنوان الكارت) */
 body.prop-modal-open #ai-fab{ display:none !important; }

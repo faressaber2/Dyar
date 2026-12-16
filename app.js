@@ -2082,6 +2082,45 @@ function _resetListingsSearch(){
   var c = document.getElementById('listings-search-clear'); if(c) c.style.display='none';
 }
 
+/* ════════ SHOP TYPE FILTER (تمليك / إيجار سنوي) ════════ */
+/* فلتر خاص بقسم «محلات تجارية» بنوعين بس، مطوي افتراضيًا زي فلتر السعر */
+var _shopTypeFilter = 'الكل';
+function _shopDealOf(a){ return (a && a.dealType === 'sale') ? 'sale' : 'rent'; }
+function _renderShopTypeChips(list){
+  var box = document.getElementById('shop-type-chips');
+  if(!box) return;
+  box.innerHTML = '';
+  var saleN = 0;
+  (list || []).forEach(function(a){ if(_shopDealOf(a) === 'sale') saleN++; });
+  var rentN = (list || []).length - saleN;
+  var opts = [
+    {v:'الكل', t:'الكل (' + (list || []).length + ')'},
+    {v:'sale',  t:'تمليك (' + saleN + ')'},
+    {v:'rent',  t:'إيجار سنوي (' + rentN + ')'}
+  ];
+  opts.forEach(function(o){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'filter-btn shop-type-btn' + (_shopTypeFilter === o.v ? ' on' : '');
+    b.textContent = o.t;
+    b.onclick = function(){
+      _shopTypeFilter = o.v;
+      box.querySelectorAll('.shop-type-btn').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      renderCards(_currentListingsData, currentFilter);
+    };
+    box.appendChild(b);
+  });
+}
+function toggleShopTypeBar(force){
+  var bar = document.getElementById('shop-type-bar');
+  var btn = document.getElementById('shop-type-toggle');
+  if(!bar) return;
+  var open = (typeof force === 'boolean') ? force : (bar.style.display === 'none' || !bar.style.display);
+  bar.style.display = open ? 'block' : 'none';
+  if(btn){ btn.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+}
+
 function renderListings(cat){
   var db=loadDB(); var all=db.approved||[];
   var filtered=all.filter(function(a){
@@ -2095,6 +2134,19 @@ function renderListings(cat){
   _priceFilterActive = false;
   _resetListingsSearch();
   currentPropTypeFilter = 'الكل';
+  /* 🏪 فلتر نوع المحل: يظهر في «محلات تجارية» فقط، ومطوي افتراضيًا */
+  _shopTypeFilter = 'الكل';
+  var _stTog = document.getElementById('shop-type-toggle');
+  var _stBar = document.getElementById('shop-type-bar');
+  if(cat === 'محل'){
+    if(_stTog) _stTog.style.display = '';
+    if(_stBar) _stBar.style.display = 'none';
+    if(_stTog){ _stTog.classList.remove('open'); _stTog.setAttribute('aria-expanded','false'); }
+    _renderShopTypeChips(filtered);
+  } else {
+    if(_stTog) _stTog.style.display = 'none';
+    if(_stBar) _stBar.style.display = 'none';
+  }
   currentSort = 'default';
   var sortBtns = document.querySelectorAll('.sort-btn');
   if(sortBtns.length){ sortBtns.forEach(b=>b.classList.remove('on')); sortBtns[0].classList.add('on'); }
@@ -2200,6 +2252,8 @@ function setSort(type, btn){
 
 function renderCards(ads,regionFilter){
   var shown = (currentPropTypeFilter && currentPropTypeFilter!=='الكل') ? ads.filter(a=>a.propType===currentPropTypeFilter) : ads;
+  /* 🏪 نوع المحل (تمليك / إيجار سنوي) */
+  if(_shopTypeFilter && _shopTypeFilter!=='الكل'){ shown = shown.filter(function(a){ return _shopDealOf(a)===_shopTypeFilter; }); }
   shown = regionFilter==='الكل'?shown:shown.filter(a=>a.region===regionFilter);
   // ✅ فلتر الحي (داخل مدينة مطروح) — يطابق بالتجميع التقريبي، فلو اختار "العوام" يشمل كل الصيغ المتشابهة
   if(currentSubregionFilter && currentSubregionFilter!=='الكل'){
@@ -2312,7 +2366,7 @@ function buildAdCards(ads){
     html+='</div></div>';
     html+='<div class="nc-body"><div style="flex:1">';
     html+='<div class="nc-price">'+Number(a.price).toLocaleString('ar-EG')+' <small>ج.م</small></div>';
-    if(a.adCode) html+='<div style="font-size:10px;color:#8a9ab8;font-weight:700;margin-top:2px">#'+escapeHTML(_arDigits(a.adCode))+'</div>';
+    if(a.adCode) html+='<div style="font-size:10px;color:#8a9ab8;font-weight:700;margin-top:2px;direction:rtl">كود '+escapeHTML(_arDigits(a.adCode))+'</div>';
     if(tags.length) html+='<div class="nc-tags" style="margin-top:6px">'+tags.map(function(t){return'<span class="nc-tag">'+t+'</span>';}).join('')+'</div>';
     if(viewCount>0) html+='<div style="font-size:10px;color:#8a9ab8;margin-top:5px">👁️ '+_arDigits(viewCount)+' مشاهدة</div>';
     html+=brokerHtml;
