@@ -30,7 +30,18 @@
 
 /* ════════ CONFIG ════════ */
 var ADMIN_PHONE = '201040986955';
-var ADMIN_PASS  = 'b57daaad0b664e373f69ed7c319d13a8027486cc775e9043e616a8415f6f54e0';
+// 🔒 باسورد الأدمن مش في الكود ولا في الريبو. التحقق بقى على السيرفر:
+// POST /api/admin-pass {password} → {ok:true/false}، والباسورد نفسه محفوظ في متغير بيئة على فيرسيل.
+// لو الأندبوينت مش متاح (شبكة/نشر)، بنرجع للتحقق المحلي من settings.adminPass.
+var ADMIN_PASS  = '';
+async function _serverAdminCheck(pw){
+  try{
+    var _r = await fetch('/api/admin-pass', {method:'POST', cache:'no-store',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: String(pw||'')})});
+    if(_r && _r.ok){ var _j = await _r.json(); if(_j && typeof _j.ok === 'boolean') return _j.ok; }
+  }catch(e){ /* الأندبوينت مش متاح */ }
+  return null;
+}
 var ADMIN_NUMBER = '01040986955'; // local format
 
 /* ════════ UPLOAD CONFIG — Cloudinary (unsigned upload) ═══════════════════
@@ -1303,8 +1314,15 @@ async function loginWithPhone(){
   if(isAdmin){
     // استخدم كلمة السر من الإعدادات (متسقة مع adminLogin)
     var _s = loadSettings();
-    var _storedAdminPass = _s.adminPass || ADMIN_PASS;
-    var _adminOk = await verifyPassword(password, _storedAdminPass);
+    var _storedAdminPass = _s.adminPass || '';
+    var _srvOk2 = await _serverAdminCheck(password);
+    var _adminOk;
+    if(_srvOk2 === null){
+      if(!_storedAdminPass){ toast('⚠️ مفيش باسورد أدمن متسجل — ادخل من لوحة الأدمن وحدده'); return; }
+      _adminOk = await verifyPassword(password, _storedAdminPass);
+    } else {
+      _adminOk = _srvOk2;
+    }
     if(!_adminOk){
       toast('⚠️ كلمة السر غير صحيحة'); return;
     }
@@ -3300,8 +3318,22 @@ async function adminLogin(){
   var entered = document.getElementById('admin-pass').value;
   // ── فحص 1: الأدمن الأصلي ──
   var s = loadSettings();
-  var storedPass = s.adminPass || ADMIN_PASS;
-  var ok = await verifyPassword(entered, storedPass);
+  var storedPass = s.adminPass || '';
+  var _srvOk = await _serverAdminCheck(entered);
+  var ok;
+  if(_srvOk === null){
+    // مفيش أندبوينت — تحقق محلي، ولو مفيش باسورد متسجل يتحدد دلوقتي
+    if(!storedPass){
+      if(!entered || entered.length < 4){ toast('⚠️ حدد باسورد أدمن (4 أحرف على الأقل)'); return; }
+      s.adminPass = await hashPassword(entered);
+      if(typeof saveSettings==='function') await saveSettings(s);
+      storedPass = s.adminPass;
+      toast('✅ اتحدد باسورد الأدمن');
+    }
+    ok = await verifyPassword(entered, storedPass);
+  } else {
+    ok = _srvOk;
+  }
   if(ok){
     currentUser = Object.assign(currentUser || {}, {isAdmin: true, adminPermissions: ['all']});
     _doAdminEnter(true);
