@@ -34,11 +34,90 @@ var ADMIN_PHONE = '201040986955';
 // POST /api/admin-pass {password} → {ok:true/false}، والباسورد نفسه محفوظ في متغير بيئة على فيرسيل.
 // لو الأندبوينت مش متاح (شبكة/نشر)، بنرجع للتحقق المحلي من settings.adminPass.
 var ADMIN_PASS  = '';
+
+/* ════════ صلاحية الأدمن — توكن موقّع من السيرفر (مش flag في المتصفح) ════════
+   /api/admin-pass بيرجّع توكن موقّع عند نجاح الباسورد، و/ api/admin-verify بيتحقق منه.
+   التوكن بيتخزن مع وقت انتهائه، وبيتعاد التحقق منه قبل أي عملية إدارية حساسة. */
+var _ADMIN_TOKEN_KEY = 'diyar_admin_token';
+var _adminAuthMode = 'unknown'; // 'server' | 'local' (لو السيرفر مش متظبط)
+function _setAdminToken(token, exp){
+  try{
+    if(token) localStorage.setItem(_ADMIN_TOKEN_KEY, JSON.stringify({token: token, exp: exp || 0}));
+    else localStorage.removeItem(_ADMIN_TOKEN_KEY);
+  }catch(e){}
+}
+function _getAdminToken(){
+  try{
+    var raw = localStorage.getItem(_ADMIN_TOKEN_KEY);
+    if(!raw) return '';
+    var o = JSON.parse(raw);
+    if(!o || !o.token) return '';
+    if(o.exp && o.exp * 1000 < Date.now()) return '';
+    return o.token;
+  }catch(e){ return ''; }
+}
+async function _adminTokenVerify(){
+  var tok = _getAdminToken();
+  if(!tok) return false;
+  try{
+    var r = await fetch('/api/admin-verify', {method:'POST', cache:'no-store',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({token: tok})});
+    if(!r || !r.ok) return false;
+    var j = await r.json();
+    if(j && j.enabled === false){ _adminAuthMode = 'local'; return false; }
+    return !!(j && j.ok);
+  }catch(e){ return false; }
+}
+/* بوابة العمليات الإدارية الحساسة — بترجع false لو الصلاحية مش متحققة من السيرفر */
+async function requireAdminAuth(){
+  if(!currentUser || !currentUser.isAdmin) return false;
+  if(currentUser.isSubAdmin) return true;          // الأدمن الفرعي اتحقق من باسورده وقت الدخول
+  if(_adminAuthMode === 'local') return true;      // مفيش سيرفر متظبط — مفيش توكن أصلاً
+  var ok = await _adminTokenVerify();
+  if(!ok){
+    _setAdminToken('', 0);
+    toast('⚠️ صلاحية الأدمن انتهت — ادخل باسورد الأدمن تاني');
+    hide('admin-content'); show('admin-login-sec');
+  }
+  return ok;
+}
+async function _verifySavedAdminSession(savedUser){
+  if(!savedUser || !savedUser.isAdmin) return;
+  if(savedUser.isSubAdmin){
+    var _f0 = document.getElementById('admin-fab'); if(_f0) _f0.style.display='flex';
+    return;
+  }
+  var ok = await _adminTokenVerify();
+  if(ok){
+    var _f1 = document.getElementById('admin-fab'); if(_f1) _f1.style.display='flex';
+    return;
+  }
+  // توكن مش ساري (أو مفيش) → نشيل صلاحية الأدمن من الجلسة المحفوظة
+  try{
+    var _u = Object.assign({}, savedUser);
+    delete _u.isAdmin; delete _u.adminPermissions;
+    localStorage.setItem('fares_current_user', JSON.stringify(_u));
+    currentUser = _u;
+  }catch(e){}
+  _setAdminToken('', 0);
+}
+
 async function _serverAdminCheck(pw){
   try{
     var _r = await fetch('/api/admin-pass', {method:'POST', cache:'no-store',
       headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: String(pw||'')})});
-    if(_r && _r.ok){ var _j = await _r.json(); if(_j && typeof _j.ok === 'boolean') return _j.ok; }
+    if(_r && _r.ok){
+      var _j = await _r.json();
+      if(_j && typeof _j.ok === 'boolean'){
+        if(_j.ok){
+          _setAdminToken(_j.token, _j.exp);
+          _adminAuthMode = _j.token ? 'server' : 'local';
+        } else if(_j.configured === false){
+          _adminAuthMode = 'local';
+        }
+        return _j.ok;
+      }
+    }
   }catch(e){ /* الأندبوينت مش متاح */ }
   return null;
 }
@@ -185,6 +264,15 @@ function _confirmOverlayClick(e){
 window.__nativeConfirm = window.confirm.bind(window);
 
 /* ════════ SECURITY: HTML ESCAPE (XSS Prevention) ════════ */
+/* ✅ تنظيف نص الرسائل الخارجة (واتساب/مشاركة): يشيل أي رمز بديل تالف U+FFFD
+   ويوحّد المسافات — عشان الرسالة توصل نضيفة من غير رموز غريبة مكان الإيموجي. */
+function _waClean(text){
+  return String(text == null ? '' : text)
+    .replace(/\uFFFD/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
 function escapeHTML(str){
   if(str === null || str === undefined) return '';
   return String(str)
@@ -736,7 +824,7 @@ function incrementViews(id){
   // مزامنة في الخلفية مع Firebase
   (async function(){
     try{
-      await fbSet('settings', 'views_'+id, {key:'views_'+id, value: String(v[id])});
+      await fbSet('ad_views', String(id), {key:'views_'+id, value: String(v[id]), updated_at: new Date().toISOString()});
     } catch(e){ /* صامت */ }
   })();
   return v[id];
@@ -898,10 +986,13 @@ function renderFeaturedAds(){
     var dealLabel = a.dealType === 'sale' ? 'تمليك' : (a.rentType || 'إيجار');
     var priceUnit = '';
     if(a.dealType === 'rent'){
-      if(a.rentType === 'يومي')        priceUnit = 'ج.م / يوم';
-      else if(a.rentType === 'أسبوعي') priceUnit = 'ج.م / أسبوع';
-      else if(a.rentType === 'شهري صيفي' || a.rentType === 'شهري') priceUnit = 'ج.م / شهر';
-      else priceUnit = 'ج.م / سنة';
+      // ✅ المقارنة بجزء من النص عشان تشمل كل صيغ «شهري (صيفي)» و«شهري (شتوي)» وغيرها
+      var _rt = String(a.rentType || '');
+      if(_rt.indexOf('يومي') !== -1)        priceUnit = 'ج.م / يوم';
+      else if(_rt.indexOf('أسبوعي') !== -1) priceUnit = 'ج.م / أسبوع';
+      else if(_rt.indexOf('شهري') !== -1)   priceUnit = 'ج.م / شهر';
+      else if(_rt.indexOf('سنوي') !== -1)   priceUnit = 'ج.م / سنة';
+      else priceUnit = 'ج.م';
     } else { priceUnit = 'ج.م'; }
     var tags = [];
     if(a.size)       tags.push('<span class="hf-tag hf-tag-blue">'+((a.propType==='apt'||a.propType==='house'||a.propType==='chalet')?a.size+' غرف':a.size+' م²')+'</span>');
@@ -916,7 +1007,7 @@ function renderFeaturedAds(){
         imgContent +
         '<div class="hf-deal-badge" style="background:'+dealColor+'">'+dealLabel+'</div>' +
         (timeBadge ? '<div class="hf-time-badge">'+timeBadge+'</div>' : '') +
-        (a.adCode ? '<div class="hf-code-badge">#'+a.adCode+'</div>' : '') +
+        (a.adCode ? '<div class="hf-code-badge">#'+escapeHTML(a.adCode)+'</div>' : '') +
       '</div>' +
       '<div class="hf-body">' +
         '<div class="hf-name">'+label+(a.compoundName?' — '+escapeHTML(a.compoundName):'')+' — '+escapeHTML(a.subRegion?a.subRegion+'، '+a.region:a.region)+'</div>' +
@@ -1115,9 +1206,44 @@ function saveDB(db){
 }
 
 var _usersCache = null;
-async function loadUsersAsync(){
+
+/* ✅ قائمة المستخدمين للأدمن من دالة السيرفر (ترجع الحد الأدنى: رقم/اسم/نوع/محظور).
+   لو الدالة مش متظبطة على فيرسيل (FIREBASE_SERVICE_ACCOUNT) بترجع null ونكمل بالطريقة القديمة. */
+async function _serverUsersList(){
   try{
-    var snap = await _db.collection('users').get();
+    var tok = _getAdminToken();
+    if(!tok) return null;
+    var r = await fetch('/api/admin-users', {method:'POST', cache:'no-store',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({token: tok})});
+    if(!r || !r.ok) return null;
+    var j = await r.json();
+    if(!j || j.configured === false || !Array.isArray(j.users)) return null;
+    return j.users.map(function(u){
+      return Object.assign({}, u, {
+        joinedAt: u.joined_at || u.joinedAt || '',
+        profile_name: u.profile_name || '',
+        profile_type: u.profile_type || '',
+        profile_phone: u.profile_phone || '',
+        profile_photo: u.profile_photo || ''
+      });
+    });
+  }catch(e){ return null; }
+}
+
+async function loadUsersAsync(opts){
+  opts = opts || {};
+  // ✅ مفيش تنزيل لكل المستخدمين في مسار المستخدم العادي: القائمة الكاملة للأدمن بس
+  //    (توفير كوتة Firestore + ما بنسيبش أرقام وهاشات الباسورد تنزل على جهاز أي حد).
+  //    أي مسار تاني بيقرأ مستخدم واحد بالمعرف عبر fetchUserByPhone.
+  var _isAdminSession = !!(currentUser && currentUser.isAdmin);
+  if(!_isAdminSession && !opts.force){ return loadUsers(); }
+  // ✅ الأولوية لدالة السيرفر (بترجّع الحد الأدنى من البيانات) — ولو مش متظبطة نرجع لـ Firestore
+  try{
+    var _srvUsers = await _serverUsersList();
+    if(_srvUsers){ _usersCache = _srvUsers; try{ localStorage.setItem('fares_users_cache', JSON.stringify(_srvUsers)); }catch(e){} return _srvUsers; }
+  }catch(e){}
+  try{
+    var snap = await _db.collection('users').limit(1000).get();
     var normalized = snap.docs.map(function(d){
       var r = d.data();
       return Object.assign({}, r, {
@@ -1172,6 +1298,28 @@ async function saveUserToSB(user){
     await fbSet('users', docId, payload);
   } catch(e){ console.error('saveUserToSB error:', e.message); }
 }
+/* ✅ مستخدم واحد بالمعرف (بدل تنزيل كل المستخدمين) + تحديث الكاش المحلي */
+function _userDocId(phone){ return String(phone||'').replace(/[^0-9a-zA-Z]/g,'_'); }
+function _upsertUserCache(u){
+  if(!u || !u.phone) return;
+  var list = (_usersCache || []).slice();
+  var i = list.findIndex(function(x){ return x.phone === u.phone; });
+  if(i === -1) list.push(u); else list[i] = Object.assign({}, list[i], u);
+  saveUsers(list);
+}
+async function fetchUserByPhone(phone){
+  if(!phone || !_db) return null;
+  try{
+    var snap = await _db.collection('users').doc(_userDocId(phone)).get();
+    if(snap.exists){
+      var r = snap.data() || {};
+      r.phone = r.phone || phone;
+      _upsertUserCache(r);
+      return r;
+    }
+  }catch(e){ console.warn('[ديار] fetchUserByPhone:', e.message); }
+  return null;
+}
 function saveUsers(u){
   _usersCache = u;
   // ✅ FIX: احفظ في localStorage عشان المستخدمين الجدد يتحفظوا
@@ -1179,14 +1327,24 @@ function saveUsers(u){
 }
 
 var _settingsCache = null;
+/* ✅ مفاتيح الإعدادات المعروفة — بنقرأها بالمعرف واحد واحد بدل سرد الكوليكشن كله
+   (توفير كوتة Firestore: كل سرد كان بيجيب معاه مستندات views_* لكل إعلان). */
+var _SETTINGS_KEYS = ['adminPass','adminWa','featuredPrice','vodafoneNum','verifyPrice','sub_admins','ad_counter'];
 async function loadSettingsAsync(){
   try{
-    var snap = await _db.collection('settings').get();
     var s = {};
-    snap.docs.forEach(function(d){
-      var r = d.data();
-      try{ s[r.key]=JSON.parse(r.value); }catch(e){ s[r.key]=r.value; }
+    var _vals = await Promise.all(_SETTINGS_KEYS.map(function(k){
+      return fbGetDoc('settings', k).catch(function(){ return null; });
+    }));
+    _vals.forEach(function(r, i){
+      if(!r) return;
+      var key = r.key || _SETTINGS_KEYS[i];
+      try{ s[key] = JSON.parse(r.value); }catch(e){ s[key] = r.value; }
     });
+    // دمج أي إعدادات موجودة في الكاش ومش في القائمة (توافق مع مفاتيح قديمة)
+    if(_settingsCache){
+      Object.keys(_settingsCache).forEach(function(k){ if(!(k in s)) s[k] = _settingsCache[k]; });
+    }
     _settingsCache = s;
     try{ localStorage.setItem('fares_settings_cache', JSON.stringify(s)); }catch(e){}
     return s;
@@ -1359,7 +1517,7 @@ function forgotPasswordWhatsApp(){
   var msg = phone
     ? 'مرحباً، نسيت كلمة المرور الخاصة بحسابي على منصة ديار. رقمي: ' + phone
     : 'مرحباً، نسيت كلمة المرور الخاصة بحسابي على منصة ديار.';
-  var url = 'https://wa.me/' + ADMIN_PHONE + '?text=' + encodeURIComponent(msg);
+  var url = 'https://wa.me/' + ADMIN_PHONE + '?text=' + encodeURIComponent(_waClean(msg));
   window.open(url, '_blank');
 }
 
@@ -1427,11 +1585,12 @@ async function loginWithPhone(){
 
   // تحقق من كلمة السر للمستخدمين العاديين
   // جيب أحدث بيانات المستخدمين من Supabase (مهم للتحقق من الحظر)
+  var existingUser = null;
   if(!isAdmin){
-    try{ await loadUsersAsync(); } catch(e){}
+    // ✅ قراءة مستخدم واحد بالمعرف — بدل تنزيل كل المستخدمين على جهاز المستخدم
+    try{ existingUser = await fetchUserByPhone(phone); }catch(e){}
   }
   var users = loadUsers();
-  var existingUser = users.find(u => u.phone === phone);
 
   // Fix 3: فحص المستخدم المحظور قبل أي شيء آخر
   if(existingUser && existingUser.blocked && !isAdmin){
@@ -1448,7 +1607,7 @@ async function loginWithPhone(){
     if(!existingUser.password || (_pwRes.ok && _pwRes.needsUpgrade)){
       try{
         existingUser.password = await hashPassword(password);
-        saveUsers(users);
+        _upsertUserCache(existingUser);
         saveUserToSB(existingUser);
       }catch(e){ console.error('password upgrade failed:', e && e.message); }
     }
@@ -1462,8 +1621,7 @@ async function loginWithPhone(){
     // سجّله مع كلمة السر hashed
     var hashedPw = await hashPassword(password);
     var newUser = {phone, password: hashedPw, blocked:false, joinedAt:new Date().toISOString()};
-    users.push(newUser);
-    saveUsers(users);
+    _upsertUserCache(newUser);
     saveUserToSB(newUser);
   }
 
@@ -1546,17 +1704,9 @@ async function restoreUserSession(phone){
 
 async function restoreUserProfile(phone){
   try{
-    var snap = await _db.collection('users').where('phone','==',phone).limit(1).get();
-    var rows = snap.docs.map(function(d){ return d.data(); });
-    if(rows && rows.length){
-      var row = rows[0];
-      // حدّث cache المستخدمين
-      var users = loadUsers();
-      var idx = users.findIndex(function(u){ return u.phone === phone; });
-      if(idx !== -1){ users[idx] = Object.assign(users[idx], row); }
-      else { users.push(row); }
-      _usersCache = users;
-      try{ localStorage.setItem('fares_users_cache', JSON.stringify(users)); }catch(e){}
+    // ✅ مستخدم واحد بالمعرف (مفيش استعلام على كل المستخدمين)
+    var row = await fetchUserByPhone(phone);
+    if(row){
       // استعادة بيانات السمسار/المالك
       if(row.profile_name){
         var profile = {
@@ -1703,7 +1853,7 @@ function sendFeaturedRequest(){
   msg += '━━━━━━━━━━━━━━━━━\n';
   msg += '💳 *تم تحويل ' + price + ' ج.م فودافون كاش*\n';
   msg += 'رجاء تمييز الإعلان بالإطار الذهبي ⭐🙏';
-  window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
 }
 
 /* ════════ HELPERS ════════ */
@@ -1751,16 +1901,7 @@ function go(id, _afterScreenSwitch){
     openAdmin();
     return;
   }
-  // 🏢 تثبيت إلزامي لإنشاء حساب سمسار/مالك: لازم التطبيق يكون متثبت (standalone) قبل الدخول لشاشة التسجيل
-  if(id==='register'){
-    var _isStandaloneNow = window.matchMedia('(display-mode: standalone)').matches
-      || window.matchMedia('(display-mode: fullscreen)').matches
-      || window.navigator.standalone === true;
-    if(!_isStandaloneNow){
-      _showBrokerInstallRequired();
-      return;
-    }
-  }
+  // ✅ تسجيل السمسار/المالك شغال من أي متصفح — التثبيت بقى تحسين اختياري مش شرط
   _homeBrowseMode = false; // أي تنقّل عادي عبر go() يلغي وضع "تصفح" المؤقت للسمسار/المالك
   // صفحات تحتاج تسجيل دخول — نتحقق أولاً قبل أي حاجة
   var authRequired=['add','myads','favs','register','account'];
@@ -2020,7 +2161,8 @@ function renderSubregionFilters(filtered, regionFilter){
     var canon = nameToCanonical[a.subRegion] || a.subRegion;
     counts[canon] = (counts[canon]||0) + 1;
   });
-  var canonicalNames = Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; });
+  // ✅ ترتيب ثابت (أبجدي عربي) بدل الترتيب حسب العدد — عشان ما يتغيّرش من فئة لفئة
+  var canonicalNames = Object.keys(counts).sort(function(a,b){ return String(a).localeCompare(String(b), 'ar'); });
   box.innerHTML='';
   if(!canonicalNames.length) return;
   var allBtn=document.createElement('button');
@@ -2078,6 +2220,8 @@ function renderCards(ads,regionFilter){
     shown.sort(function(a,b){return Number(b.price)-Number(a.price);});
   }
   var grid=document.getElementById('listings-grid');
+  // ✅ عدّاد الإعلانات المتاحة يتحدّث مع كل فلتر (نوع العقار / المنطقة / البحث)
+  var _lcR=document.getElementById('listings-count'); if(_lcR) _lcR.textContent=shown.length?shown.length+' إعلان متاح':'';
   if(!shown.length){
     grid.innerHTML='<div class="no-listings"><div class="nl-ico">🔍</div><div style="font-weight:700;font-size:16px;color:#1a2744;margin-bottom:8px">' + (_listingsQuery ? 'لا توجد نتائج مطابقة لبحثك' : 'لا توجد إعلانات في هذه الفئة حالياً') + '</div><div style="font-size:13px;color:#3d4a5c">كن أول من يضيف إعلان!</div></div>';
     return;
@@ -2166,7 +2310,7 @@ function buildAdCards(ads){
     html+='</div></div>';
     html+='<div class="nc-body"><div style="flex:1">';
     html+='<div class="nc-price">'+Number(a.price).toLocaleString('ar-EG')+' <small>ج.م</small></div>';
-    if(a.adCode) html+='<div style="font-size:10px;color:#8a9ab8;font-weight:700;margin-top:2px">#'+a.adCode+'</div>';
+    if(a.adCode) html+='<div style="font-size:10px;color:#8a9ab8;font-weight:700;margin-top:2px">#'+escapeHTML(a.adCode)+'</div>';
     if(tags.length) html+='<div class="nc-tags" style="margin-top:6px">'+tags.map(function(t){return'<span class="nc-tag">'+t+'</span>';}).join('')+'</div>';
     if(viewCount>0) html+='<div style="font-size:10px;color:#8a9ab8;margin-top:5px">👁️ '+viewCount+' مشاهدة</div>';
     html+=brokerHtml;
@@ -2207,7 +2351,7 @@ function contactOwner(phone,id,event){
   if(ad.rentType) msg+='🗓️ '+ad.rentType+'\n';
   if(ad.adCode) msg+='🔖 كود الإعلان: #'+ad.adCode+'\n';
   msg+='هل هو متاح؟';
-  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
 }
 function callOwner(phone,event){
   if(event) event.stopPropagation();
@@ -2226,11 +2370,11 @@ function shareAd(id,event){
   txt+='\nتواصل مع المعلن: 📞 '+ad.phone;
   var shareUrl = window.location.origin + window.location.pathname + '?ad=' + id;
   if(navigator.share){
-    navigator.share({title:'ديار — '+(({apt:'شقة',house:'بيت',chalet:'شاليه',land:'أرض',shop:'محل'})[ad.propType]||'عقار')+' في '+ad.region, text:txt, url:shareUrl}).catch(()=>{});
+    navigator.share({title:'ديار — '+(({apt:'شقة',house:'بيت',chalet:'شاليه',land:'أرض',shop:'محل'})[ad.propType]||'عقار')+' في '+ad.region, text:_waClean(txt), url:shareUrl}).catch(()=>{});
   } else {
     var fullTxt = txt + '\n🔗 ' + shareUrl;
     navigator.clipboard.writeText(fullTxt).then(()=>toast('✅ تم نسخ تفاصيل الإعلان')).catch(()=>{
-      window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+      window.open('https://wa.me/?text='+encodeURIComponent(_waClean(txt)),'_blank');
     });
   }
 }
@@ -3114,8 +3258,8 @@ async function retryFailedAd(id){
 }
 
 /* ════════ إشعار الأدمن بإعلان جديد عبر تيليجرام ════════ */
-var _TG_TOKEN   = '8887139561:AAHd5MmrrZFUJipBcEuq7LNdTV6gWewcjpg';
-var _TG_CHAT_ID = '7694641943';
+/* 🔒 توكن بوت تيليجرام ورقم الشات مش في الكود. الإرسال بقى عبر دالة السيرفر
+   /api/telegram (متغيرات البيئة TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID على فيرسيل). */
 
 async function _notifyAdminNewAd(ad) {
   try {
@@ -3148,14 +3292,11 @@ async function _notifyAdminNewAd(ad) {
     lines.push('⚡ راجع لوحة الأدمن للنشر');
 
     var msg = lines.join('\n');
-    await fetch('https://api.telegram.org/bot' + _TG_TOKEN + '/sendMessage', {
+    // الإرسال عبر دالة السيرفر — التوكن محفوظ في متغيرات بيئة فيرسيل ومش في الكود
+    await fetch('/api/telegram', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id:    _TG_CHAT_ID,
-        text:       msg,
-        parse_mode: 'Markdown'
-      })
+      body: JSON.stringify({ text: msg })
     });
   } catch(e) {
     console.error('_notifyAdminNewAd error:', e.message);
@@ -3266,8 +3407,8 @@ function renderSuccessAdPreview(ad){
     '<div class="bp-ad-mini">'+
       imgHtml+
       '<div class="bp-ad-mini-body">'+
-        '<div class="bp-ad-mini-title">'+(pl[ad.propType]||'عقار')+' في '+ad.region+'</div>'+
-        '<div class="bp-ad-mini-loc">📍 '+ad.region+' · 🕐 '+ad.submittedAt+'</div>'+
+        '<div class="bp-ad-mini-title">'+(pl[ad.propType]||'عقار')+' في '+escapeHTML(ad.region)+'</div>'+
+        '<div class="bp-ad-mini-loc">📍 '+escapeHTML(ad.region)+' · 🕐 '+escapeHTML(ad.submittedAt)+'</div>'+
         '<div class="bp-ad-mini-price">'+Number(ad.price).toLocaleString('ar-EG')+' ج.م</div>'+
       '</div>'+
       '<button class="bp-ad-mini-del" onclick="deletePendingFromSuccess(\''+ad.id+'\')" title="حذف الإعلان">🗑️</button>'+
@@ -3752,7 +3893,7 @@ function renderAdminPanel(){
           :'<div class="approved-card-img">'+(({apt:'🏠',house:'🏡',chalet:'🏖️',land:'🌍',shop:'🏪'})[a.propType]||'🏠')+'</div>';
         return '<div class="approved-card'+(isFeatured?' is-featured':'')+'">'+imgEl+
           '<div class="approved-card-info">'+
-            '<div class="approved-card-title">'+(isFeatured?'⭐ ':'')+( pl[a.propType]||'عقار')+' · '+a.region+'</div>'+
+            '<div class="approved-card-title">'+(isFeatured?'⭐ ':'')+( pl[a.propType]||'عقار')+' · '+escapeHTML(a.region)+'</div>'+
             '<div class="approved-card-sub">👤 '+escapeHTML(a.ownerName)+' · 📞 '+escapeHTML(a.phone)+'</div>'+
             '<div class="approved-card-price">'+Number(a.price).toLocaleString('ar-EG')+' ج.م</div>'+
           '</div>'+
@@ -3782,7 +3923,7 @@ function renderFeaturedTab(){
         :'<div class="approved-card-img">'+(({apt:'🏠',house:'🏡',chalet:'🏖️',land:'🌍',shop:'🏪'})[a.propType]||'🏠')+'</div>';
       return '<div class="approved-card is-featured">'+imgEl+
         '<div class="approved-card-info">'+
-          '<div class="approved-card-title">⭐ '+(pl[a.propType]||'عقار')+' · '+a.region+'</div>'+
+          '<div class="approved-card-title">⭐ '+(pl[a.propType]||'عقار')+' · '+escapeHTML(a.region)+'</div>'+
           '<div class="approved-card-sub">👤 '+escapeHTML(a.ownerName)+'</div>'+
           '<div class="approved-card-price">'+Number(a.price).toLocaleString('ar-EG')+' ج.م</div>'+
         '</div>'+
@@ -4205,6 +4346,7 @@ function adminTogglePass(id){
 
 /* إعادة تعيين كلمة المرور من الأدمن */
 async function adminResetPass(phone){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var newPass = prompt('أدخل كلمة المرور الجديدة للمستخدم ' + phone + ':');
   if(!newPass || newPass.trim().length < 4){
     if(newPass !== null) toast('⚠️ كلمة المرور يجب أن تكون 4 أحرف على الأقل');
@@ -4228,6 +4370,7 @@ async function adminResetPass(phone){
 }
 
 async function toggleBlockUser(phone){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var users=loadUsers();
   var u=users.find(x=>x.phone===phone);
   if(!u)return;
@@ -4441,6 +4584,7 @@ async function clearAllData(){
   setTimeout(function(){ location.reload(); }, 2000);
 }
 async function saveSettings(){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var newPass=document.getElementById('setting-pass').value.trim();
   var s={
     featuredPrice:document.getElementById('setting-price').value,
@@ -4466,6 +4610,7 @@ async function saveSettings(){
 }
 
 async function approveAd(id){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var db=loadDB();
   var idx=db.pending.findIndex(a=>a.id===id);
   if(idx===-1){toast('إعلان غير موجود');return;}
@@ -4486,7 +4631,7 @@ async function approveAd(id){
   notifyUserAdApproved(ad);
   var clean=ad.phone.replace(/\s/g,'').replace(/^0/,'20');
   var msg='مرحباً '+ad.ownerName+' 🎉\n\nتم قبول ونشر إعلانك على موقع *ديار* 🏠\n\nإعلانك متاح الآن للجميع على الموقع.\nشكراً لثقتك بنا! 🌊';
-  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
 }
 
 function notifyUserAdApproved(ad){
@@ -4511,6 +4656,7 @@ function notifyUserAdApproved(ad){
 }
 
 async function rejectAd(id){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var db=loadDB();
   var idx=db.pending.findIndex(a=>a.id===id);
   if(idx===-1){toast('إعلان غير موجود');return;}
@@ -4532,10 +4678,11 @@ async function rejectAd(id){
   );
   var clean=ad.phone.replace(/\s/g,'').replace(/^0/,'20');
   var msg='مرحباً '+ad.ownerName+'\n\nللأسف لم يتم قبول إعلانك على موقع *ديار* حالياً.\n\nيمكنك التواصل معنا لمعرفة السبب أو إعادة المحاولة بعد التعديل.';
-  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
 }
 
 async function deleteAd(id){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var db=loadDB();
   db.approved=(db.approved||[]).filter(a=>a.id!==id);
   saveDB(db);
@@ -4913,12 +5060,12 @@ function _doRenderMyAds(){
         imgHtml+
         (imgHtml?'':(pe[a.propType]||'🏠'))+
         statusBadge+
-        '<span class="mya-loc-chip">📍 '+a.region+'</span>'+
+        '<span class="mya-loc-chip">📍 '+escapeHTML(a.region)+'</span>'+
         '<span class="mya-price-chip">'+Number(a.price).toLocaleString('ar-EG')+'<span>ج.م</span></span>'+
       '</div>'+
       '<div class="listing-body">'+
         '<div class="listing-title">'+(pl[a.propType]||'عقار')+(a.compoundName?' — '+escapeHTML(a.compoundName):'')+' في '+a.region+'</div>'+
-        '<div class="listing-loc">📍 '+a.region+' · 🕐 '+a.submittedAt+'</div>'+
+        '<div class="listing-loc">📍 '+escapeHTML(a.region)+' · 🕐 '+escapeHTML(a.submittedAt)+'</div>'+
       '</div>'+
       actionsHtml+
     '</div>';
@@ -5064,7 +5211,7 @@ function sendFeaturedFromPopup(){
   }
   msg += '━━━━━━━━━━━━━━━━━\n';
   msg += '💳 *تم تحويل ' + price + ' ج.م فودافون كاش*\nرجاء تمييز الإعلان بالإطار الذهبي ⭐🙏';
-  window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
   closePayOverlay();
   toast('📲 تم فتح واتساب — أرسل إيصال التحويل للإدارة');
 }
@@ -5094,7 +5241,7 @@ function adminSearchAds(){
         : '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:50px;font-size:11px;font-weight:700">✅ منشور</span>';
       return '<div class="approved-card">'+
         '<div class="approved-card-info" style="flex:1">'+
-          '<div class="approved-card-title">'+(a.adCode?'<b>#'+a.adCode+'</b> · ':'')+' '+(pl[a.propType]||'عقار')+' · '+a.region+'</div>'+
+          '<div class="approved-card-title">'+(a.adCode?'<b>#'+escapeHTML(a.adCode)+'</b> · ':'')+' '+(pl[a.propType]||'عقار')+' · '+escapeHTML(a.region)+'</div>'+
           '<div class="approved-card-sub">'+escapeHTML(a.ownerName)+' · '+escapeHTML(a.phone)+'</div>'+
           '<div class="approved-card-price">'+Number(a.price).toLocaleString('ar-EG')+' ج.م · '+srcBadge+'</div>'+
         '</div>'+
@@ -5142,6 +5289,24 @@ updateNotifDot();
 (function(){var _po=document.getElementById('preview-overlay');if(_po)_po.addEventListener('click',function(e){if(e.target===this)closePreview();});})();
 (function(){var _eo=document.getElementById('edit-overlay');if(_eo)_eo.addEventListener('click',function(e){if(e.target===this)closeEditModal();});})();
 (function(){var _pyo=document.getElementById('pay-overlay');if(_pyo)_pyo.addEventListener('click',function(e){if(e.target===this)closePayOverlay();});})();
+/* ✅ وضع الزائر: التصفح متاح من غير حساب. الدخول مطلوب بس عند التواصل أو إضافة إعلان أو المفضلة. */
+function _guestBrowseStart(){
+  var _ov = document.getElementById('otp-overlay');
+  if(_ov) _ov.style.display = 'none';
+  document.body.classList.add('guest-mode');
+  var _vc = document.getElementById('visitor-choices'); if(_vc) _vc.style.display = 'block';
+  try{ renderFeaturedAds(); }catch(e){}
+  try{ updateBrokerHomeCard(); }catch(e){}
+  try{ updateMyAdsCard(); }catch(e){}
+  try{ updateFavsCard(); }catch(e){}
+  if(typeof renderBottomNav === 'function') renderBottomNav();
+  // لو مفيش كاش إعلانات، هاتها في الخلفية وارسمها
+  try{
+    if(!_dbCache || !(_dbCache.approved||[]).length){
+      loadDBAsync().then(function(){ try{ renderFeaturedAds(); }catch(e){} }).catch(function(){});
+    }
+  }catch(e){}
+}
 // PWA-first: لو متصفح عادي → PWA overlay بس، لو standalone → تسجيل دخول
 window.addEventListener('load', async function(){
   var ua = navigator.userAgent || "";
@@ -5168,7 +5333,7 @@ window.addEventListener('load', async function(){
       document.getElementById('otp-overlay').style.display = 'none';
       updateUserBadge();
       if(typeof renderBottomNav==='function') renderBottomNav();
-      if(savedUser.isAdmin){ var _fab2=document.getElementById('admin-fab'); if(_fab2) _fab2.style.display='flex'; }
+      if(savedUser.isAdmin){ _verifySavedAdminSession(savedUser); } // ✅ لازم توكن ساري مش flag
       // ── حساب فرعي (سواء أُنشئ يدويًا أو مُنح من تبويب المستخدمين): أعد فتح لوحته مباشرة ──
       if(savedUser.isSubAdmin){
         show('admin-overlay');
@@ -5186,21 +5351,8 @@ window.addEventListener('load', async function(){
       // استعادة كاملة من Supabase في الخلفية (ملف شخصي + إعلانات)
       if(!savedUser.isAdmin) restoreUserSession(savedUser.phone);
     } else {
-      var savedProfile = loadBrokerProfile();
-      if(savedProfile){
-        var _alo1=document.getElementById('otp-overlay'); if(_alo1) _alo1.style.display='flex';document.getElementById('otp-welcome').textContent = 'مرحباً، '+savedProfile.name+' 👋';
-        document.getElementById('otp-welcome-sub').textContent = 'أدخل رقمك وكلمة المرور للدخول';
-        if(savedProfile.linkedPhone){
-          document.getElementById('otp-phone').value = savedProfile.linkedPhone;
-          var pwInp = document.getElementById('otp-password');
-          if(pwInp) pwInp.focus();
-        } else {
-          loadSavedPhones();
-        }
-      } else {
-        var _alo2=document.getElementById('otp-overlay'); if(_alo2) _alo2.style.display='flex';
-        loadSavedPhones();
-      }
+      // ✅ الزائر يتصفح من غير حساب — شاشة الدخول تفتح بس عند التواصل أو إضافة إعلان
+      _guestBrowseStart();
     }
   } else {
     // متصفح داخلي (فيسبوك / إنستجرام / إلخ) — شغّل التطبيق عادي مع banner توجيه
@@ -5216,7 +5368,7 @@ window.addEventListener('load', async function(){
       document.getElementById('otp-overlay').style.display = 'none';
       updateUserBadge();
       if(typeof renderBottomNav==='function') renderBottomNav();
-      if(savedUser2.isAdmin){ var _fab3=document.getElementById('admin-fab'); if(_fab3) _fab3.style.display='flex'; }
+      if(savedUser2.isAdmin){ _verifySavedAdminSession(savedUser2); } // ✅ لازم توكن ساري مش flag
       // ── حساب فرعي (سواء أُنشئ يدويًا أو مُنح من تبويب المستخدمين): أعد فتح لوحته مباشرة ──
       if(savedUser2.isSubAdmin){
         show('admin-overlay');
@@ -5227,8 +5379,8 @@ window.addEventListener('load', async function(){
       startRealtimeSync();
       if(!savedUser2.isAdmin) restoreUserSession(savedUser2.phone);
     } else {
-      var _alo3=document.getElementById('otp-overlay'); if(_alo3) _alo3.style.display='flex';
-      loadSavedPhones();
+      // ✅ الزائر يتصفح من غير حساب (حتى جوه متصفح فيسبوك/إنستجرام)
+      _guestBrowseStart();
     }
   }
 
@@ -5635,10 +5787,10 @@ function shareMyProfile(){
   var clean = profile.phone.replace(/^0/, '20');
   if(navigator.share){
     navigator.share({ title: 'ملف ' + profile.name, text: msg }).catch(function(){
-      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      window.open('https://wa.me/?text=' + encodeURIComponent(_waClean(msg)), '_blank');
     });
   } else {
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    window.open('https://wa.me/?text=' + encodeURIComponent(_waClean(msg)), '_blank');
   }
 }
 
@@ -5842,12 +5994,12 @@ async function bacChangePassword(){
   if(!newPass || newPass.length < 4){ toast('⚠️ كلمة المرور يجب أن تكون ٤ أحرف على الأقل'); return; }
   if(newPass !== confPass){ toast('❌ كلمتا المرور غير متطابقتان'); return; }
   var hashed = await hashPassword(newPass);
-  var users = loadUsers();
-  var idx = users.findIndex(function(x){ return x.phone === currentUser.phone; });
-  if(idx === -1){ toast('❌ لم يُعثر على حسابك'); return; }
-  users[idx].password = hashed;
-  saveUsers(users);
-  saveUserToSB(users[idx]).catch(function(e){ console.warn('bacChangePassword sync:', e.message); });
+  // ✅ اقرأ مستند المستخدم نفسه بالمعرف (مش القائمة الكاملة) وبعدين اكتب
+  var _me = await fetchUserByPhone(currentUser.phone);
+  if(!_me){ toast('❌ لم يُعثر على حسابك'); return; }
+  _me.password = hashed;
+  _upsertUserCache(_me);
+  saveUserToSB(_me).catch(function(e){ console.warn('bacChangePassword sync:', e.message); });
   np.value = '';
   cp.value = '';
   toast('✅ تم تغيير كلمة المرور بنجاح');
@@ -5865,13 +6017,13 @@ async function changeUserPassword(){
   if(newPass !== confPass){ toast('❌ كلمتا المرور غير متطابقتان'); return; }
 
   var hashed = await hashPassword(newPass);
-  var users = loadUsers();
-  var idx = users.findIndex(function(x){ return x.phone === currentUser.phone; });
-  if(idx === -1){ toast('❌ لم يُعثر على حسابك'); return; }
-  users[idx].password = hashed;
-  saveUsers(users);
+  // ✅ اقرأ مستند المستخدم نفسه بالمعرف (مش القائمة الكاملة) وبعدين اكتب
+  var _me2 = await fetchUserByPhone(currentUser.phone);
+  if(!_me2){ toast('❌ لم يُعثر على حسابك'); return; }
+  _me2.password = hashed;
+  _upsertUserCache(_me2);
   // مزامنة مع Firebase عشان تشتغل على كل الأجهزة
-  saveUserToSB(users[idx]).catch(function(e){ console.warn('changeUserPassword sync:', e.message); });
+  saveUserToSB(_me2).catch(function(e){ console.warn('changeUserPassword sync:', e.message); });
   np.value = '';
   cp.value = '';
   toast('✅ تم تغيير كلمة المرور بنجاح');
@@ -6417,6 +6569,15 @@ window.addEventListener('online', function(){
 });
 window.addEventListener('offline', function(){ showOffline(); });
 
+/* ✅ فقاعة المساعد تخفى وقت السكرول عشان ما تغطيش كارت الإعلان على الموبايل */
+(function(){
+  var _t = null;
+  window.addEventListener('scroll', function(){
+    document.body.classList.add('ai-fab-dim');
+    clearTimeout(_t);
+    _t = setTimeout(function(){ document.body.classList.remove('ai-fab-dim'); }, 550);
+  }, {passive:true});
+})();
 /* ════════ إخفاء المساعد الذكي عن شاشة الدخول (حتى لو التطبيق علّق) ════════
    بيتفحص كل نص ثانية تقريبًا: لو مفيش مستخدم مسجّل، أو شاشة الدخول ظاهرة → المساعد مخفي بالقوة. */
 function _aiLoginGuard(){
@@ -6544,6 +6705,7 @@ function togglePasswordVisible(){
 
 /* ════════ ADMIN ACTIONS IN LISTINGS ════════ */
 async function adminDeleteAdFromListing(id){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var ok = await showConfirmModal({icon:'🗑️',title:'حذف الإعلان',msg:'حذف هذا الإعلان نهائياً؟',okText:'حذف',okColor:'linear-gradient(135deg,#dc2626,#b91c1c)'});
   if(!ok) return;
   try{
@@ -6575,6 +6737,7 @@ function adminToggleFeaturedFromListing(id){
 }
 
 async function adminBlockUserFromListing(phone){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var ok = await showConfirmModal({icon:'🚫',title:'حظر المستخدم',msg:'حظر هذا المستخدم؟\n'+phone,okText:'حظر',okColor:'linear-gradient(135deg,#dc2626,#b91c1c)'});
   if(!ok) return;
   var users = loadUsers();
@@ -6609,7 +6772,7 @@ function sendVerificationWA(e){
     +'💰 تم تحويل '+price+' ج.م\n'
     +'📲 على رقم: '+wallet+'\n\n'
     +'📎 إيصال التحويل مرفق 👆';
-  window.open('https://wa.me/'+adminWa+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+adminWa+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
 }
 
 function showVerifyCard(e){
@@ -6645,7 +6808,7 @@ function reportProblem(){
   var msg = '🚨 *إبلاغ عن مشكلة — تطبيق ديار*\n\n';
   if(profile){ msg += '👤 '+profile.name+'\n📱 '+(profile.linkedPhone||currentUser&&currentUser.phone||profile.phone)+'\n\n'; }
   msg += 'المشكلة: ';
-  window.open('https://wa.me/'+adminWa+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+adminWa+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
 }
 
 async function deleteMyAccount(){
@@ -6675,10 +6838,9 @@ async function deleteMyAccount(){
     await Promise.all(myAds.map(function(a){ return deleteAdFromSB(a.id).catch(function(){}); }));
     // حذف المستخدم نفسه من Firebase
     try{
-      var snap = await _db.collection('users').where('phone','==',phone).get();
-      var batch = _db.batch();
-      snap.docs.forEach(function(d){ batch.delete(d.ref); });
-      if(snap.size > 0) await batch.commit();
+      var _uRef = _db.collection('users').doc(_userDocId(phone));
+      var _uSnap = await _uRef.get();
+      if(_uSnap.exists) await _uRef.delete();
     } catch(e){ console.error('deleteMyAccount user Firebase error:', e.message); }
   }
   localStorage.clear();
@@ -6759,23 +6921,23 @@ async function renderBrokersPanel(){
       var isBlocked = !!u.blocked;
       var typeClass = u.profile_type === 'سمسار' ? 'broker-type-samsar' : 'broker-type-owner';
       var avatarHtml = u.profile_photo
-        ? '<img src="'+u.profile_photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'
+        ? '<img src="'+escapeHTML(u.profile_photo)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'
         : (u.profile_type==='سمسار'?'🤝':'🏠');
       return '<div class="broker-row">'+
         '<div class="broker-avatar">'+avatarHtml+'</div>'+
         '<div class="broker-info">'+
-          '<div class="broker-name">'+(isVerified?'✓ ':'')+u.profile_name+
+          '<div class="broker-name">'+(isVerified?'✓ ':'')+escapeHTML(u.profile_name||u.phone||'')+
             (isVerified?'<span class="verified-badge" style="margin-right:4px">موثق</span>':'')+
           '</div>'+
-          '<div class="broker-phone">📞 '+(u.profile_phone||u.phone)+'</div>'+
-          '<span class="broker-type '+typeClass+'">'+(u.profile_type||'مستخدم')+'</span>'+
+          '<div class="broker-phone">📞 '+escapeHTML(u.profile_phone||u.phone)+'</div>'+
+          '<span class="broker-type '+typeClass+'">'+escapeHTML(u.profile_type||'مستخدم')+'</span>'+
           (isBlocked?'<span style="font-size:10px;color:#dc2626;margin-right:6px">🚫 محظور</span>':'')+
         '</div>'+
         '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
           '<div class="broker-actions">'+
-            '<button class="bk-btn bk-verify" onclick="adminVerifyBroker(this.dataset.phone)" data-phone="'+u.phone+'">'+(isVerified?'✓ موثق':'توثيق')+'</button>'+
-            '<button class="bk-btn bk-block" onclick="toggleBlockUser(this.dataset.phone)" data-phone="'+u.phone+'">'+(isBlocked?'رفع حظر':'حظر')+'</button>'+
-            '<button class="bk-btn bk-del" onclick="adminDeleteBroker(this.dataset.phone)" data-phone="'+u.phone+'">'+'حذف'+'</button>'+
+            '<button class="bk-btn bk-verify" onclick="adminVerifyBroker(this.dataset.phone)" data-phone="'+escapeHTML(u.phone)+'">'+(isVerified?'✓ موثق':'توثيق')+'</button>'+
+            '<button class="bk-btn bk-block" onclick="toggleBlockUser(this.dataset.phone)" data-phone="'+escapeHTML(u.phone)+'">'+(isBlocked?'رفع حظر':'حظر')+'</button>'+
+            '<button class="bk-btn bk-del" onclick="adminDeleteBroker(this.dataset.phone)" data-phone="'+escapeHTML(u.phone)+'">'+'حذف'+'</button>'+
           '</div>'+
           '<button onclick="adminViewBrokerAds(\''+escapeHTML(u.phone||'')+'\',\''+escapeHTML(u.profile_name||u.phone||'')+'\',\''+escapeHTML(u.profile_type||'')+'\')" style="background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;border-radius:10px;padding:7px 14px;font-family:Cairo,sans-serif;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap">📋 عرض إعلاناته</button>'+
         '</div>'+
@@ -6804,6 +6966,7 @@ function adminVerifyBroker(phone){
 }
 
 async function adminDeleteBroker(phone){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   // phone is always a string (passed from onclick via data-phone attribute)
   if(!phone || typeof phone !== 'string'){ toast('⚠️ خطأ في بيانات المستخدم'); return; }
   var ok = await showConfirmModal({icon:'🗑️',title:'حذف الحساب نهائياً',msg:'سيتم حذف هذا الحساب وجميع إعلاناته نهائياً.\n\n'+phone,okText:'حذف',okColor:'linear-gradient(135deg,#dc2626,#b91c1c)'});
@@ -6814,10 +6977,9 @@ async function adminDeleteBroker(phone){
   // حذف المستخدم من Firebase
   (async function(){
     try{
-      var snap = await _db.collection('users').where('phone','==',phone).get();
-      var batch = _db.batch();
-      snap.docs.forEach(function(d){ batch.delete(d.ref); });
-      if(snap.size > 0) await batch.commit();
+      var _uRef2 = _db.collection('users').doc(_userDocId(phone));
+      var _uSnap2 = await _uRef2.get();
+      if(_uSnap2.exists) await _uRef2.delete();
     } catch(e){ console.error('adminDeleteBroker Firebase error:', e.message); }
   })();
   // حذف إعلاناته من الـ cache وSupabase
@@ -6998,10 +7160,8 @@ async function startRealtimeSync(){
   _userSyncInterval = setInterval(async function(){
     if(!navigator.onLine || !currentUser || !currentUser.phone || currentUser.isAdmin) return;
     try{
-      var _usnap = await _db.collection('users').where('phone','==',currentUser.phone).limit(1).get();
-      var userRows = _usnap.docs.map(function(d){ return d.data(); });
-      if(userRows && userRows.length){
-        var uRow = userRows[0];
+      var uRow = await fetchUserByPhone(currentUser.phone);
+      if(uRow){
         var existingP = loadBrokerProfile();
         if(existingP && existingP.linkedPhone === currentUser.phone){
           var changed = false;
@@ -7152,8 +7312,8 @@ function renderPropModal(ad){
   var details = [];
   if(ad.propType) details.push({l:'النوع', v: pLabel});
   if(ad.region)   details.push({l:'المنطقة', v:'📍 '+ad.region});
-  if(ad.subRegion) details.push({l:'الحي', v:'📍 '+escapeHTML(ad.subRegion)});
-  if(ad.compoundName) details.push({l:'الكومباوند', v:'🏘️ '+escapeHTML(ad.compoundName)});
+  if(ad.subRegion) details.push({l:'الحي', v:'📍 '+ad.subRegion});
+  if(ad.compoundName) details.push({l:'الكومباوند', v:'🏘️ '+ad.compoundName});
   if(ad.size)     details.push({l: (ad.propType==='apt'||ad.propType==='house'||ad.propType==='chalet')?'الغرف':'المساحة', v: (ad.propType==='apt'||ad.propType==='house'||ad.propType==='chalet')?'🛏 '+ad.size+' غرف':'📐 '+ad.size+' م²'});
   if(ad.aptArea)  details.push({l:'المساحة', v:'📐 '+ad.aptArea+' م²'});
   if(ad.floor)    details.push({l:'الدور', v:'🏢 '+ad.floor});
@@ -7168,7 +7328,7 @@ function renderPropModal(ad){
   if(ad.submittedAt) details.push({l:'تاريخ النشر', v:'📅 '+ad.submittedAt});
 
   var detailsHtml = details.map(function(d){
-    return '<div class="prop-modal-item"><div class="prop-modal-item-label">'+d.l+'</div><div class="prop-modal-item-value">'+d.v+'</div></div>';
+    return '<div class="prop-modal-item"><div class="prop-modal-item-label">'+d.l+'</div><div class="prop-modal-item-value">'+escapeHTML(d.v)+'</div></div>';
   }).join('');
 
   // Services
@@ -7201,7 +7361,7 @@ function renderPropModal(ad){
 
   var brokerHtml = '<div class="prop-modal-section">'+
     '<div class="prop-modal-section-title">المعلن</div>'+
-    '<div class="prop-broker-card" onclick="openBrokerAds(\''+sBSubmitter+'\',\''+encodeURIComponent(sBName)+'\')">' +
+    '<div class="prop-broker-card" onclick="openBrokerAds(\''+sBPhone+'\',\''+encodeURIComponent(sBName)+'\')">' +
       '<div class="prop-broker-avatar">'+avatarInner+'</div>'+
       '<div class="prop-broker-info">'+
         '<div class="prop-broker-name">'+escapeHTML(sBName)+'</div>'+
@@ -7211,7 +7371,7 @@ function renderPropModal(ad){
       '</div>'+
       '<div style="color:rgba(255,255,255,.4);font-size:20px">‹</div>'+
     '</div>'+
-    '<button class="prop-action-broker-ads" onclick="openBrokerAds(\''+sBSubmitter+'\',\''+encodeURIComponent(sBName)+'\')" >'+
+    '<button class="prop-action-broker-ads" onclick="openBrokerAds(\''+sBPhone+'\',\''+encodeURIComponent(sBName)+'\')" >'+
       '🏘️ عرض جميع عقارات '+sBName+
     '</button>'+
   '</div>';
@@ -7462,7 +7622,7 @@ function contactOwnerModal(phone, id){
     if(ad.adCode) msg+='🔖 كود: #'+ad.adCode+'\n';
   }
   msg+='هل هو متاح؟';
-  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+clean+'?text='+encodeURIComponent(_waClean(msg)),'_blank');
 }
 
 /* ════════ BROKER RATINGS ════════ */
@@ -7674,9 +7834,9 @@ function shareRatingLink(brokerPhone){
   var link = window.location.origin + window.location.pathname + '?rate=' + encodeURIComponent(brokerPhone);
   var msg = 'قيّم تعاملك معايا على ديار 🙏\n' + link;
   if(navigator.share){
-    navigator.share({text: msg}).catch(function(){});
+    navigator.share({text: _waClean(msg)}).catch(function(){});
   } else {
-    window.open('https://wa.me/?text='+encodeURIComponent(msg), '_blank');
+    window.open('https://wa.me/?text='+encodeURIComponent(_waClean(msg)), '_blank');
   }
 }
 
@@ -7685,7 +7845,8 @@ async function openBrokerAds(phone, name){
   name = decodeURIComponent(name);
   var db = loadDB();
   var brokerAds = (db.approved||[]).filter(function(a){
-    return a.submitterPhone===phone;
+    // ✅ نفس الرقم المعروض في بطاقة المعلن (رقم التواصل) — أو رقم مقدّم الإعلان
+    return a.phone===phone || a.submitterPhone===phone;
   });
   var users = loadUsers();
   var brokerUser = users.find(function(u){ return u.phone===phone || u.profile_phone===phone; });
@@ -7746,7 +7907,7 @@ async function openBrokerAds(phone, name){
       return '<div style="display:flex;gap:12px;background:white;border-radius:14px;padding:12px;margin-bottom:10px;border:1px solid #e8e2d4;cursor:pointer" onclick="openPropModal(\''+a.id+'\')">' +
         imgHtml+
         '<div style="flex:1;min-width:0">'+
-          '<div style="font-size:13px;font-weight:800;color:#0a1628">'+(pl[a.propType]||'عقار')+' في '+a.region+'</div>'+
+          '<div style="font-size:13px;font-weight:800;color:#0a1628">'+(pl[a.propType]||'عقار')+' في '+escapeHTML(a.region)+'</div>'+
           '<div style="font-size:16px;font-weight:900;color:#c9a84c;margin:2px 0">'+Number(a.price).toLocaleString('ar-EG')+' ج.م</div>'+
           (tags2.length?'<div style="font-size:11px;color:#8a9ab8">'+tags2.join(' · ')+'</div>':'')+
           (a.dealType==='sale'
@@ -8122,6 +8283,7 @@ async function addDummyProperties(){
 }
 
 async function clearDummyProperties(){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var ok = await showConfirmModal({icon:'🗑️',title:'مسح الإعلانات الوهمية',msg:'هل تريد مسح الإعلانات الوهمية فقط؟\n\nسيتم البحث عن جميع الإعلانات التي تحمل علامة "_isDummy" وحذفها.',okText:'مسح',okColor:'linear-gradient(135deg,#dc2626,#b91c1c)'});
   if(!ok) return;
   
@@ -8303,6 +8465,7 @@ async function adminBaaDeleteAd(id, status){
 }
 
 async function adminDeleteAllBrokerAds(){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   if(!_baaPhone) return;
   var db = loadDB();
   var allAds = (db.approved||[]).concat((db.pending||[]).filter(function(a){ return !a._sending; }));
@@ -8336,6 +8499,7 @@ function adminBaaEditAd(id){
 
 /* ════════ GRANT / REVOKE ADMIN ACCESS ════════ */
 async function adminGrantFullAdmin(phone){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   if(!phone){ toast('⚠️ رقم غير صحيح'); return; }
   var users = loadUsers();
   var u = users.find(function(x){ return x.phone === phone; });
@@ -8604,6 +8768,7 @@ async function createSubAdmin(){
 }
 
 async function deleteSubAdmin(phone){
+  if(!(await requireAdminAuth())) return; // 🔒 تحقق من صلاحية الأدمن من السيرفر قبل العملية
   var ok = await showConfirmModal({icon:'🗑️',title:'حذف الحساب الفرعي',msg:'هل تريد حذف الحساب الفرعي:\n'+phone,okText:'حذف',okColor:'linear-gradient(135deg,#dc2626,#b91c1c)'});
   if(!ok) return;
   var list = loadSubAdmins().filter(function(sa){ return sa.phone!==phone; });

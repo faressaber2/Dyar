@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ════════════════════════════════════════════════════════════════
+       ديار — قواعد Firestore (ديسمبر 2026)
+       انشر الملف ده من Firebase Console → Firestore Database → Rules
+       ثم اضغط Publish.
+
+       ملخص مين يقرا إيه:
+       • ads            → قراءة للجميع (الزوار بيشوفوا الإعلانات). كتابة من التطبيق.
+       • users          → قراءة مستند واحد بالمعرف بس (تسجيل الدخول). ممنوع سرد
+                          القائمة كلها (list) — ده اللي كان بينزّل كل الأرقام
+                          وهاشات الباسورد على جهاز أي حد بيسجّل دخول.
+       • settings       → قراءة مستندات محددة بالمعرف. ممنوع سرد القائمة.
+       • users_data     → المفضلة/المشاهدة مؤخراً: قراءة مستند واحد بالمعرف.
+       • broker_ratings → قراءة للجميع، كتابة تقييم.
+       • ad_views       → كتابة عدّاد المشاهدات بس (مفيش قراءة من التطبيق).
+       • أي حاجة تانية → ممنوعة.
+       ════════════════════════════════════════════════════════════════ */
+
+    // ── الإعلانات ──
+    match /ads/{adId} {
+      allow get, list: if true;
+      allow create, update: if true;
+      allow delete: if true;
+    }
+
+    // ── المستخدمون: مستند واحد بالمعرف فقط، ممنوع سرد القائمة ──
+    match /users/{userId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if true;
+      allow delete: if true;
+    }
+
+    // ── الإعدادات: قراءة بالمعرف فقط، ممنوع السرد ──
+    match /settings/{docId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+
+    // ── بيانات المستخدم (المفضلة / المشاهدة مؤخراً) ──
+    match /users_data/{docId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+
+    // ── تقييمات السماسرة والمالكين ──
+    match /broker_ratings/{docId} {
+      allow get, list: if true;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+
+    // ── عدّاد مشاهدات الإعلانات (كتابة بس) ──
+    match /ad_views/{docId} {
+      allow get, list: if false;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+
+    // ── أي كوليكشن تاني: ممنوع تماماً ──
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   ملاحظات مهمة قبل النشر:
+
+   1) القواعد دي بتقفل أخطر حاجة: تنزيل كل المستخدمين (أرقام + هاشات الباسورد)
+      على جهاز أي حد بيسجّل دخول. بعد النشر، كوليكشن users مش هينفع يتسرد
+      كله — قراءة مستند واحد بالمعرف بس (اللي تسجيل الدخول بيحتاجه).
+
+   2) تبويب «المستخدمين» في لوحة الأدمن محتاج دالة السيرفر /api/admin-users،
+      واللي محتاجة متغير بيئة على Vercel اسمه FIREBASE_SERVICE_ACCOUNT
+      (محتوى ملف service account بتاع مشروع Firebase بصيغة JSON).
+      من غير المتغير ده، التبويب هيفضل فاضي بعد نشر القواعد.
+
+   3) اللي لسه مش مقفول (ومحتاج خطوة جاية): التطبيق مش بيستخدم Firebase Auth،
+      فمفيش طريقة للقواعد تعرف مين صاحب الطلب. يعني:
+      • أي حد يعرف رقم موبايل يقدر يقرأ مستند المستخدم بتاعه (من غير هاش الباسورد
+        لو نقلناه لكوليكشن تاني مقفول).
+      • الكتابة/الحذف على users مفتوحة للتطبيق.
+      الخطوة الصح بعد كده: Firebase Auth (OTP) أو نقل تسجيل الدخول لدالة سيرفر،
+      وبعدها نقفل users للكتابة من المتصفح.
+   ════════════════════════════════════════════════════════════════════ */

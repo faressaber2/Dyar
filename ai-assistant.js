@@ -8,27 +8,26 @@ var OPENROUTER_URL = '/api/chat';
 /* ═══ عرض اسم الموديل الشغّال في أعلى المحادثة ═══
    السيرفر (/api/chat) بيرجّع الموديل اللي رد فعليًا في هيدر X-AI-Model، وبيتحدّث مع كل رد.
    لو السيرفر بدّل لموديل احتياطي، الاسم بيتغيّر تلقائيًا في الرد اللي بعده. */
-var _AI_PROVIDER_NAMES = { gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter' };
+/* ✅ اسم الموديل مبقاش بيتعرض للمستخدم (تفاصيل داخلية). بنخفي أي عنصر كان بيعرضه
+   ونمسح القيمة المحفوظة، وبنسجّل الاختيار في الـ console للتشخيص بس. */
 function _aiSetModelLabel(text){
   ['ai-model-label', 'adminai-model-label'].forEach(function(id){
     var el = document.getElementById(id);
-    if(el) el.textContent = text;
+    if(el){ el.textContent = ''; el.style.display = 'none'; }
   });
 }
 function _aiShowModel(resp){
   try{
     var model = resp.headers.get('X-AI-Model');
     if(!model) return;
-    var prov = resp.headers.get('X-AI-Provider');
-    var label = (prov ? (_AI_PROVIDER_NAMES[prov] || prov) + ' · ' : '') + model;
-    _aiSetModelLabel(label);
-    try{ localStorage.setItem('diyar_ai_model', label); }catch(e){}
+    try{ console.log('[ai] model:', model, resp.headers.get('X-AI-Provider') || ''); }catch(e){}
+    try{ localStorage.removeItem('diyar_ai_model'); }catch(e){}
+    _aiSetModelLabel('');
   }catch(e){}
 }
 (function _aiRestoreModel(){
-  var saved = '';
-  try{ saved = localStorage.getItem('diyar_ai_model') || ''; }catch(e){}
-  if(saved) _aiSetModelLabel(saved);
+  try{ localStorage.removeItem('diyar_ai_model'); }catch(e){}
+  _aiSetModelLabel('');
 })();
 
 var _aiOpen = false;
@@ -307,29 +306,61 @@ async function _aiGetAds() {
   }
 }
 
-/* ── تحويل الإعلانات لنص موجز للـ AI ── */
+/* ── تحويل الإعلانات لنص موجز للـ AI ──
+   ✅ بيغطي كل الإعلانات المنشورة: ملخص إحصائي شامل (عدد/أسعار/مناطق) + قائمة الإعلانات،
+   مش أول 80 إعلان بس. لو العدد كبير جداً بنكمل لغاية سقف الحروف وبعدها نقول للمستخدم
+   يفلتر بمنطقة أو نوع — من غير ما نقول «مفيش» وهو فيه. */
 function _aiFormatAds(ads) {
   if (!ads || ads.length === 0) return 'لا توجد إعلانات متاحة حالياً.';
-  var lines = ads.slice(0, 80).map(function(a, i) {
-    var type    = {apt:'شقة/بيت', land:'أرض', shop:'محل'}[a.propType] || 'عقار';
-    var deal    = a.dealType === 'sale' ? 'تمليك' : ('إيجار ' + (a.rentType || ''));
-    var price   = Number(a.price).toLocaleString('ar-EG') + ' ج.م';
-    var extras  = [];
-    if (a.size)      extras.push(a.propType === 'apt' ? a.size + ' غرف' : a.size + ' م²');
-    if (a.aptArea)   extras.push(a.aptArea + ' م²');
-    if (a.floor)     extras.push('دور ' + a.floor);
-    if (a.nearSea)   extras.push(a.nearSea);
-    if (a.finishVal) extras.push(a.finishVal);
-    if (a.aptFurnish)extras.push(a.aptFurnish);
-    var extrasStr = extras.length ? ' | ' + extras.join(', ') : '';
-    var code   = a.adCode   ? ' [#' + a.adCode + ']'        : '';
-    var owner  = a.ownerName? ' | صاحب: ' + a.ownerName     : '';
-    var phone  = a.phone    ? ' | هاتف: ' + a.phone         : '';
-    var region = a.region   || 'مطروح';
-    return (i+1) + '. ' + type + ' — ' + region + ' — ' + deal + ' — ' + price + extrasStr + owner + phone + code;
+  var MAX_CHARS = 26000;
+  var total = ads.length;
+  var byRegion = {}, byType = {}, byDeal = {sale:0, rent:0}, prices = [];
+  ads.forEach(function(a){
+    var r = a.region || 'غير محددة';
+    byRegion[r] = (byRegion[r] || 0) + 1;
+    var tp = {apt:'شقة', house:'بيت', chalet:'شاليه', land:'أرض', shop:'محل'}[a.propType] || 'عقار';
+    byType[tp] = (byType[tp] || 0) + 1;
+    if (a.dealType === 'sale') byDeal.sale++; else byDeal.rent++;
+    var pr = Number(a.price);
+    if (!isNaN(pr) && pr > 0) prices.push(pr);
   });
-  if (ads.length > 80) lines.push('... و' + (ads.length - 80) + ' إعلان آخر');
-  return lines.join('\n');
+  prices.sort(function(x, y){ return x - y; });
+  function fmt(n){ return Number(n).toLocaleString('ar-EG'); }
+  var out = [];
+  out.push('إجمالي الإعلانات المنشورة على ديار: ' + total + ' إعلان (تمليك: ' + byDeal.sale + ' — إيجار: ' + byDeal.rent + ').');
+  out.push('أنواع العقارات: ' + Object.keys(byType).sort(function(a,b){ return byType[b]-byType[a]; }).map(function(t){ return t + ' ' + byType[t]; }).join(' · '));
+  out.push('التوزيع على المناطق: ' + Object.keys(byRegion).sort(function(a,b){ return byRegion[b]-byRegion[a]; }).map(function(r){ return r + ' (' + byRegion[r] + ')'; }).join(' · '));
+  if (prices.length) {
+    out.push('نطاق الأسعار: من ' + fmt(prices[0]) + ' إلى ' + fmt(prices[prices.length-1]) + ' ج.م — الوسيط ' + fmt(prices[Math.floor(prices.length/2)]) + ' ج.م.');
+  }
+  out.push('');
+  out.push('قائمة الإعلانات (الأحدث أولاً):');
+  var used = 0, shown = 0;
+  for (var i = 0; i < ads.length; i++) {
+    var a = ads[i];
+    var type  = {apt:'شقة/بيت', land:'أرض', shop:'محل'}[a.propType] || 'عقار';
+    var deal  = a.dealType === 'sale' ? 'تمليك' : ('إيجار ' + (a.rentType || ''));
+    var price = fmt(a.price || 0) + ' ج.م';
+    var extras = [];
+    if (a.size)       extras.push(a.propType === 'apt' ? a.size + ' غرف' : a.size + ' م²');
+    if (a.aptArea)    extras.push(a.aptArea + ' م²');
+    if (a.floor)      extras.push('دور ' + a.floor);
+    if (a.nearSea)    extras.push(a.nearSea);
+    if (a.finishVal)  extras.push(a.finishVal);
+    if (a.aptFurnish) extras.push(a.aptFurnish);
+    var extrasStr = extras.length ? ' | ' + extras.join(', ') : '';
+    var code   = a.adCode    ? ' [#' + a.adCode + ']'   : '';
+    var region = a.subRegion ? (a.region + ' — ' + a.subRegion) : (a.region || 'مطروح');
+    var line = (shown + 1) + '. ' + type + ' — ' + region + ' — ' + deal + ' — ' + price + extrasStr + code;
+    if (used + line.length > MAX_CHARS) {
+      out.push('… وفيه ' + (total - shown) + ' إعلان تاني مش مذكورين فوق (نفس المناطق المذكورة). لو المستخدم سأل عن منطقة أو نوع معيّن، قول له يفلتر بيهم.');
+      break;
+    }
+    out.push(line);
+    used += line.length + 1;
+    shown++;
+  }
+  return out.join('\n');
 }
 
 /* ── بناء الـ messages لـ OpenRouter بصيغة ChatML ── */
@@ -639,7 +670,8 @@ function _aiFormatText(text) {
         var cells = tl.split('|').map(function(c){ return c.trim(); }).filter(Boolean);
         tHtml += '<tr>' + cells.map(function(cell) {
           var tag = idx === 0 ? 'th' : 'td';
-          return '<' + tag + '>' + cell + '</' + tag + '>';
+          // ✅ escape لخلايا الجداول — المحتوى جاي من رد الموديل/بيانات الإعلانات
+          return '<' + tag + '>' + _aiEscHtmlPlain(cell) + '</' + tag + '>';
         }).join('') + '</tr>';
       });
       tHtml += '</table>';

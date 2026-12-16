@@ -3655,3 +3655,42 @@ html,body{ overflow-x:clip !important; }
 /* ══ اسم الموديل الشغّال في أعلى المحادثة ══ */
 .ai-model-line{ display:inline-block; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
 #ai-model-label, #adminai-model-label{ direction:ltr; unicode-bidi:isolate; font-weight:700; color:#e8d08a; }
+
+/* ══════════ إصلاحات أمانة/عرض (ديسمبر 2026) ══════════ */
+/* عدّاد صور الإعلان: اتجاه لاتيني معزول عشان يظهر «1 / 2» مش «2 / 1» */
+.prop-modal-imgs-count{ direction:ltr; unicode-bidi:isolate; }
+
+/* «ج.م» في بادج السعر ما تتقطعش ولا تنزل سطر لوحدها */
+.mya-price-chip{ white-space:nowrap; }
+.mya-price-chip span{ display:inline-block; margin-right:3px; white-space:nowrap; }
+
+/* فقاعة المساعد: أصغر شوية، وتختفي أثناء السكرول عشان ما تغطيش كارت الإعلان */
+#ai-fab{
+  width:48px !important; height:48px !important;
+  bottom:calc(80px + env(safe-area-inset-bottom,0px)) !important;
+  right:12px !important;
+  transition:opacity .25s ease, transform .25s ease !important;
+}
+#ai-fab .ai-fab-icon{ font-size:22px !important; }
+body.ai-fab-dim #ai-fab{ opacity:0 !important; transform:scale(.85) !important; pointer-events:none !important; }
+
+/* ✅ كارت الإعلان: السعر وكود الإعلان ما يتقطعوش ولا يتزنقوا جنب الشيبس */
+.nc-body{ align-items:flex-start !important; }
+.nc-body > div:first-child{ min-width:0; flex:1 1 auto; }
+.nc-price{ white-space:nowrap; flex-shrink:0; }
+.nc-price small{ display:inline !important; margin:0 0 0 3px !important; }
+.nc-tags{ flex-wrap:wrap; }
+
+/* المفضلة: بطاقة كاملة الارتفاع بدل content-visibility اللي بيقصّ الكارت */
+#favs-grid > *{ content-visibility:visible !important; contain-intrinsic-size:auto !important; }
+
+/* ✅ ضمان إن محتوى الكارت (السعر/الكود/الشيبس) فوق بعضه في عمود، مش جنب بعضه */
+.nc-body > div:first-child{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  min-width:0;
+  flex:1 1 auto;
+}
+.nc-body .nc-tags{ display:flex; flex-wrap:wrap; gap:6px; width:100%; }
+.nc-body .nc-price{ align-self:flex-start; }
