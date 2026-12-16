@@ -1567,6 +1567,7 @@ async function loginWithPhone(){
           if(typeof saveSubAdmins === 'function') saveSubAdmins(_saUpgraded);
         }catch(e){ console.error('sub-admin password upgrade failed:', e && e.message); }
       }
+      await _mintSubAdminToken(phone, password);
       currentUser = {
         phone: phone,
         isAdmin: true,
@@ -1908,7 +1909,7 @@ function go(id, _afterScreenSwitch){
   // صفحات تحتاج تسجيل دخول — نتحقق أولاً قبل أي حاجة
   var authRequired=['add','myads','favs','register','account'];
   if(authRequired.indexOf(id)!==-1 && !currentUser){
-    toast('⚠️ سجّل دخولك أولاً');
+    /* ❌ اتشال توست «سجّل دخولك أولاً» — الشاشة بتفتح على طول */
     document.getElementById('otp-overlay').style.display='flex';
     loadSavedPhones();
     return;
@@ -3553,6 +3554,20 @@ function updateNotifDot(){
   else dot.classList.add('hidden');
 }
 
+/* ✅ الحساب الفرعي: توكن موقّع من السيرفر مربوط بالرقم — بدل الاعتماد على flag محلي.
+   السيرفر بيتحقق من الباسورد المتشفّر في مستند users وبيرفض أي حساب مش إداري. */
+async function _mintSubAdminToken(phone, password){
+  try{
+    var r = await fetch('/api/admin-pass', {method:'POST', cache:'no-store',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({phone: String(phone || ''), password: String(password || '')})});
+    if(!r || !r.ok) return false;
+    var j = await r.json();
+    if(j && j.ok && j.token){ _setAdminToken(j.token, j.exp || 0); _adminAuthMode = 'server'; return true; }
+  }catch(e){}
+  return false;
+}
+
 async function openAdmin(){
   // إخفاء مساعد الزوار للأدمن
   if(typeof _aiHideFabForAdmin === 'function') _aiHideFabForAdmin();
@@ -3635,6 +3650,7 @@ async function adminLogin(){
       }catch(e){ console.error('sub-admin upgrade failed:', e && e.message); }
     }
     if(saOk){
+      await _mintSubAdminToken(sa.phone, entered);
       currentUser = {
         phone: sa.phone,
         isAdmin: true,
@@ -7832,7 +7848,6 @@ function _buildReviewsListHtml(ratings){
 async function openRateBrokerPage(brokerPhone){
   if(!currentUser || !currentUser.phone){
     window._pendingRateBrokerPhone = brokerPhone; // ✅ نتذكرها عشان نفتحها تلقائياً بعد تسجيل الدخول
-    toast('⚠️ سجل دخولك أولاً عشان تقيّم');
     go('login');
     return;
   }
@@ -7921,7 +7936,7 @@ function checkRateLinkOnLoad(){
 
 /* لينك مشاركة التقييم (يستخدمه السمسار لمشاركته مع عملائه) */
 function shareRatingLink(brokerPhone){
-  if(!brokerPhone){ toast('⚠️ سجل دخولك أولاً'); return; }
+  if(!brokerPhone){ document.getElementById('otp-overlay').style.display='flex'; loadSavedPhones(); return; }
   var link = window.location.origin + window.location.pathname + '?rate=' + encodeURIComponent(brokerPhone);
   var msg = 'قيّم تعاملك معايا على ديار 🙏\n' + link;
   if(navigator.share){
