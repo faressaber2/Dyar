@@ -206,26 +206,88 @@ function _fmtJoinDate(raw){
   return raw;
 }
 
-/* ════════ PASSWORD SECURITY ════════ */
+/* ════════ PASSWORD SECURITY — PBKDF2-SHA256 + ملح عشوائي لكل مستخدم ════════
+   شكل الهاش المحفوظ:  pbkdf2$<iterations>$<salt base64>$<hash hex>
+   - ملح عشوائي 16 بايت لكل حساب (مش ثابت).
+   - 150,000 لفة PBKDF2-SHA256، مفتاح 32 بايت.
+   - المقارنة بوقت ثابت (timing-safe).
+   - الهاشات القديمة (sha256 بملح ثابت أو نص صريح) بتتحقق وتترقّى تلقائياً
+     لأول تسجيل دخول ناجح. */
+var _PW_ITER = 150000;
+var _PW_SALT_BYTES = 16;
+var _PW_KEY_BYTES = 32;
+var _PW_PREFIX = 'pbkdf2$';
+var _PW_LEGACY_SALT = 'diyar_salt_2025'; // للمقارنة بالهاشات القديمة فقط
+
+function _pwHex(buf){
+  var bytes = new Uint8Array(buf), out = '';
+  for(var i=0;i<bytes.length;i++) out += ('0' + bytes[i].toString(16)).slice(-2);
+  return out;
+}
+function _pwB64(buf){
+  var bytes = new Uint8Array(buf), bin = '';
+  for(var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function _pwFromB64(str){
+  var bin = atob(String(str||'')), out = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function _pbkdf2Hex(password, saltBytes, iterations){
+  if(!window.crypto || !crypto.subtle) throw new Error('crypto_unavailable');
+  var enc = new TextEncoder();
+  var key = await crypto.subtle.importKey('raw', enc.encode(String(password)), {name:'PBKDF2'}, false, ['deriveBits']);
+  var bits = await crypto.subtle.deriveBits(
+    {name:'PBKDF2', salt: saltBytes, iterations: iterations, hash:'SHA-256'},
+    key, _PW_KEY_BYTES * 8
+  );
+  return _pwHex(bits);
+}
+async function _legacySha256Hex(password){
+  var enc = new TextEncoder();
+  var buf = await crypto.subtle.digest('SHA-256', enc.encode(String(password) + _PW_LEGACY_SALT));
+  return _pwHex(buf);
+}
+function _pwSafeEqual(a, b){
+  a = String(a||''); b = String(b||'');
+  if(a.length !== b.length) return false;
+  var diff = 0;
+  for(var i=0;i<a.length;i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+  return diff === 0;
+}
+function isPbkdf2Hash(stored){
+  return typeof stored === 'string' && stored.indexOf(_PW_PREFIX) === 0;
+}
 async function hashPassword(password){
-  try{
-    var encoder = new TextEncoder();
-    var data = encoder.encode(password + 'diyar_salt_2025');
-    var hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    var hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
-  } catch(e){ return password; } // fallback if crypto not available
+  var salt = crypto.getRandomValues(new Uint8Array(_PW_SALT_BYTES));
+  var hex = await _pbkdf2Hex(password, salt, _PW_ITER);
+  return _PW_PREFIX + _PW_ITER + '$' + _pwB64(salt) + '$' + hex;
+}
+/* يرجّع {ok, needsUpgrade} — needsUpgrade=true لو الهاش قديم ولازم يتحول لـ PBKDF2 */
+async function verifyPasswordDetailed(input, stored){
+  if(!stored) return {ok:false, needsUpgrade:false};
+  var s = String(stored);
+  if(isPbkdf2Hash(s)){
+    var parts = s.split('$');
+    var iter = parseInt(parts[1], 10) || _PW_ITER;
+    try{
+      var hex = await _pbkdf2Hex(input, _pwFromB64(parts[2]), iter);
+      return {ok:_pwSafeEqual(hex, parts[3]), needsUpgrade: iter < _PW_ITER};
+    }catch(e){ console.error('verifyPasswordDetailed error:', e); return {ok:false, needsUpgrade:false}; }
+  }
+  if(/^[a-f0-9]{64}$/i.test(s)){
+    try{
+      var old = await _legacySha256Hex(input);
+      return {ok:_pwSafeEqual(old, s.toLowerCase()), needsUpgrade:true};
+    }catch(e){ console.error('verifyPasswordDetailed legacy error:', e); return {ok:false, needsUpgrade:false}; }
+  }
+  // نص صريح قديم (حسابات قديمة جداً)
+  return {ok: String(input) === s, needsUpgrade:true};
 }
 async function verifyPassword(input, stored){
-  if(!stored) return false;
-  if(stored.length !== 64) return input === stored;
-  try{
-    var hashed = await hashPassword(input);
-    return hashed === stored;
-  }catch(e){
-    console.error('verifyPassword error:',e);
-    return false;
-  }
+  var r = await verifyPasswordDetailed(input, stored);
+  return !!r.ok;
 }
 
 /* ════════ STATE ════════ */
@@ -1334,9 +1396,16 @@ async function loginWithPhone(){
     var _subList = await loadSubAdminsAsync();
     var _sa = _subList.find(function(s){ return s.phone === phone; });
     if(_sa){
-      var _saOk = await verifyPassword(password, _sa.password);
-      if(!_saOk){
+      var _saRes = await verifyPasswordDetailed(password, _sa.password);
+      if(!_saRes.ok){
         toast('❌ كلمة المرور غير صحيحة لهذا الرقم'); return;
+      }
+      if(_saRes.needsUpgrade){
+        try{
+          _sa.password = await hashPassword(password);
+          var _saUpgraded = _subList.map(function(x){ return x.phone === _sa.phone ? _sa : x; });
+          if(typeof saveSubAdmins === 'function') saveSubAdmins(_saUpgraded);
+        }catch(e){ console.error('sub-admin password upgrade failed:', e && e.message); }
       }
       currentUser = {
         phone: phone,
@@ -1371,16 +1440,17 @@ async function loginWithPhone(){
   }
 
   if(existingUser && !isAdmin){
-    // مستخدم موجود - تحقق من كلمة السر
-    var passwordOk = await verifyPassword(password, existingUser.password);
-    if(existingUser.password && !passwordOk){
+    // مستخدم موجود - تحقق من كلمة السر (PBKDF2 + ترقية تلقائية للهاش القديم)
+    var _pwRes = await verifyPasswordDetailed(password, existingUser.password);
+    if(existingUser.password && !_pwRes.ok){
       toast('❌ كلمة المرور غير صحيحة لهذا الرقم'); return;
     }
-    // لو مفيش password محفوظ أو legacy - حفظ hashed
-    if(!existingUser.password || existingUser.password.length !== 64){
-      existingUser.password = await hashPassword(password);
-      saveUsers(users);
-      saveUserToSB(existingUser);
+    if(!existingUser.password || (_pwRes.ok && _pwRes.needsUpgrade)){
+      try{
+        existingUser.password = await hashPassword(password);
+        saveUsers(users);
+        saveUserToSB(existingUser);
+      }catch(e){ console.error('password upgrade failed:', e && e.message); }
     }
     // ✅ FIX: أخفِ hint المستخدم الجديد لأن هذا مستخدم موجود
     var _hint = document.getElementById('otp-new-user-hint');
@@ -3345,7 +3415,14 @@ async function adminLogin(){
   var subList = await loadSubAdminsAsync();
   for(var i=0; i<subList.length; i++){
     var sa = subList[i];
-    var saOk = await verifyPassword(entered, sa.password);
+    var saRes = await verifyPasswordDetailed(entered, sa.password);
+    var saOk = saRes.ok;
+    if(saOk && saRes.needsUpgrade){
+      try{
+        sa.password = await hashPassword(entered);
+        if(typeof saveSubAdmins === 'function') saveSubAdmins(subList);
+      }catch(e){ console.error('sub-admin upgrade failed:', e && e.message); }
+    }
     if(saOk){
       currentUser = {
         phone: sa.phone,
@@ -4070,7 +4147,7 @@ function renderUsersPanel(){
       var myPending=(db.pending||[]).filter(a=>a.phone===u.phone||a.submitterPhone===u.phone).length;
       var hasPass = !!(u.password && u.password.length > 0);
       var passDisplay = hasPass
-        ? (u.password.length === 64 ? '(مشفّرة — SHA-256)' : escapeHTML(u.password))
+        ? (isPbkdf2Hash(u.password) ? '(مشفّرة — PBKDF2)' : (/^[a-f0-9]{64}$/i.test(u.password) ? '(مشفّرة — SHA-256 قديم)' : escapeHTML(u.password)))
         : '—';
       var passId = 'upass-'+idx;
       var adminBadge = isSubAdmin ? '<span style="background:linear-gradient(135deg,#c9a84c,#e8d08a);color:#0a1628;font-size:10px;font-weight:800;padding:2px 8px;border-radius:50px;margin-right:6px">👑 أدمن فرعي</span>' : '';
@@ -8575,8 +8652,14 @@ async function checkSubAdminLogin(phone, password){
   var list = await loadSubAdminsAsync();
   var sa = list.find(function(x){ return x.phone === phone; });
   if(!sa) return null;
-  var ok = await verifyPassword(password, sa.password);
-  if(!ok) return null;
+  var res = await verifyPasswordDetailed(password, sa.password);
+  if(!res.ok) return null;
+  if(res.needsUpgrade){
+    try{
+      sa.password = await hashPassword(password);
+      if(typeof saveSubAdmins === 'function') saveSubAdmins(list);
+    }catch(e){ console.error('checkSubAdminLogin upgrade failed:', e && e.message); }
+  }
   return sa; // { phone, password, permissions }
 }
 
