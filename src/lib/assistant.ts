@@ -460,15 +460,17 @@ export function _aiOpenPropFromCard(id: string) {
   setTimeout(() => deps.openPropModal(id), 200);
 }
 
+export function invalidateAssistantAdsCache() { _aiAdsCache = null; }
+
 function _aiEscHtmlPlain(text: any) {
   return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function _aiEscapeHtml(text: any) {
+export function _aiEscapeHtml(text: any) {
   return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\n/g, '<br>');
 }
 
-function _aiFormatText(text: string) {
+export function _aiFormatText(text: string) {
   const lines = text.split('\n');
   const result: string[] = [];
   let i = 0;

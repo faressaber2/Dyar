@@ -15,6 +15,7 @@ import { renderUsersPanel } from './adminUsers';
 import { renderSettingsPanel } from './adminSettings';
 import { renderStatsPanel } from './adminStats';
 import { renderNotifyPanel, ensureNotifyTab } from './adminNotify';
+import { initAdminAI } from './adminAI';
 import { PROP_LABEL, PROP_ICON } from './ads';
 import type { Ad, AppUser } from '../types';
 
@@ -248,6 +249,7 @@ function renderTabContent(tab: string) {
   if (tab === 'featured') { renderFeaturedTab(); return; }
   if (tab === 'stats') { renderStatsPanel(); return; }
   if (tab === 'notify') { renderNotifyPanel(); return; }
+  if (tab === 'adminai') { initAdminAI(); return; }
   const tabEl = el('atab-' + tab);
   if (!tabEl) return;
   const names: Record<string, string> = {

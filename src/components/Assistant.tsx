@@ -7,6 +7,7 @@ import {
   initAssistant, aiOnLogin, aiOnLogout, toggleAIChat, closeAIChat,
   aiQuickAsk, aiClearChat, aiSendMessage, _aiResizeInput, _aiHandleKey,
 } from '../lib/assistant';
+import { adminAISend, adminAIClear } from '../lib/adminAI';
 
 /* المساعد الذكي — الـ markup أصلي بالحرف، والدوال منقولة من ai-assistant.js */
 export default function Assistant() {
@@ -23,6 +24,10 @@ export default function Assistant() {
     registerGlobals({
       toggleAIChat, closeAIChat, aiQuickAsk, aiClearChat, aiSendMessage,
       _aiResizeInput, _aiHandleKey,
+    });
+    registerGlobals({
+      adminAISend: adminAISend as any,
+      adminAIClear: adminAIClear as any,
     });
     const input = document.getElementById('ai-input') as HTMLTextAreaElement | null;
     if (input) {
