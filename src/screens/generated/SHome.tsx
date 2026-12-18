@@ -60,8 +60,8 @@ export default function SHome({ active }: { active?: boolean }) {
               {a.size ? ' · ' + ((a.propType === 'apt' || a.propType === 'house' || a.propType === 'chalet') ? a.size + ' غرف' : a.size + ' م²') : ''}
               {' · 📍 ' + (a.region || '')}
             </div>
-            <div style={{ fontSize: '11px', color: '#b45309', marginBottom: '12px' }}>{(a as any).submittedAt || ''}</div>
-            <button onClick={(e) => { e.stopPropagation(); go('myads'); }} style={{ background: '#fee2e2', color: '#dc2626', border: '2px solid #fecaca', padding: '10px', width: '100%', borderRadius: '12px', fontFamily: 'Cairo,sans-serif', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>حذف الإعلان</button>
+            <div style={{ fontSize: '11px', color: '#b45309', marginBottom: '12px' }}>{'🕐 ' + ((a as any).submittedAt || '')}</div>
+            <button onClick={(e) => { e.stopPropagation(); go('myads'); }} style={{ background: '#fee2e2', color: '#dc2626', border: '2px solid #fecaca', padding: '10px', width: '100%', borderRadius: '12px', fontFamily: 'Cairo,sans-serif', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>🗑️ حذف الإعلان</button>
           </div>
         </div>
       ))}

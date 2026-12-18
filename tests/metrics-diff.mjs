@@ -97,7 +97,7 @@ for (const s of screens) {
       }
       if ((a.text || '') !== (b.text || '')) diffs.push({ i, kind: 'text', tag: a.tag, path: a.path, live: a.text, port: b.text });
     }
-    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, detail: diffs.slice(0, 12) };
+    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, detail: diffs.slice(0, 400) };
   } catch (e) {
     report[s] = { error: String(e).slice(0, 200) };
   }
