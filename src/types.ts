@@ -24,6 +24,7 @@ export interface Ad {
   phone?: string;
   adCode?: string;
   images?: string[];
+  photos?: string[];
   approved?: boolean;
   featured?: boolean;
   created_at?: string;

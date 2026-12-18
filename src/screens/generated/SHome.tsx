@@ -1,15 +1,61 @@
 /* eslint-disable */
 /* Generated from legacy/index.html — markup parity with the original app. */
 import { act } from '../../legacy/bridge';
+import { useApp } from '../../context/AppContext';
+import { arDigits, getMyAds, PROP_BG, PROP_ICON, PROP_LABEL, priceUnit, rvTimeLabel } from '../../lib/ads';
+import { loadRecentlyViewed } from '../../lib/storage';
 
 export default function SHome({ active }: { active?: boolean }) {
+
+  const { user, brokerProfile, db, favs, go, toast, openPropModal, toggleFav } = useApp();
+  const myAds = getMyAds(db, user?.phone);
+  const hasBrokerProfile = !!(brokerProfile && brokerProfile.name);
+  const showBrokerCard = !!(user && hasBrokerProfile);
+  const hasPending = myAds.pending.length > 0;
+  const hasApproved = myAds.approved.length > 0;
+  const isAdm = !!(user && user.isAdmin);
+  const featuredAds = (db.approved || []).filter((a) => !!a.featured).reverse();
+  const nonFeatured = (db.approved || []).filter((a) => !a.featured).slice(-5).reverse();
+  const latestAds = featuredAds.concat(nonFeatured).slice(0, 8);
+  const rvList: any[] = loadRecentlyViewed();
+  const rvAds = rvList.map((rv: any) => {
+      const id = typeof rv === 'string' ? rv : rv?.id;
+      const ts = typeof rv === 'string' ? 0 : rv?.ts;
+      const ad = (db.approved || []).find((a) => a.id === id);
+      return ad ? { ad, ts } : null;
+    }).filter(Boolean) as { ad: any; ts: number }[];
+  const showFeatured = !hasBrokerProfile && !isAdm && (rvAds.length > 0 || latestAds.length > 0);
+  const brokerStats = {
+    approved: myAds.approved.length,
+    pending: myAds.pending.length,
+    featured: myAds.approved.filter((a) => a.featured).length,
+    views: 0,
+    totalValue: myAds.approved.reduce((sum, a) => sum + (Number(a.price) || 0), 0),
+  };
+
   return (
 <div id="s-home" className={'screen' + (active ? ' active' : '')}>
 
     
-    <div id="home-pending-preview"></div>
+    <div id="home-pending-preview">
+      {hasPending && !hasBrokerProfile && myAds.pending.map((a) => (
+        <div key={a.id} style={{ border: '2px solid #fbbf24', borderTop: 'none', borderRadius: '0 0 20px 20px', overflow: 'hidden', marginBottom: '4px', background: 'white' }}>
+          {a.photos && a.photos.length
+            ? <img src={a.photos[0]} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '0' }} />
+            : <div style={{ width: '100%', height: '80px', background: 'linear-gradient(135deg,#fffbeb,#fef3c7)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '44px' }}>{PROP_ICON[a.propType || ''] || '🏠'}</div>}
+          <div style={{ padding: '14px 16px' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fef3c7', color: '#92400e', padding: '4px 12px', borderRadius: '50px', fontSize: '11px', fontWeight: 800, border: '1px solid #fbbf24', marginBottom: '10px' }}>⏳ قيد المراجعة</div>
+            <div style={{ fontSize: '15px', fontWeight: 800, color: '#1a2744', marginBottom: '3px' }}>{(PROP_LABEL[a.propType || ''] || 'عقار') + ' في ' + (a.region || '')}</div>
+            {a.adCode ? <div style={{ fontSize: '11px', color: '#a0aec0', fontWeight: 700, marginBottom: '4px' }}>#{a.adCode}</div> : null}
+            <div style={{ fontSize: '13px', color: '#3d4a5c', marginBottom: '6px' }}>{'\u{1F4B0} ' + Number(a.price).toLocaleString('ar-EG') + ' ج.م · ' + (a.region || '')}</div>
+            <div style={{ fontSize: '11px', color: '#b45309', marginBottom: '12px' }}>{(a as any).submittedAt || ''}</div>
+            <button onClick={(e) => { e.stopPropagation(); go('myads'); }} style={{ background: '#fee2e2', color: '#dc2626', border: '2px solid #fecaca', padding: '10px', width: '100%', borderRadius: '12px', fontFamily: 'Cairo,sans-serif', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>حذف الإعلان</button>
+          </div>
+        </div>
+      ))}
+    </div>
 
-    <div id="visitor-choices">
+    <div id="visitor-choices" style={{display: showBrokerCard ? 'none' : 'block'}}>
     <p className="home-label">ماذا تريد اليوم؟</p>
     <div className="choice-card" onClick={(e) => act('go(\'tourist\')')(e)} style={{background: 'linear-gradient(135deg,#e8f4fd,#dbeeff)', borderColor: '#93c5fd'}}>
       <div className="card-icon" style={{background: 'linear-gradient(135deg,#3b82f6,#60a5fa)', width: '68px', height: '68px', borderRadius: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><span style={{fontSize: '34px', lineHeight: '1'}}>⛱️</span></div>
@@ -32,7 +78,7 @@ export default function SHome({ active }: { active?: boolean }) {
     </div>
 
     
-    <div id="broker-home-card" style={{display: 'none', marginBottom: '10px'}}>
+    <div id="broker-home-card" style={{display: showBrokerCard ? 'block' : 'none', marginBottom: '10px'}}>
       
       <div style={{background: 'linear-gradient(160deg,#060e1c 0%,#0d1e40 45%,#0077b6 100%)', borderRadius: '22px 22px 0 0', padding: '20px 16px 18px', textAlign: 'center', position: 'relative', overflow: 'hidden'}}>
         
@@ -41,25 +87,25 @@ export default function SHome({ active }: { active?: boolean }) {
         <button onClick={(e) => act('go(\'register\')')(e)} style={{position: 'absolute', top: '12px', left: '12px', background: 'rgba(255,255,255,.14)', backdropFilter: 'blur(4px)', border: '1px solid rgba(255,255,255,.28)', color: 'white', borderRadius: '10px', padding: '6px 12px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '700', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', zIndex: '2'}}>✏️ تعديل</button>
         <div style={{position: 'relative', zIndex: '2'}}>
           <div id="broker-home-avatar" style={{width: '76px', height: '76px', borderRadius: '50%', background: 'linear-gradient(135deg,#c9a84c,#e8d08a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '34px', overflow: 'hidden', margin: '0 auto 12px', border: '3px solid rgba(201,168,76,.55)', boxShadow: '0 6px 20px rgba(0,0,0,.35),0 0 0 5px rgba(255,255,255,.08)'}}>👤</div>
-          <div id="broker-home-name" style={{fontSize: '19px', fontWeight: '900', color: 'white', marginBottom: '4px', letterSpacing: '.2px'}}>مرحباً!</div>
-          <div id="broker-home-phone" style={{fontSize: '12px', color: 'rgba(255,255,255,.7)', marginBottom: '8px', direction: 'ltr', display: 'inline-block'}}></div>
-          <div id="broker-home-type" style={{fontSize: '11px', fontWeight: '800', padding: '5px 16px', borderRadius: '50px', display: 'inline-block', background: 'rgba(255,255,255,.12)', color: '#e8d08a', border: '1px solid rgba(201,168,76,.4)', letterSpacing: '.2px'}}></div>
+          <div id="broker-home-name" style={{fontSize: '19px', fontWeight: '900', color: 'white', marginBottom: '4px', letterSpacing: '.2px'}}>{(brokerProfile?.name || 'مرحباً!')}</div>
+          <div id="broker-home-phone" style={{fontSize: '12px', color: 'rgba(255,255,255,.7)', marginBottom: '8px', direction: 'ltr', display: 'inline-block'}}>{(user?.phone || '')}</div>
+          <div id="broker-home-type" style={{fontSize: '11px', fontWeight: '800', padding: '5px 16px', borderRadius: '50px', display: 'inline-block', background: 'rgba(255,255,255,.12)', color: '#e8d08a', border: '1px solid rgba(201,168,76,.4)', letterSpacing: '.2px'}}>{(brokerProfile?.accountType || 'مالك')}</div>
           
           <div id="broker-stats-bar" style={{display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '16px'}}>
             <div style={{background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.16)', borderRadius: '13px', padding: '9px 14px', textAlign: 'center', minWidth: '64px', backdropFilter: 'blur(6px)'}}>
-              <div id="bstat-approved" style={{fontSize: '19px', fontWeight: '900', color: '#e8d08a', lineHeight: '1'}}>0</div>
+              <div id="bstat-approved" style={{fontSize: '19px', fontWeight: '900', color: '#e8d08a', lineHeight: '1'}}>{arDigits(brokerStats.approved)}</div>
               <div style={{fontSize: '9.5px', color: 'rgba(255,255,255,.6)', marginTop: '3px', fontWeight: '600'}}>منشور</div>
             </div>
             <div style={{background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.16)', borderRadius: '13px', padding: '9px 14px', textAlign: 'center', minWidth: '64px', backdropFilter: 'blur(6px)'}}>
-              <div id="bstat-pending" style={{fontSize: '19px', fontWeight: '900', color: '#fbbf24', lineHeight: '1'}}>0</div>
+              <div id="bstat-pending" style={{fontSize: '19px', fontWeight: '900', color: '#fbbf24', lineHeight: '1'}}>{arDigits(brokerStats.pending)}</div>
               <div style={{fontSize: '9.5px', color: 'rgba(255,255,255,.6)', marginTop: '3px', fontWeight: '600'}}>انتظار</div>
             </div>
             <div style={{background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.16)', borderRadius: '13px', padding: '9px 14px', textAlign: 'center', minWidth: '64px', backdropFilter: 'blur(6px)'}}>
-              <div id="bstat-featured" style={{fontSize: '19px', fontWeight: '900', color: '#a78bfa', lineHeight: '1'}}>0</div>
+              <div id="bstat-featured" style={{fontSize: '19px', fontWeight: '900', color: '#a78bfa', lineHeight: '1'}}>{arDigits(brokerStats.featured)}</div>
               <div style={{fontSize: '9.5px', color: 'rgba(255,255,255,.6)', marginTop: '3px', fontWeight: '600'}}>مميز</div>
             </div>
             <div style={{background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.16)', borderRadius: '13px', padding: '9px 14px', textAlign: 'center', minWidth: '64px', backdropFilter: 'blur(6px)'}}>
-              <div id="bstat-views" style={{fontSize: '19px', fontWeight: '900', color: '#34d399', lineHeight: '1'}}>0</div>
+              <div id="bstat-views" style={{fontSize: '19px', fontWeight: '900', color: '#34d399', lineHeight: '1'}}>{arDigits(brokerStats.views)}</div>
               <div style={{fontSize: '9.5px', color: 'rgba(255,255,255,.6)', marginTop: '3px', fontWeight: '600'}}>مشاهدة</div>
             </div>
           </div>
@@ -85,11 +131,11 @@ export default function SHome({ active }: { active?: boolean }) {
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px', marginBottom: '10px'}}>
           <div style={{background: 'linear-gradient(135deg,#fffbeb,#fef3c7)', border: '1.5px solid #fcd34d', borderRadius: '14px', padding: '11px 12px', textAlign: 'center'}}>
             <div style={{fontSize: '10px', color: '#92400e', fontWeight: '700', marginBottom: '3px'}}>💰 إجمالي قيمة إعلاناتي</div>
-            <div id="bstat-total-value" style={{fontSize: '14.5px', fontWeight: '900', color: '#a8893c'}}>0 ج.م</div>
+            <div id="bstat-total-value" style={{fontSize: '14.5px', fontWeight: '900', color: '#a8893c'}}>{brokerStats.totalValue.toLocaleString('ar-EG') + ' ج.م'}</div>
           </div>
           <div style={{background: 'linear-gradient(135deg,#fff1f2,#ffe4e6)', border: '1.5px solid #fda4af', borderRadius: '14px', padding: '11px 12px', textAlign: 'center'}}>
             <div style={{fontSize: '10px', color: '#be123c', fontWeight: '700', marginBottom: '3px'}}>❤️ محفوظ في المفضلة</div>
-            <div id="bstat-favs" style={{fontSize: '14.5px', fontWeight: '900', color: '#e11d48'}}>0 مرة</div>
+            <div id="bstat-favs" style={{fontSize: '14.5px', fontWeight: '900', color: '#e11d48'}}>{arDigits(favs.length) + ' مرة'}</div>
           </div>
         </div>
 
@@ -239,7 +285,7 @@ export default function SHome({ active }: { active?: boolean }) {
     </div>
 
     
-    <div id="my-ads-card" style={{display: 'none'}}>
+    <div id="my-ads-card" style={{display: (hasPending && !hasApproved && !hasBrokerProfile) ? 'block' : 'none'}}>
       <div className="choice-card" onClick={(e) => act('go(\'myads\')')(e)} style={{background: 'linear-gradient(135deg,#faf5ff,#f3e8ff)', border: '2px solid #a78bfa', marginBottom: '0'}}>
         <div className="card-icon" style={{background: 'linear-gradient(135deg,#ede9fe,#ddd6fe)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><span style={{fontSize: '26px', lineHeight: '1'}}>📋</span></div>
         <div style={{flex: '1'}}>
@@ -252,7 +298,7 @@ export default function SHome({ active }: { active?: boolean }) {
     </div>
 
     
-    <div className="choice-card" id="favs-card" onClick={(e) => act('go(\'favs\')')(e)} style={{background: 'linear-gradient(135deg,#fff1f2,#ffe4e6)', border: '2px solid #fda4af', display: 'none'}}>
+    <div className="choice-card" id="favs-card" onClick={(e) => act('go(\'favs\')')(e)} style={{background: 'linear-gradient(135deg,#fff1f2,#ffe4e6)', border: '2px solid #fda4af', display: favs.length > 0 ? 'flex' : 'none'}}>
       <div className="card-icon" style={{background: 'linear-gradient(135deg,#ffe4e6,#fecdd3)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><span style={{fontSize: '28px', lineHeight: '1'}}>❤️</span></div>
       <div style={{flex: '1'}}>
         <div className="card-title" style={{color: '#be123c'}}>المفضلة</div>
@@ -262,16 +308,48 @@ export default function SHome({ active }: { active?: boolean }) {
     </div>
 
     
-    <div id="home-featured-section" style={{display: 'none', marginTop: '18px'}}>
+    <div id="home-featured-section" style={{display: showFeatured ? 'block' : 'none', marginTop: '18px'}}>
       <style dangerouslySetInnerHTML={{__html: "\n        #home-featured-scroll::-webkit-scrollbar{display:none}\n        .hf-card{background:white;border-radius:20px;flex-shrink:0;width:210px;scroll-snap-align:start;box-shadow:0 6px 28px rgba(10,22,40,.10);border:1.5px solid #f0ece0;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s}\n        .hf-card:active{transform:scale(.97)}\n        .hf-img{height:118px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}\n        .hf-img img{width:100%;height:100%;object-fit:cover;display:block}\n        .hf-img-icon{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 6px 20px rgba(0,0,0,.18)}\n        .hf-deal-badge{position:absolute;top:10px;right:10px;color:white;font-size:10px;font-weight:800;padding:3px 10px;border-radius:50px;font-family:'Cairo',sans-serif}\n        .hf-time-badge{position:absolute;top:10px;left:10px;background:rgba(10,22,40,.72);color:rgba(255,255,255,.9);font-size:9px;font-weight:700;padding:3px 8px;border-radius:50px;backdrop-filter:blur(4px)}\n        .hf-code-badge{position:absolute;bottom:10px;left:10px;background:rgba(201,168,76,.92);color:#0a1628;font-size:9px;font-weight:800;padding:2px 8px;border-radius:50px;font-family:'Cairo',sans-serif}\n        .hf-body{padding:12px 12px 10px}\n        .hf-name{font-size:13px;font-weight:900;color:#1a2744;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n        .hf-sea{font-size:11px;color:#0077b6;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:3px}\n        .hf-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;min-height:20px}\n        .hf-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px}\n        .hf-tag-blue{background:#f0f7ff;color:#023e8a}\n        .hf-tag-purple{background:#f5f0ff;color:#5b21b6}\n        .hf-tag-green{background:#f0fff8;color:#065f46}\n        .hf-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f5f2ea;padding-top:9px}\n        .hf-price{font-size:15px;font-weight:900;color:#c9a84c;line-height:1.1}\n        .hf-price span{font-size:10px;color:#8a9ab8;font-weight:600;display:block}\n        .hf-btn{background:linear-gradient(135deg,#0a1628,#1a2f5e);color:white;font-size:10px;font-weight:800;padding:6px 13px;border-radius:50px;font-family:'Cairo',sans-serif;border:none;cursor:pointer;white-space:nowrap}\n      "}} />
       <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', padding: '0 2px'}}>
         <div style={{fontSize: '15px', fontWeight: '900', color: '#0a1628', display: 'flex', alignItems: 'center', gap: '7px'}}>
           <span style={{width: '28px', height: '3px', background: 'linear-gradient(90deg,#c9a84c,#e8d08a)', borderRadius: '2px', display: 'inline-block'}}></span>
           <span id="home-section-title">🔥 أحدث الإعلانات</span>
         </div>
-        <div id="home-section-action" style={{fontSize: '11px', fontWeight: '800', color: '#aaa', cursor: 'pointer'}}></div>
+        <div id="home-section-action" onClick={() => go('tourist')} style={{fontSize: '11px', fontWeight: '800', color: rvAds.length ? '#aaa' : '#0077b6', cursor: 'pointer'}}>{rvAds.length ? 'مسح ›' : 'عرض الكل ›'}</div>
       </div>
-      <div id="home-featured-scroll" style={{display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px', scrollSnapType: 'x proximity', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none'}}></div>
+      <div id="home-featured-scroll" style={{display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px', scrollSnapType: 'x proximity', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none'}}>
+        {(rvAds.length ? rvAds.map((x) => ({ ad: x.ad, badge: rvTimeLabel(x.ts) })) : latestAds.map((a) => ({ ad: a, badge: a.featured ? 'مميز' : 'جديد' }))).map(({ ad, badge }, i) => {
+          const st = PROP_BG[ad.propType] || PROP_BG.apt;
+          const dealColor = ad.dealType === 'sale' ? '#0a1628' : '#0077b6';
+          const dealLabel = ad.dealType === 'sale' ? 'تمليك' : (ad.rentType || 'إيجار');
+          const tags: string[] = [];
+          if (ad.size) tags.push(['apt','house','chalet'].includes(ad.propType || '') ? arDigits(ad.size) + ' غرف' : arDigits(ad.size) + ' م²');
+          if (ad.aptArea) tags.push(arDigits(ad.aptArea) + ' م²');
+          if (ad.aptFurnish) tags.push(ad.aptFurnish);
+          if (ad.finishVal) tags.push(ad.finishVal);
+          return (
+            <div className="hf-card" key={ad.id + i} onClick={() => openPropModal(ad.id)}>
+              <div className="hf-img" style={{ background: st.bg }}>
+                {ad.photos && ad.photos.length
+                  ? <img src={ad.photos[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  : <div className="hf-img-icon" style={{ background: st.iconBg }}>{PROP_ICON[ad.propType] || '🏠'}</div>}
+                <div className="hf-deal-badge" style={{ background: dealColor }}>{dealLabel}</div>
+                {badge ? <div className="hf-time-badge">{badge}</div> : null}
+                {ad.adCode ? <div className="hf-code-badge">#{arDigits(ad.adCode)}</div> : null}
+              </div>
+              <div className="hf-body">
+                <div className="hf-name">{(PROP_LABEL[ad.propType] || 'عقار') + (ad.compoundName ? ' — ' + ad.compoundName : '') + ' — ' + (ad.subRegion ? ad.subRegion + '، ' + ad.region : ad.region)}</div>
+                <div className="hf-sea" style={{ visibility: ad.nearSea ? 'visible' : 'hidden' }}>{ad.nearSea || '_'}</div>
+                <div className="hf-tags">{tags.map((t, ti) => <span className="hf-tag hf-tag-blue" key={ti}>{t}</span>)}</div>
+                <div className="hf-footer">
+                  <div className="hf-price">{Number(ad.price).toLocaleString('ar-EG')} <span>{priceUnit(ad)}</span></div>
+                  <button className="hf-btn">تفاصيل</button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
 
   </div>

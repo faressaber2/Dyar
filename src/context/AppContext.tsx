@@ -47,6 +47,10 @@ interface AppCtx {
   refreshDB: (force?: boolean) => Promise<void>;
   settings: any;
 
+  listingsCat: string;
+  listingsSource: string;
+  showListings: (cat: string, source?: string) => void;
+
   adminOpen: boolean;
   setAdminOpen: (v: boolean) => void;
   propModalId: string | null;
@@ -74,13 +78,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [brokerProfile, setBrokerProfile] = useState<any>(loadBrokerProfile);
   const [loginOpen, setLoginOpen] = useState(false);
   const [savedPhones, setSavedPhones] = useState<string[]>(getSavedPhones);
-  const [toastText, setToastText] = useState('');
+  const [toastText, setToastText] = useState('all');
   const [toastShow, setToastShow] = useState(false);
   const [confirmState, setConfirmState] = useState<{ open: boolean; opts: ConfirmOptions }>({ open: false, opts: {} });
   const [favs, setFavs] = useState<string[]>(loadFavs);
   const [db, setDb] = useState<{ pending: Ad[]; approved: Ad[] }>(loadDB);
   const [settings, setSettings] = useState<any>(loadSettings);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [listingsCat, setListingsCat] = useState('');
+  const [listingsSource, setListingsSource] = useState('home');
   const [propModalId, setPropModalId] = useState<string | null>(null);
 
   const confirmResolver = useRef<((v: boolean) => void) | null>(null);
@@ -131,6 +137,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try { sessionStorage.setItem('_diyar_last_screen', resolved); } catch (e) {}
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [user]);
+
+  const showListings = useCallback((cat: string, source?: string) => {
+    setListingsCat(cat || '');
+    setListingsSource(source || 'home');
+    setScreenState('listings');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
 
   /* ── data ── */
   const refreshDB = useCallback(async (force?: boolean) => {
@@ -324,6 +337,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           : 'مرحباً، نسيت كلمة المرور الخاصة بحسابي على منصة ديار.';
         window.open('https://wa.me/' + ADMIN_PHONE + '?text=' + encodeURIComponent(msg), '_blank');
       },
+      showListings: (cat: string, source: string) => showListings(cat, source),
       logoutBroker: () => logout(),
       showUserMenu: () => logout(),
       closePropModal: () => closePropModal(),
@@ -331,7 +345,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       _confirmOverlayClick: (e: any) => { if (e?.target === e?.currentTarget) resolveConfirm(false); },
       _confirmResolve: (v: boolean) => resolveConfirm(!!v),
     });
-  }, [go, toast, guestBrowse, login, logout, toggleFav, resolveConfirm, closePropModal]);
+  }, [go, toast, guestBrowse, login, logout, toggleFav, resolveConfirm, closePropModal, showListings]);
 
   /* ── تحميل أولي ── */
   useEffect(() => {
@@ -356,8 +370,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     confirm, confirmState, resolveConfirm,
     favs, toggleFav,
     db, refreshDB, settings,
+    listingsCat, listingsSource, showListings,
     adminOpen, setAdminOpen, propModalId, openPropModal, closePropModal,
-  }), [screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
+  }), [listingsCat, listingsSource, showListings,screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
     login, logout, guestBrowse, toast, toastText, toastShow, confirm, confirmState, resolveConfirm,
     favs, toggleFav, db, refreshDB, settings, adminOpen, propModalId, openPropModal, closePropModal]);
 

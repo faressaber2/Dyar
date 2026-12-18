@@ -6,15 +6,15 @@ import ConfirmModal from './components/ConfirmModal';
 import OtpOverlay from './screens/generated/OtpOverlay';
 import SHome from './screens/generated/SHome';
 import SSuccess from './screens/generated/SSuccess';
-import SMyads from './screens/generated/SMyads';
+import MyAdsScreen from './screens/MyAdsScreen';
 import STourist from './screens/generated/STourist';
 import SResident from './screens/generated/SResident';
-import SListings from './screens/generated/SListings';
+import ListingsScreen from './screens/ListingsScreen';
 import SAdd from './screens/generated/SAdd';
 import SRegister from './screens/generated/SRegister';
 import SBrokerAccount from './screens/generated/SBrokerAccount';
 import SAccount from './screens/generated/SAccount';
-import SFavs from './screens/generated/SFavs';
+import FavsScreen from './screens/FavsScreen';
 import PropModalMarkup from './screens/generated/PropModalMarkup';
 import SheetMarkup from './screens/generated/SheetMarkup';
 import BrokerAdsMarkup from './screens/generated/BrokerAdsMarkup';
@@ -30,15 +30,15 @@ export default function App() {
       <div className="wrap">
         <SHome active={screen === 'home'} />
         <SSuccess active={screen === 'success'} />
-        <SMyads active={screen === 'myads'} />
+        <MyAdsScreen active={screen === 'myads'} />
         <STourist active={screen === 'tourist'} />
         <SResident active={screen === 'resident'} />
-        <SListings active={screen === 'listings'} />
+        <ListingsScreen active={screen === 'listings'} />
         <SAdd active={screen === 'add'} />
         <SRegister active={screen === 'register'} />
         <SBrokerAccount active={screen === 'broker-account'} />
         <SAccount active={screen === 'account'} />
-        <SFavs active={screen === 'favs'} />
+        <FavsScreen active={screen === 'favs'} />
       </div>
 
       <BottomNav />
