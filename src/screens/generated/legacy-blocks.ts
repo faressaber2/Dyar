@@ -403,7 +403,9 @@ export const BROKER_ADS_ADMIN_HTML = `<div id="broker-ads-admin-overlay" style="
 </div>`;
 
 export const AI_FAB_HTML = `<button id="ai-fab" onclick="toggleAIChat()" title="المساعد الذكي" style="display:none">
-  <div class="ai-fab-badge"></div>`;
+  <div class="ai-fab-badge"></div>
+  <span class="ai-fab-icon">🤖</span>
+</button>`;
 
 export const AI_PANEL_HTML = `<div id="ai-chat-panel">
   <!-- الرأس -->

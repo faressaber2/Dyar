@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--hide-scrollbars','--lang=ar-EG']});
+const page=await b.newPage(); await page.setViewport({width:430,height:900,deviceScaleFactor:2});
+await page.goto('https://dyarapp.vercel.app/',{waitUntil:'networkidle2',timeout:60000});
+await new Promise(r=>setTimeout(r,3000));
+await page.evaluate(()=>{const p=document.getElementById('otp-phone');p.value='01012345678';p.dispatchEvent(new Event('input',{bubbles:true}));const w=document.getElementById('otp-password');w.value='1234';w.dispatchEvent(new Event('input',{bubbles:true}));const btn=[...document.querySelectorAll('button')].find(x=>x.textContent.trim().startsWith('دخول'));btn.click();});
+await new Promise(r=>setTimeout(r,6000));
+console.log('after',JSON.stringify(await page.evaluate(()=>({user:(localStorage.getItem('fares_current_user')||'').slice(0,50),fab:(document.getElementById('ai-fab')||{style:{}}).style.display}))));
+await page.evaluate(()=>{const f=document.getElementById('ai-fab');if(f)f.click();});
+await new Promise(r=>setTimeout(r,1500));
+console.log('panel',JSON.stringify(await page.evaluate(()=>({cls:(document.getElementById('ai-chat-panel')||{}).className,msgs:document.querySelectorAll('#ai-messages .ai-msg').length,welcome:(document.querySelector('#ai-messages .ai-msg-bubble')||{}).textContent?.slice(0,30)}))));
+await page.screenshot({path:'/downloads/shots/live-ai.png'});
+await b.close();

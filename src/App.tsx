@@ -20,6 +20,7 @@ import DiyarSheet from './components/DiyarSheet';
 import BrokerAdsMarkup from './screens/generated/BrokerAdsMarkup';
 import RateBrokerMarkup from './screens/generated/RateBrokerMarkup';
 import LegacyBlock from './components/LegacyBlock';
+import Assistant from './components/Assistant';
 import { VERIFY_CARD_HTML, EDIT_OVERLAY_HTML, PAY_OVERLAY_HTML, PREVIEW_OVERLAY_HTML, BROKER_ADS_ADMIN_HTML, ADMIN_OVERLAY_HTML } from './screens/generated/legacy-blocks';
 
 export default function App() {
@@ -59,6 +60,9 @@ export default function App() {
       <LegacyBlock html={PREVIEW_OVERLAY_HTML} />
       <LegacyBlock html={BROKER_ADS_ADMIN_HTML} />
       <LegacyBlock html={ADMIN_OVERLAY_HTML} />
+
+      {/* المساعد الذكي */}
+      <Assistant />
     </>
   );
 }

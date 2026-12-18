@@ -123,22 +123,60 @@ export function useAddForm() {
     }
   }, [busy, featured, go, photos, refreshDB, setLastAd, toast, user]);
 
-  /* توليد الوصف بالـ AI — نفس الطلب اللي بيتبعت من ai-assistant.js */
+  /* توليد الوصف بالـ AI — نفس طلب ai-assistant.js: نفس الملخص ونفس التحقق ونفس حالات الزرار */
   const [aiBusy, setAiBusy] = useState(false);
   const aiGenerateDesc = useCallback(async () => {
     const descEl = document.getElementById('desc') as HTMLTextAreaElement | null;
-    if (!descEl || aiBusy) return;
-    const summary = [
-      'نوع العقار: ' + (val('propType') || ''),
-      'المنطقة: ' + (val('region') || '') + (val('subregion') ? ' - ' + val('subregion') : ''),
-      val('compound-name') ? 'الكومباوند: ' + val('compound-name') : '',
-      val('size') ? 'المساحة/الغرف: ' + val('size') : '',
-      val('apt-area') ? 'مساحة الوحدة: ' + val('apt-area') + ' م²' : '',
-      val('floor') ? 'الدور: ' + val('floor') : '',
-      val('price') ? 'السعر: ' + val('price') + ' ج.م' : '',
-      addFlags.finishVal ? 'التشطيب: ' + addFlags.finishVal : '',
-      addFlags.aptFurnish ? 'الفرش: ' + addFlags.aptFurnish : '',
-    ].filter(Boolean).join('\n');
+    if (!descEl) return;
+    const btn = document.getElementById('ai-desc-btn') as HTMLButtonElement | null;
+    const btnIcon = document.getElementById('ai-desc-btn-icon');
+    const btnText = document.getElementById('ai-desc-btn-text');
+    const region = val('region');
+    const subRegion = val('subregion');
+    const size = val('size');
+    const aptArea = val('apt-area');
+    const price = val('price');
+    const floor = val('floor');
+    const compoundName = val('compound-name');
+    const seaBtn = document.querySelector('.sea-btn.on') as HTMLElement | null;
+    const nearSea = seaBtn ? (seaBtn.textContent || '').trim().replace(/^\S+\s*/, '') : '';
+    const chips = Array.from(document.querySelectorAll('.chip.on')).map((c) =>
+      (c.textContent || '').replace(/[\u{1F300}-\u{1FFFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim()
+    ).filter(Boolean);
+    if (!region && !size && !aptArea && chips.length === 0) {
+      toast('⚠️ اختر المنطقة والخدمات أولاً حتى يكتب الذكاء الاصطناعي وصفاً دقيقاً');
+      return;
+    }
+    const propBtn = document.querySelector('#btn-apt.on,#btn-house.on,#btn-chalet.on,#btn-land.on,#btn-shop.on') as HTMLElement | null;
+    const propType = !propBtn ? '' : propBtn.id === 'btn-apt' ? 'شقة' : propBtn.id === 'btn-house' ? 'بيت' : propBtn.id === 'btn-chalet' ? 'شاليه' : propBtn.id === 'btn-land' ? 'أرض' : 'محل تجاري';
+    const dealBtn = document.querySelector('#btn-sale.on,#btn-rent.on,#btn-shop-sale.on,#btn-shop-rent.on') as HTMLElement | null;
+    const dealType = !dealBtn ? '' : (dealBtn.id === 'btn-sale' || dealBtn.id === 'btn-shop-sale') ? 'تمليك' : 'إيجار';
+    const rentType = dealType === 'إيجار' ? (val('rentType') || '') : '';
+    const finBtn = document.querySelector('#fin-super.on,#fin-lux.on,#fin-semi.on,#fin-bare.on') as HTMLElement | null;
+    const finish = finBtn ? (finBtn.textContent || '').trim().replace(/^\S+\s*/, '') : '';
+    const furnBtn = document.querySelector('#btn-furn-yes.on,#btn-furn-no.on') as HTMLElement | null;
+    const furnish = furnBtn ? (furnBtn.textContent || '').trim().replace(/^\S+\s*/, '') : '';
+    const payBtn = document.querySelector('#btn-pay-cash.on,#btn-pay-install.on,#btn-apt-cash.on,#btn-apt-install.on') as HTMLElement | null;
+    const payment = payBtn ? (payBtn.textContent || '').trim().replace(/^\S+\s*/, '') : '';
+
+    const summary: string[] = [];
+    if (propType) summary.push('نوع العقار: ' + propType);
+    if (dealType) summary.push('نوع المعاملة: ' + dealType + (rentType ? ' (' + rentType + ')' : ''));
+    if (region) summary.push('المنطقة: ' + region + (subRegion ? ' — الحي: ' + subRegion : ''));
+    if (compoundName) summary.push('اسم الكومباوند أو البحر: ' + compoundName);
+    if (size) summary.push((propType === 'أرض' || propType === 'محل تجاري') ? 'المساحة: ' + size + ' م²' : 'عدد الغرف: ' + size);
+    if (aptArea) summary.push('مساحة الشقة: ' + aptArea + ' م²');
+    if (floor) summary.push('الدور: ' + floor);
+    if (nearSea) summary.push('المسافة عن البحر: ' + nearSea);
+    if (finish) summary.push('التشطيب: ' + finish);
+    if (furnish) summary.push('الفرش: ' + furnish);
+    if (payment) summary.push('طريقة الدفع: ' + payment);
+    if (price) summary.push('السعر: ' + Number(price).toLocaleString('ar-EG') + ' ج.م');
+    if (chips.length) summary.push('الخدمات المتاحة: ' + chips.join('، '));
+
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
+    if (btnIcon) btnIcon.textContent = '⏳';
+    if (btnText) btnText.textContent = 'جاري الكتابة...';
     setAiBusy(true);
     try {
       const resp = await fetch('/api/chat', {
@@ -148,20 +186,34 @@ export function useAddForm() {
           model: 'openai/gpt-4o-mini',
           messages: [
             { role: 'system', content: 'أنت خبير تسويق عقاري في مطروح والساحل الشمالي بمصر.\nمهمتك كتابة وصف إعلاني جذاب ومقنع لعقار بناءً على مواصفاته.\n\nشروط الوصف:\n- اكتب بالعربية الفصحى البسيطة المفهومة\n- الوصف بين 3 و5 جمل فقط (لا تطول)\n- ركّز على أبرز مميزات العقار\n- استخدم كلمات تسويقية جاذبة\n- لا تذكر السعر في الوصف\n- لا تستخدم رموز خاصة أو نقاط قائمة\n- اكتب الوصف فقط بدون مقدمة أو خاتمة' },
-            { role: 'user', content: 'اكتب وصفاً إعلانياً لهذا العقار:\n\n' + summary },
+            { role: 'user', content: 'اكتب وصفاً إعلانياً لهذا العقار:\n\n' + summary.join('\n') },
           ],
           temperature: 0.75,
           max_tokens: 300,
         }),
       });
+      if (!resp.ok) {
+        let errData: any = {};
+        try { errData = await resp.json(); } catch (e) {}
+        throw new Error((errData.error && errData.error.message) || 'HTTP ' + resp.status);
+      }
       const data = await resp.json();
-      const text = data?.choices?.[0]?.message?.content || data?.content || '';
-      if (text) { descEl.value = String(text).trim(); toast('✨ تم توليد الوصف'); }
-      else toast('⚠️ تعذّر توليد الوصف');
+      const text = String(data?.choices?.[0]?.message?.content || '').trim();
+      if (!text) throw new Error('لم يتم توليد وصف');
+      descEl.value = text;
+      descEl.style.borderColor = '#7c3aed';
+      descEl.style.boxShadow = '0 0 0 3px rgba(124,58,237,.15)';
+      setTimeout(() => { descEl.style.borderColor = ''; descEl.style.boxShadow = ''; }, 2000);
+      toast('✅ تم كتابة الوصف بالذكاء الاصطناعي بنجاح!');
     } catch (e: any) {
-      toast('⚠️ ' + (e?.message || 'تعذّر توليد الوصف'));
-    } finally { setAiBusy(false); }
-  }, [aiBusy, toast]);
+      toast('❌ حدث خطأ: ' + (e?.message || 'تحقق من الإنترنت'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+      if (btnIcon) btnIcon.textContent = '✨';
+      if (btnText) btnText.textContent = 'اكتب بالذكاء الاصطناعي';
+      setAiBusy(false);
+    }
+  }, [toast]);
 
   return { photos, previews, addPhotos, removePhoto, submit, busy, pct, featured, setFeatured, settings, aiGenerateDesc, aiBusy };
 }
