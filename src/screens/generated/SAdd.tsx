@@ -9,6 +9,16 @@ import { useApp } from '../../context/AppContext';
 import { useAddForm } from '../useAddForm';
 import { fillAddFormFromProfile } from '../../lib/profile';
 
+const SELECT_TRIGGER =
+  'group w-full flex items-center justify-between px-[14px] py-[12px] bg-[#fafbfd] border-[1.5px] border-[rgba(10,22,40,.10)] rounded-[10px] cursor-pointer font-[Cairo,sans-serif] text-[14px] transition-all duration-[220ms] [-webkit-tap-highlight-color:transparent] select-none min-h-[48px] box-border relative overflow-hidden hover:border-[rgba(201,168,76,.5)] hover:bg-[#fff8ee] hover:shadow-[0_0_0_3px_rgba(201,168,76,.10)] ' +
+  "after:content-[''] after:absolute after:bottom-0 after:left-[14px] after:right-[14px] after:h-[2px] after:bg-[linear-gradient(90deg,transparent,rgba(201,168,76,0),transparent)] hover:after:bg-[linear-gradient(90deg,transparent,rgba(201,168,76,.4),transparent)]";
+const SELECT_PH = 'text-[#b0aaa0] text-[13px] font-semibold';
+const SELECT_CHOSEN = 'text-[#0a1628] text-[14px] font-extrabold';
+const SELECT_ARROW = 'text-[#c9a84c] text-[18px] leading-none shrink-0 transition-transform duration-[250ms] mr-[2px] group-hover:translate-y-[2px]';
+const F_GROUP = 'mb-[16px]';
+const ROW2 = 'grid grid-cols-2 gap-[14px] mb-[16px]';
+const PRICE_HINT = 'text-[12px] text-[#0077b6] font-bold mt-[5px] min-h-[18px] transition-all duration-300';
+
 /* ── أدوات Tailwind بدل أصناف style.css (القيم من القواعد بعد ترتيب الـ cascade) ──
    الأصناف الأصلية (tog-btn2/chip/…) سايبها على العناصر لأن JS بيقلّب على .on، والأدوات
    بـ ! عشان تغلب قواعد style.css اللي كلها !important. */
@@ -265,7 +275,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         <button onClick={(e) => act('go(\'register\')')(e)} style={{background: '#f0f7ff', border: '1px solid #d0e8ff', color: '#0077b6', borderRadius: '10px', padding: '7px 12px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '700', fontSize: '11px', cursor: 'pointer'}}>✏️ تعديل</button>
       </div>
 
-      <div className="f-group" id="add-name-group">
+      <div className={F_GROUP} id="add-name-group">
         <label>اسمك (صاحب الإعلان)</label>
         <input type="text" id="owner-name" placeholder="مثلاً: أحمد محمد" />
       </div>
@@ -306,9 +316,9 @@ export default function SAdd({ active }: { active?: boolean }) {
           <option defaultValue="شهري (شتوي)">شهري (شتوي)</option>
           <option defaultValue="سنوي">سنوي</option>
         </select>
-        <div className="diyar-select-trigger" onClick={(e) => act('_openSheet(\'rentType\')')(e)}>
-          <span id="rentType-display" className="diyar-select-placeholder">اختر نوع الإيجار...</span>
-          <span className="diyar-select-arrow">▾</span>
+        <div className={SELECT_TRIGGER} onClick={(e) => act('_openSheet(\'rentType\')')(e)}>
+          <span id="rentType-display" className={SELECT_PH}>اختر نوع الإيجار...</span>
+          <span className={SELECT_ARROW}>▾</span>
         </div>
       </div>
 
@@ -383,7 +393,7 @@ export default function SAdd({ active }: { active?: boolean }) {
       </div>
 
       <div id="rest-form" className={`${vis.restForm ? "" : "hidden"}`}>
-        <div className="f-group">
+        <div className={F_GROUP}>
           <label id="region-lbl">المنطقة في مطروح</label>
           <select id="region" style={{display: 'none'}}>
             <option value="">اختر المنطقة...</option>
@@ -392,9 +402,9 @@ export default function SAdd({ active }: { active?: boolean }) {
             <option>مارينا</option><option>الضبعة</option>
             <option>النجيلة</option><option>أخرى</option>
           </select>
-          <div className="diyar-select-trigger" onClick={(e) => act('_openSheet(\'region\')')(e)}>
-            <span id="region-display" className="diyar-select-placeholder">اختر المنطقة...</span>
-            <span className="diyar-select-arrow">▾</span>
+          <div className={SELECT_TRIGGER} onClick={(e) => act('_openSheet(\'region\')')(e)}>
+            <span id="region-display" className={SELECT_PH}>اختر المنطقة...</span>
+            <span className={SELECT_ARROW}>▾</span>
           </div>
         </div>
         <div id="compound-row" className={`f-group${vis.compoundRow ? "" : " hidden"}`}>
@@ -405,11 +415,11 @@ export default function SAdd({ active }: { active?: boolean }) {
           <label>الحي / المنطقة في مرسى مطروح</label>
           <input type="text" id="subregion" placeholder="اكتب اسم الحي أو المنطقة..." />
         </div>
-        <div className="row2">
+        <div className={ROW2}>
           <div>
             <label id="price-lbl">السعر (ج.م)</label>
             <input type="number" id="price" placeholder="0" onInput={(e) => act('updatePriceHint()')(e)} />
-            <div className="price-hint" id="price-hint"></div>
+            <div className={PRICE_HINT} id="price-hint"></div>
           </div>
           <div>
             <label id="size-lbl">عدد الغرف</label>
@@ -428,9 +438,9 @@ export default function SAdd({ active }: { active?: boolean }) {
             <option>ثالث</option><option>رابع</option><option>خامس</option>
             <option>سادس فأعلى</option><option>روف</option>
           </select>
-          <div className="diyar-select-trigger" onClick={(e) => act('_openSheet(\'floor\')')(e)}>
-            <span id="floor-display" className="diyar-select-placeholder">اختر الدور...</span>
-            <span className="diyar-select-arrow">▾</span>
+          <div className={SELECT_TRIGGER} onClick={(e) => act('_openSheet(\'floor\')')(e)}>
+            <span id="floor-display" className={SELECT_PH}>اختر الدور...</span>
+            <span className={SELECT_ARROW}>▾</span>
           </div>
         </div>
         <div id="sea-row" className={`f-group${vis.seaRow ? "" : " hidden"}`}>
@@ -464,11 +474,11 @@ export default function SAdd({ active }: { active?: boolean }) {
             <button className={'tog-btn2 ' + TOG_BTN2} id="btn-pay-install" onClick={(e) => act('selectShopPayment(\'أقساط\')')(e)}><span style={{fontSize: '18px'}}>📅</span>أقساط</button>
           </div>
         </div>
-        <div className="f-group" id="add-phone-group">
+        <div className={F_GROUP} id="add-phone-group">
           <label>رقم واتساب الخاص بك</label>
           <input type="tel" id="phone" placeholder="010xxxxxxxx" />
         </div>
-        <div className="f-group">
+        <div className={F_GROUP}>
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px'}}>
             <label style={{marginBottom: '0'}}>وصف مختصر (اختياري)</label>
             <button type="button" id="ai-desc-btn" onClick={() => form.aiGenerateDesc()} style={{background: 'linear-gradient(135deg,#5b21b6,#7c3aed)', color: 'white', border: 'none', padding: '7px 13px', borderRadius: '50px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '800', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', boxShadow: '0 3px 10px rgba(124,58,237,.35)', transition: 'all .2s', whiteSpace: 'nowrap'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; }}>
@@ -478,7 +488,7 @@ export default function SAdd({ active }: { active?: boolean }) {
           </div>
           <textarea id="desc" placeholder="سيُكتب تلقائياً بالذكاء الاصطناعي عند الضغط على الزر أعلاه، أو اكتب وصفك يدوياً..."></textarea>
         </div>
-        <div className="f-group">
+        <div className={F_GROUP}>
           <label id="photo-area-label">{`📸 صور العقار — اختياري (حتى 5 صور) · ${form.photos.length}/5 صور`}</label>
           <div className="photo-upload-area" id="photo-area" onClick={(e) => act('document.getElementById(\'photo-input\').click()')(e)}>
             <div className="photo-placeholder" id="photo-placeholder">
