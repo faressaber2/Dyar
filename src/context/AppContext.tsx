@@ -32,6 +32,7 @@ import { configureAdminSettings, saveSettings, testDBConnection } from '../lib/a
 import { setStatsChartMode } from '../lib/adminStats';
 import { configureAdminNotify, renderNotifyPanel, sendAdminNotification, setPushSecretPrompt, ntState } from '../lib/adminNotify';
 import { configureAdminDummy, addDummyProperties, clearDummyProperties } from '../lib/adminDummy';
+import { configurePushAsk, maybeAskPushPermission, pushAskAccept, pushAskLater, schedulePushAsk } from '../lib/pushAsk';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -315,10 +316,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setUser(nextUser);
     localStorage.setItem(LS.currentUser, JSON.stringify(nextUser));
     osIdentifyUser(phone, (loadBrokerProfile() || {}).accountType);
-    /* نفس الأصل: نطلب إذن الإشعارات أول ما يدخل (لو لسه مش متقرر) */
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
+    /* نفس الأصل: نسأل عن الإشعارات بشيت مخصص (مش requestPermission على طول) */
+    maybeAskPushPermission();
 
     const oldProfile = loadBrokerProfile();
     if (oldProfile && oldProfile.linkedPhone && oldProfile.linkedPhone !== phone) {
@@ -510,6 +509,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (adminOpen && !adminWasOpen.current) { adminWasOpen.current = true; openAdminPanel(); }
     else if (!adminOpen && adminWasOpen.current) { adminWasOpen.current = false; closeAdminPanel(); }
   }, [adminOpen]);
+
+  /* شيت الإشعارات: نفس توقيت الأصل (7 ثواني بعد فتح التطبيق) + أزراره في الجسر */
+  useEffect(() => {
+    configurePushAsk({ toast: (m: string) => toast(m) });
+    registerGlobals({ pushAskAccept, pushAskLater, maybeAskPushPermission });
+    schedulePushAsk();
+  }, [toast]);
 
   /* ── تحميل أولي ── */
   useEffect(() => {
