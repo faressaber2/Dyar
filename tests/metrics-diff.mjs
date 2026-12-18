@@ -32,7 +32,15 @@ async function grab(url, screen, tag) {
   await new Promise((r) => setTimeout(r, 3000));
   await page.addStyleTag({ content: FREEZE });
   const NAV = process.env.NAV_EXPR;
-  await page.evaluate(([s, expr]) => { try { if (expr) (0, eval)(expr); else window.go(s); } catch (e) {} }, [screen, NAV || '']);
+  /* لو الشاشة مفتوحة أصلًا منبهدهاش — الأصل فيه race في go('home') بيرسم قسم الإعلانات وهو فاضي
+     فيخفيه للأبد، وده مش اللي المستخدم بيشوفه لما يفتح التطبيق. */
+  await page.evaluate(([s, expr]) => {
+    try {
+      const el = document.getElementById('s-' + s);
+      if (expr) (0, eval)(expr);
+      else if (!(el && el.classList.contains('active'))) window.go(s);
+    } catch (e) {}
+  }, [screen, NAV || '']);
   await new Promise((r) => setTimeout(r, 2500));
   await page.addStyleTag({ content: FREEZE });
   await page.addStyleTag({ content: '#ai-fab,#ai-welcome-bubble,#ai-chat-panel{display:none !important}' });
