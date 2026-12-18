@@ -276,7 +276,7 @@
 | `aiQuickAsk` | الاسم | src/lib/assistant.ts |
 | `aiSendMessage` | الاسم | src/lib/assistant.ts |
 | `applyMyAdsRecentSearch` | نص: myads-search-input | src/screens/MyAdsScreen.tsx |
-| `applyPriceFilter` | نص: price-filter-clear | src/screens/ListingsScreen.tsx |
+| `applyPriceFilter` | نص: ⚠️ السعر الأدنى أكبر من الأقصى | src/screens/ListingsScreen.tsx |
 | `approveAd` | الاسم | src/lib/admin.ts |
 | `attachModalImgSwipe` | نص: modal-slides-track | src/components/PropModal.tsx |
 | `bacChangePassword` | الاسم | src/lib/profile.ts |
@@ -311,7 +311,7 @@
 | `closeRateBrokerModalBtn` | الاسم | src/lib/ratings.ts |
 | `closeVerifyCard` | الاسم | src/lib/profile.ts |
 | `compressImageFile` | الاسم | src/lib/photos.ts |
-| `confirmSend` | نص: preview-overlay | src/screens/generated/legacy-blocks.ts |
+| `confirmSend` | نص: ✅ تم إرسال إعلانك للمراجعة! | src/screens/useAddForm.ts |
 | `contactOwner` | الاسم | src/lib/ads.ts |
 | `contactOwnerModal` | نص: مرحبا 👋\nشفت إعلانك على موقع *ديار* 🏠\n | src/lib/ads.ts |
 | `copyPhone` | الاسم | src/lib/admin.ts |
@@ -435,7 +435,7 @@
 | `resetForm` | نص: .chip,.sea-btn,.finish-btn | src/screens/generated/SAdd.tsx |
 | `restoreUserProfile` | نص: 👋 مرحباً  | src/context/AppContext.tsx |
 | `restoreUserSession` | نص: s-myads | src/screens/MyAdsScreen.tsx |
-| `retryFailedAd` | نص: s-myads | src/screens/MyAdsScreen.tsx |
+| `retryFailedAd` | نص: 🔄 جاري إعادة إرسال الإعلان... | src/screens/MyAdsScreen.tsx |
 | `saveAdToSB` | الاسم | src/lib/storage.ts |
 | `saveBrokerProfile` | الاسم | src/context/AppContext.tsx |
 | `saveDB` | الاسم | src/lib/storage.ts |
@@ -494,7 +494,7 @@
 | `sliderApply` | فحص يدوي | src/screens/ListingsScreen.tsx (appliedPrice) |
 | `startRealtimeSync` | نص: fares_users_cache | src/context/AppContext.tsx |
 | `statCard` | الاسم | src/lib/adminStats.ts |
-| `submitAdDirect` | نص: ✅ تم إرسال إعلانك بنجاح! | src/screens/useAddForm.ts |
+| `submitAdDirect` | نص: s-myads | src/screens/MyAdsScreen.tsx |
 | `submitBrokerRating` | الاسم | src/lib/ratings.ts |
 | `switchAdminTab` | الاسم | src/lib/admin.ts |
 | `syncActive` | نص: admin-overlay | src/lib/admin.ts |
@@ -521,7 +521,7 @@
 | `updateStepNumbers` | نص:  الخدمات والمرافق المتاحة | src/screens/generated/SAdd.tsx |
 | `uploadAllPhotosToStorage` | نص: [upload] فشل الملف  | src/services/cloudinary.ts |
 | `uploadFile` | الاسم | src/services/cloudinary.ts |
-| `validateForm` | نص: ❌ اختر المنطقة من القائمة | src/lib/editAd.ts |
+| `validateForm` | نص: ❌ اختر نوع العقار أولاً (شقة / بيت / شاليه / أرض | src/screens/useAddForm.ts |
 | `valueBar` | الاسم | src/lib/adminStats.ts |
 | `verifyPassword` | الاسم | src/utils/crypto.ts |
 | `verifyPasswordDetailed` | الاسم | src/utils/crypto.ts |
@@ -552,7 +552,7 @@
 
 | الفئة | الإجمالي | ناقص |
 |---|---|---|
-| نصوص عربية | 1316 | 276 |
+| نصوص عربية | 1316 | 208 |
 | أصناف CSS | 615 | 23 (+ 148 يتيمة، 1 مُختلقة) |
 | معرّفات DOM | 392 | 31 |
 | مفاتيح التخزين | 22 | 5 |
@@ -564,7 +564,7 @@
 
 ## 1) النصوص العربية في الواجهة
 
-الإجمالي: **1316** — موجود في النسخة الجديدة: 1040 — ناقص: **276** (نص واجهة: **189** · قطعة HTML: 76 · سطر تشخيص: 11)
+الإجمالي: **1316** — موجود في النسخة الجديدة: 1108 — ناقص: **208** (نص واجهة: **124** · قطعة HTML: 73 · استدعاء كود: 0 · سطر تشخيص: 11)
 
 > قطعة HTML معناها إن النص جزء من markup مبني في الأصل، ومقارنته بتتم بالـ classes والـ ids (بند 2 و3). سطر التشخيص رسالة console مش نص للمستخدم.
 
@@ -581,26 +581,13 @@
 | انتهت مهلة الاتصال بالسيرفر | app.js |
 | تعذّر إرسال الإعلان، تحقق من اتصال الإنترنت وحاول مجدداً | app.js |
 | الـعوام | app.js |
-| العوامً | app.js |
 | انجراف | app.js |
 | ⚠️ يجب تسجيل الدخول أولاً | app.js |
 | الكل ( | app.js |
 | تمليك ( | app.js |
-| إيجار سنوي ( | app.js |
 | العوامم | app.js |
-| كل الأحياء | app.js |
-| " alt="صورة" style="width:100%;height:100%;object-fit:cover"> | app.js |
 | /* اتفحص قبل كده ومفيش تقييمات — ما نعرضش حاجة */ : | app.js |
 | مرحبا 👋 شفت إعلانك على موقع *ديار* 🏠 | app.js |
-| ⚠️ السعر الأدنى أكبر من الأقصى | app.js |
-| اختر... | app.js |
-| كام دور | app.js |
-| اختر عدد الأدوار... | app.js |
-| مثلاً: شقة بإطلالة بحرية، دور ثالث... | app.js |
-| مثلاً: بيت مستقل بحديقة خاصة، دورين... | app.js |
-| مثلاً: شاليه بكومباوند مميز، دور أرضي بحديقة... | app.js |
-| مثلاً: أرض في موقع مميز... | app.js |
-| مثلاً: محل في موقع حيوي، واجهة زجاجية... | app.js |
 | سعر التمليك (ج.م) | app.js |
 | الإيجار السنوي (ج.م) | app.js |
 | ⚠️ تم تجاهل | app.js |
@@ -610,17 +597,9 @@
 | ❌ الصورة كبيرة جداً (الحد 50MB): | app.js |
 | ⏳ جاري تصغير الصورة... | app.js |
 | ❌ تعذّرت قراءة الملف: | app.js |
-| ❌ الاسم مطلوب — من فضلك أدخل اسمك الكامل | app.js |
-| ❌ اختر نوع العقار أولاً (شقة / بيت / شاليه / أرض / محل) | app.js |
-| ❌ اختر نوع المعاملة (بيع / إيجار) | app.js |
-| ❌ اكتب اسم الحي أو المنطقة في مدينة مطروح | app.js |
-| ❌ السعر مطلوب ويجب أن يكون رقمًا أكبر من الصفر | app.js |
-| ❌ رقم الواتساب مطلوب — من فضلك أدخله | app.js |
-| ⚠️ رقم الواتساب غير صحيح — من فضلك تأكد منه | app.js |
 | ❌ حدث خطأ أثناء التحقق من البيانات | app.js |
-| ❌ حدث خطأ أثناء فتح المعاينة | app.js |
-| ✅ تم إرسال إعلانك للمراجعة! | app.js |
 | مُرسل | app.js |
+| ✅ تم إرسال إعلانك بنجاح! | app.js |
 | حدث خطأ غير معروف | app.js |
 | تحقق من اتصال الإنترنت | app.js |
 | كود رسمي | app.js |
@@ -628,7 +607,6 @@
 | بيتولّد... | app.js |
 | ⚠️ تم حفظ الإعلان لكن فشل رفع الصور — راجع "إعلاناتي" لإعادة المحاولة | app.js |
 | ⚠️ تعذّر إرسال إعلانك ( | app.js |
-| 🔄 جاري إعادة إرسال الإعلان... | app.js |
 | 🔢 كود: \# | app.js |
 | جاري الرفع... | app.js |
 | يرجى الانتظار | app.js |
@@ -665,7 +643,6 @@
 | دكان | app.js |
 | ج.م فودافون كاش* رجاء تمييز الإعلان بالإطار الذهبي ⭐🙏 | app.js |
 | 🎉 مرحباً بعودتك! | app.js |
-| وثق حسابك | app.js |
 | ❌ كلمتا المرور غير متطابقتان | app.js |
 | لازم تثبّت التطبيق الأول | app.js |
 | إنشاء حساب سمسار/مالك | app.js |
@@ -680,7 +657,6 @@
 | بنجاح) | app.js |
 | ⏳ جاري التحقق... | app.js |
 | ✅ عاد الاتصال بالإنترنت! | app.js |
-| 🔄 إعادة المحاولة | app.js |
 | ⚠️ لا يزال لا يوجد اتصال | app.js |
 | 12 شخص شافوا إعلانك | app.js |
 | إيجار يومي جديد في مطروح | app.js |
@@ -688,16 +664,13 @@
 | ❌ حدث خطأ أثناء الحذف | app.js |
 | ☆ تم إلغاء التمييز | app.js |
 | الرعشة | app.js |
-| " alt="صورة العقار | app.js |
 | 🔖 كود: # | app.js |
 | هل تريد إضافة 100 عقار وهمي بصور شقق حقيقية؟  سيتم إضافتهم كإعلانات منشورة (approved) بصور من مكتبة Unsplash الحقيقية. | app.js |
 | هل تريد مسح الإعلانات الوهمية فقط؟  سيتم البحث عن جميع الإعلانات التي تحمل علامة "_isDummy" وحذفها. | app.js |
 | نهائياً.  هذا الإجراء لا يمكن التراجع عنه! | app.js |
 | جميع صلاحيات لوحة التحكم بما فيها: • إدارة الإعلانات (قبول/رفض/حذف) • إدارة المستخدمين والسماسرة • الإعدادات والإحصائيات  سيدخل للوحة التحكم بنفس رقمه وكلمة مروره الحالية.  هل أنت متأكد؟ | app.js |
-| ✅ قبول ورفض الإعلانات | app.js |
 | 🗑️ حذف الإعلانات | app.js |
 | ⭐ تمييز الإعلانات | app.js |
-| 👥 إدارة المستخدمين | app.js |
 | 🏢 إدارة السماسرة | app.js |
 | 📊 عرض الإحصائيات | app.js |
 | ⚙️ تعديل الإعدادات | app.js |
@@ -713,44 +686,6 @@
 | الفلاش | index.html |
 | منصة ديار العقارية | index.html |
 | بطاقة صعود | index.html |
-| showListings('يومي','tourist') | index.html |
-| showListings('أسبوعي','tourist') | index.html |
-| showListings('شهري (صيفي)','tourist') | index.html |
-| showListings('شهري (شتوي)','resident') | index.html |
-| showListings('سنوي','resident') | index.html |
-| showListings('تمليك','resident') | index.html |
-| showListings('أرض','resident') | index.html |
-| showListings('محل','resident') | index.html |
-| selectFinish('سوبر لوكس') | index.html |
-| selectFinish('لوكس') | index.html |
-| selectFinish('نص تشطيب') | index.html |
-| selectFinish('عظم') | index.html |
-| selectFurnish('مفروشة') | index.html |
-| selectFurnish('غير مفروشة') | index.html |
-| selectAptPayment('كاش') | index.html |
-| selectAptPayment('أقساط') | index.html |
-| selectSea(this,'على البحر مباشرة') | index.html |
-| selectSea(this,'أقل من 500م') | index.html |
-| selectSea(this,'500م - 1كم') | index.html |
-| selectSea(this,'أكثر من 1كم') | index.html |
-| selectSea(this,'صف أول') | index.html |
-| selectSea(this,'صف تاني') | index.html |
-| selectSea(this,'صف تالت') | index.html |
-| selectSea(this,'صف رابع') | index.html |
-| selectSea(this,'أكثر من 500 متر') | index.html |
-| selectChaletPool('حمام سباحة') | index.html |
-| selectChaletPool('بدون') | index.html |
-| selectShopPayment('كاش') | index.html |
-| selectShopPayment('أقساط') | index.html |
-| selectAccountType('سمسار') | index.html |
-| selectAccountType('مالك') | index.html |
-| selectAccountType('شركة تسويق عقاري') | index.html |
-| bacSelectType('سمسار') | index.html |
-| bacSelectType('مالك') | index.html |
-| bacSelectType('شركة تسويق عقاري') | index.html |
-| 🗓️ نوع الإيجار | index.html |
-| 📍 اختر المنطقة | index.html |
-| 🏢 اختر الدور | index.html |
 | 🏡 كام دور البيت | index.html |
 | أهلاً! أنا مساعد ديار الذكي 🏠  أستطيع مساعدتك في: • البحث عن إعلانات عقارية في مطروح والساحل • مقارنة الأسعار والمناطق • الإجابة عن أي سؤال يخص العقارات  اسألني عن أي شيء! | ai-assistant.js |
 | #كود | ai-assistant.js |
@@ -764,7 +699,7 @@
 
 ### قطع HTML ناقصة (بتتغطى في بند 2/3)
 
-`<button class="hf-btn">تفاصيل</button>…` · `<div style="text-align:center;padding:40px 20px;color:#8a9ab…` · `<div class="favs-empty"><div class="eico">🤍</div><div style…` · `</span><span style="color:#8a95a8;font-size:11px">اختر</span…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `')" style="background:#1a2f5e;color:#fff;border:none;padding…` · `</div><div style="font-size:13px;color:#3d4a5c">كن أول من يض…` · `<span class="nc-badge nc-sale">تمليك</span>…` · `<span class="nc-badge nc-feat">⭐ مميز</span>…` · `<span class="verified-badge-card">✓ موثق</span>…` · `<div style="font-size:10px;color:#8a9ab8;font-weight:700;mar…` · `+<span style="font-size:10px;font-weight:700">إضافة</span>…` · `<button onclick="renderVirtualBatch()" style="background:lin…` · `إعلان آخر ↓</button>…` · `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" …` · `<button onclick="cancelAdSubmit()" title="إلغاء الإرسال" sty…` · `<div style="font-size:16px;font-weight:800;color:#0a1628;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `<div style="font-size:16px;font-weight:800;color:#0a1628;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `<div class="empty-myads" style="padding:20px"><div class="ei…` · `<div><div class="sa-ai-title">مساعد ديار الذكي</div>…` · `<div class="sa-ai-sub">اسأل عن الإعلانات، الإحصائيات والمستخ…` · `<button class="sa-hero-settings-btn" onclick="_saOpenTab('se…` · `<div style="display:inline-flex;align-items:center;gap:5px;b…` · `')" style="background:#fee2e2;color:#dc2626;border:2px solid…` · `<span style="font-size:11px;color:#8a9ab8;font-weight:700">�…` · `<span onclick="clearMyAdsRecentSearches()" style="font-size:…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px">جرّب رقم الإعلان أو اسمه بشكل مخ…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px;margin-bottom:16px">ابدأ بإضافة أ…` · `<button onclick="go('add')" style="background:linear-gradien…` · `<span class="my-ad-status" style="background:#fee2e2;color:#…` · `<span class="my-ad-status" style="background:#e0f0ff;color:#…` · `<span class="my-ad-status status-pending">⏳ قيد المراجعة</sp…` · `<span class="my-ad-status status-featured">⭐ مميز ومنشور</sp…` · `<span class="my-ad-status status-approved">✅ منشور</span>…` · `')"><span class="mico">🔄</span>إعادة الإرسال</button>…` · `','pending')"><span class="mico">🗑️</span>حذف</button>…` · `','pending')"><span class="mico">🗑️</span>حذف الإعلان</butt…` · `','approved')"><span class="mico">✏️</span>تعديل</button>…` · `','approved')"><span class="mico">🗑️</span>حذف</button>…` · `<div class="no-listings"><div class="nl-ico">🔍</div><div st…` · `<div style="text-align:center;padding:40px;color:#8a9ab8"><d…` · `<div class="empty-admin">🏢 لا يوجد سماسرة أو ملاك مسجلون بع…` · `<div class="sec-header"><div class="sec-header-title">🏢 الس…` · `<span class="verified-badge" style="margin-right:4px">موثق</…` · `<span style="font-size:10px;color:#dc2626;margin-right:6px">…` · `')" style="background:linear-gradient(135deg,#023e8a,#0077b6…` · `<button class="modal-nav-arrow modal-nav-prev" onclick="moda…` · `<button class="modal-nav-arrow modal-nav-next" onclick="moda…` · `<span class="prop-modal-badge pmb-sale">🔑 تمليك</span>…` · `<span class="prop-modal-badge pmb-feat">⭐ مميز</span>…` · `<span class="prop-modal-badge pmb-new">✨ جديد</span>…` · `<div class="prop-modal-section-title">المرافق والخدمات</div>…` · `<span class="prop-broker-verified">✓ موثق</span>…` · `<div class="prop-modal-section-title">المعلن</div>…` · `واتساب</button>…` · `')">📞 اتصال</button>…` · `<div style="font-size:10px;color:#92400e;font-weight:700">ال…` · `<div class="prop-modal-section-title">تفاصيل العقار</div>…` · `<div class="prop-modal-section"><div class="prop-modal-secti…` · `<div style="font-size:14px;font-weight:900;color:#e8d08a;mar…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<span style="font-size:12px;font-weight:800;color:#e8d08a">�…` · `<button onclick="createSubAdmin()" style="background:linear-…` · `<div class="sec-header"><div class="sec-header-title">🔑 الح…` · `<span style="background:rgba(201,168,76,.2);color:#e8d08a;pa…` · `)" style="background:rgba(2,62,138,.6);color:white;border:no…` · `<div style="font-size:10px;color:rgba(255,255,255,.4);margin…` · `<span style="background:rgba(201,168,76,.15);color:#e8d08a;b…` · `<div style="text-align:center;padding:30px 20px;color:rgba(2…`
+`<button class="hf-btn">تفاصيل</button>…` · `<div style="text-align:center;padding:40px 20px;color:#8a9ab…` · `<div class="favs-empty"><div class="eico">🤍</div><div style…` · `</span><span style="color:#8a95a8;font-size:11px">اختر</span…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `')" style="background:#1a2f5e;color:#fff;border:none;padding…` · `</div><div style="font-size:13px;color:#3d4a5c">كن أول من يض…` · `<span class="nc-badge nc-sale">تمليك</span>…` · `<span class="nc-badge nc-feat">⭐ مميز</span>…` · `" alt="صورة" style="width:100%;height:100%;object-fit:cover"…` · `<span class="verified-badge-card">✓ موثق</span>…` · `<div style="font-size:10px;color:#8a9ab8;font-weight:700;mar…` · `+<span style="font-size:10px;font-weight:700">إضافة</span>…` · `<button onclick="renderVirtualBatch()" style="background:lin…` · `إعلان آخر ↓</button>…` · `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" …` · `<button onclick="cancelAdSubmit()" title="إلغاء الإرسال" sty…` · `<div style="font-size:16px;font-weight:800;color:#0a1628;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `<div style="font-size:16px;font-weight:800;color:#0a1628;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `<div><div class="sa-ai-title">مساعد ديار الذكي</div>…` · `<div class="sa-ai-sub">اسأل عن الإعلانات، الإحصائيات والمستخ…` · `<div style="display:inline-flex;align-items:center;gap:5px;b…` · `')" style="background:#fee2e2;color:#dc2626;border:2px solid…` · `<span style="font-size:11px;color:#8a9ab8;font-weight:700">�…` · `<span onclick="clearMyAdsRecentSearches()" style="font-size:…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px">جرّب رقم الإعلان أو اسمه بشكل مخ…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px;margin-bottom:16px">ابدأ بإضافة أ…` · `<button onclick="go('add')" style="background:linear-gradien…` · `<span class="my-ad-status" style="background:#fee2e2;color:#…` · `<span class="my-ad-status" style="background:#e0f0ff;color:#…` · `<span class="my-ad-status status-pending">⏳ قيد المراجعة</sp…` · `<span class="my-ad-status status-featured">⭐ مميز ومنشور</sp…` · `<span class="my-ad-status status-approved">✅ منشور</span>…` · `')"><span class="mico">🔄</span>إعادة الإرسال</button>…` · `','pending')"><span class="mico">🗑️</span>حذف</button>…` · `','pending')"><span class="mico">🗑️</span>حذف الإعلان</butt…` · `','approved')"><span class="mico">✏️</span>تعديل</button>…` · `','approved')"><span class="mico">🗑️</span>حذف</button>…` · `<div class="no-listings"><div class="nl-ico">🔍</div><div st…` · `<div style="text-align:center;padding:40px;color:#8a9ab8"><d…` · `<div class="empty-admin">🏢 لا يوجد سماسرة أو ملاك مسجلون بع…` · `<div class="sec-header"><div class="sec-header-title">🏢 الس…` · `<span class="verified-badge" style="margin-right:4px">موثق</…` · `<span style="font-size:10px;color:#dc2626;margin-right:6px">…` · `')" style="background:linear-gradient(135deg,#023e8a,#0077b6…` · `<button class="modal-nav-arrow modal-nav-prev" onclick="moda…` · `<button class="modal-nav-arrow modal-nav-next" onclick="moda…` · `<span class="prop-modal-badge pmb-sale">🔑 تمليك</span>…` · `<span class="prop-modal-badge pmb-feat">⭐ مميز</span>…` · `<span class="prop-modal-badge pmb-new">✨ جديد</span>…` · `<div class="prop-modal-section-title">المرافق والخدمات</div>…` · `<span class="prop-broker-verified">✓ موثق</span>…` · `<div class="prop-modal-section-title">المعلن</div>…` · `<div style="font-size:10px;color:#92400e;font-weight:700">ال…` · `<div class="prop-modal-section-title">تفاصيل العقار</div>…` · `<div class="prop-modal-section"><div class="prop-modal-secti…` · `<div style="font-size:14px;font-weight:900;color:#e8d08a;mar…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<span style="font-size:12px;font-weight:800;color:#e8d08a">�…` · `<button onclick="createSubAdmin()" style="background:linear-…` · `<div class="sec-header"><div class="sec-header-title">🔑 الح…` · `<span style="background:rgba(201,168,76,.2);color:#e8d08a;pa…` · `)" style="background:rgba(2,62,138,.6);color:white;border:no…` · `<div style="font-size:10px;color:rgba(255,255,255,.4);margin…` · `<span style="background:rgba(201,168,76,.15);color:#e8d08a;b…` · `<div style="text-align:center;padding:30px 20px;color:rgba(2…`
 
 ## 2) أصناف CSS
 

@@ -56,6 +56,20 @@ export default function SAdd({ active }: { active?: boolean }) {
   };
 
   function selectProp(val: string) {
+    /* نفس الأصل: نمسح الحقول الخاصة بالنوع ونحتفظ باسم المالك والهاتف والمنطقة */
+    ['price', 'size', 'apt-area', 'floor', 'desc', 'compound-name'].forEach((id) => {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (el) el.value = '';
+    });
+    const floorDispEl = document.getElementById('floor-display');
+    if (floorDispEl) {
+      floorDispEl.textContent = 'اختر...';
+      floorDispEl.classList.add('diyar-select-placeholder');
+      floorDispEl.classList.remove('diyar-select-chosen');
+    }
+    const priceHintEl = document.getElementById('price-hint');
+    if (priceHintEl) priceHintEl.textContent = '';
+
     resetAddFlags();
     setPropType(val);
     setDealType(val === 'land' ? 'sale' : '');
@@ -73,6 +87,28 @@ export default function SAdd({ active }: { active?: boolean }) {
     ['btn-sale','btn-rent','btn-shop-sale','btn-shop-rent'].forEach((id) => {
       const b = document.getElementById(id); if (b) b.classList.remove('on');
     });
+
+    /* نفس الأصل: تسمية وplaceholder حقلي المساحة والدور + placeholder الوصف حسب النوع */
+    const isResType = val === 'apt' || val === 'house' || val === 'chalet';
+    const sizeLbl = document.getElementById('size-lbl');
+    const sizeInp = document.getElementById('size') as HTMLInputElement | null;
+    if (sizeLbl) sizeLbl.textContent = isResType ? 'عدد الغرف' : 'المساحة (م²)';
+    if (sizeInp) sizeInp.placeholder = isResType ? '3' : '200';
+    const floorLbl = document.getElementById('floor-lbl');
+    if (floorLbl) floorLbl.textContent = val === 'house' ? 'كام دور' : 'الدور';
+    const floorDisp2 = document.getElementById('floor-display');
+    if (floorDisp2) floorDisp2.textContent = val === 'house' ? 'اختر عدد الأدوار...' : 'اختر الدور...';
+    const priceLbl = document.getElementById('price-lbl');
+    if (priceLbl) priceLbl.textContent = 'السعر (ج.م)';
+    const descEl = document.getElementById('desc') as HTMLTextAreaElement | null;
+    if (descEl) {
+      descEl.placeholder =
+        val === 'apt' ? 'مثلاً: شقة بإطلالة بحرية، دور ثالث...'
+        : val === 'house' ? 'مثلاً: بيت مستقل بحديقة خاصة، دورين...'
+        : val === 'chalet' ? 'مثلاً: شاليه بكومباوند مميز، دور أرضي بحديقة...'
+        : val === 'land' ? 'مثلاً: أرض في موقع مميز...'
+        : 'مثلاً: محل في موقع حيوي، واجهة زجاجية...';
+    }
   }
 
   function selectDeal(val: string) {

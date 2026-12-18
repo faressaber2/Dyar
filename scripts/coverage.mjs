@@ -495,18 +495,30 @@ const totals = {};
     const s = line.trim();
     if (s && /[\u0600-\u06FF]/.test(s) && (s.match(/[\u0600-\u06FF]/g) || []).length >= 3 && !strings.has(s)) strings.set(s, 'index.html');
   }
-  const missingAll = [...strings.entries()].filter(([s]) => !portHas(s));
+  /* المقارنة بتتجاهل فروق المسافات والأسطر — النص اللي اتنقل بنفس الكلمات يتحسب موجود */
+  const normTxt = (x) => String(x).replace(/\s+/g, ' ').trim();
+  const portCorpus = normTxt(PORT_TEXT.map((p) => p.text).join('\n'));
+  /* مقارنة ثانية أخف: الحروف العربية والأرقام بس (بدون إيموجي/تشكيل/ترقيم) — بتلغي فروق التنسيق */
+  const skel = (x) => String(x).replace(/[\u064B-\u065F\u0670]/g, '').replace(/[^\u0600-\u06FF0-9A-Za-z]/g, '');
+  const portSkeleton = skel(portCorpus);
+  const missingAll = [...strings.entries()].filter(([s]) => {
+    if (portHas(s)) return false;
+    if (portCorpus.includes(normTxt(s))) return false;
+    const k = skel(s);
+    return !(k.length >= 6 && portSkeleton.includes(k));
+  });
   const kindOf = (s) => {
-    if (/<[a-zA-Z\/][^>]*>/.test(s)) return 'markup';
+    if (/<[a-zA-Z\/][^>]*>/.test(s) || /\w="[^"]*"/.test(s)) return 'markup';
     if (/^\[|console\.|Firebase|SDK/.test(s)) return 'debug';
+    if (/[\w$]\(|^[A-Za-z_$][\w$]*\s*\(/.test(s) && !/[\u0600-\u06FF]\s+[\u0600-\u06FF]/.test(s)) return 'code';
     return 'ui';
   };
-  const byKind = { ui: [], markup: [], debug: [] };
+  const byKind = { ui: [], markup: [], debug: [], code: [] };
   for (const [s, f] of missingAll) byKind[kindOf(s)].push([s, f]);
-  totals.arStrings = { total: strings.size, missing: missingAll.length, ui: byKind.ui.length, markup: byKind.markup.length, debug: byKind.debug.length };
+  totals.arStrings = { total: strings.size, missing: missingAll.length, ui: byKind.ui.length, markup: byKind.markup.length, debug: byKind.debug.length, code: byKind.code.length };
   sections.push('## 1) النصوص العربية في الواجهة');
   sections.push('');
-  sections.push(`الإجمالي: **${strings.size}** — موجود في النسخة الجديدة: ${strings.size - missingAll.length} — ناقص: **${missingAll.length}** (نص واجهة: **${byKind.ui.length}** · قطعة HTML: ${byKind.markup.length} · سطر تشخيص: ${byKind.debug.length})`);
+  sections.push(`الإجمالي: **${strings.size}** — موجود في النسخة الجديدة: ${strings.size - missingAll.length} — ناقص: **${missingAll.length}** (نص واجهة: **${byKind.ui.length}** · قطعة HTML: ${byKind.markup.length} · استدعاء كود: ${byKind.code.length} · سطر تشخيص: ${byKind.debug.length})`);
   sections.push('');
   sections.push('> قطعة HTML معناها إن النص جزء من markup مبني في الأصل، ومقارنته بتتم بالـ classes والـ ids (بند 2 و3). سطر التشخيص رسالة console مش نص للمستخدم.');
   sections.push('');

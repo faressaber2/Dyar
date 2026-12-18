@@ -56,7 +56,7 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
     delete ad._sendFailed;
     ad._sending = true;
     saveDB(next);
-    toast('📤 جاري إعادة الإرسال...');
+    toast('🔄 جاري إعادة إرسال الإعلان...');
     try {
       await saveAdToSB(ad, 'pending');
       delete ad._sending;

@@ -47,10 +47,17 @@ export function useAddForm() {
     const price = Number(val('price'));
     const size = Number(val('size'));
 
-    if (!ownerName) { toast('⚠️ اكتب اسمك'); return null; }
-    if (!/^(010|011|012|015)\d{8}$/.test(phone)) { toast('⚠️ رقم موبايل غير صحيح'); return null; }
-    if (!region) { toast('⚠️ اختر المنطقة'); return null; }
-    if (!price || price <= 0) { toast('⚠️ اكتب السعر'); return null; }
+    /* نفس ترتيب ونصوص validateForm في الأصل بالحرف */
+    if (!ownerName) { toast('❌ الاسم مطلوب — من فضلك أدخل اسمك الكامل'); return null; }
+    if (!val('propType')) { toast('❌ اختر نوع العقار أولاً (شقة / بيت / شاليه / أرض / محل)'); return null; }
+    if (!val('dealType')) { toast('❌ اختر نوع المعاملة (بيع / إيجار)'); return null; }
+    if (!region) { toast('❌ اختر المنطقة من القائمة'); return null; }
+    if (region === 'مدينة مطروح' && val('propType') !== 'chalet' && !val('subregion')) {
+      toast('❌ اكتب اسم الحي أو المنطقة في مدينة مطروح'); return null;
+    }
+    if (!price || isNaN(Number(price)) || Number(price) <= 0) { toast('❌ السعر مطلوب ويجب أن يكون رقمًا أكبر من الصفر'); return null; }
+    if (!phone) { toast('❌ رقم الواتساب مطلوب — من فضلك أدخله'); return null; }
+    if (!/^(010|011|012|015)\d{8}$/.test(phone)) { toast('⚠️ رقم الواتساب غير صحيح — من فضلك تأكد منه'); return null; }
     if (!size || size <= 0) { toast('⚠️ اكتب ' + (['apt', 'house', 'chalet'].includes(val('propType') || '') ? 'عدد الغرف' : 'المساحة')); return null; }
 
     const id = 'ad_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
@@ -93,15 +100,20 @@ export function useAddForm() {
 
   /* نفس openPreview في الأصل: يعرض المعاينة بنص buildAdMsg قبل أي إرسال */
   const openPreview = useCallback(() => {
-    const ad = buildAd();
-    if (!ad) return;
-    pendingAd.current = ad;
-    const msgEl = document.getElementById('preview-msg');
-    if (msgEl) msgEl.textContent = buildAdMsg(ad);
-    const ov = document.getElementById('preview-overlay');
-    if (ov) ov.classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [buildAd]);
+    try {
+      const ad = buildAd();
+      if (!ad) return;
+      pendingAd.current = ad;
+      const msgEl = document.getElementById('preview-msg');
+      if (msgEl) msgEl.textContent = buildAdMsg(ad);
+      const ov = document.getElementById('preview-overlay');
+      if (ov) ov.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e: any) {
+      console.error('openPreview error:', e);
+      toast('❌ حدث خطأ أثناء فتح المعاينة');
+    }
+  }, [buildAd, toast]);
 
   /* نفس closePreview في الأصل */
   const closePreview = useCallback(() => {
@@ -145,7 +157,7 @@ export function useAddForm() {
       setLastAd(ad);
       setPhotos([]); setPreviews([]); setBusy(false); setPct(0); setFeatured(false);
       resetAddFlags();
-      toast('✅ تم إرسال إعلانك بنجاح!');
+      toast('✅ تم إرسال إعلانك للمراجعة!');
       go('success');
 
       const photoFiles = photos.slice();

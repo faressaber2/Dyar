@@ -48,16 +48,33 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
 
   const regions = useMemo(() => ['الكل', ...Array.from(new Set(catFiltered.map((a) => a.region).filter(Boolean) as string[]))], [catFiltered]);
 
+  /* نفس renderSubregionFilters في الأصل: تظهر لمدينة مطروح بس، الاسم الكانوني هو الأطول،
+     والأول "كل الأحياء"، وكل حي جنبه عدّاد إعلاناته، والترتيب أبجدي عربي ثابت. */
   const subregions = useMemo(() => {
-    if (region === 'الكل') return [] as string[];
-    const names = catFiltered.filter((a) => a.region === region).map((a) => a.subRegion).filter(Boolean) as string[];
+    if (region !== 'مدينة مطروح') return [] as { name: string; count: number }[];
+    const inRegion = catFiltered.filter((a) => a.region === 'مدينة مطروح' && a.subRegion);
+    if (!inRegion.length) return [] as { name: string; count: number }[];
     const groups: string[] = [];
-    names.forEach((n) => {
+    inRegion.forEach((a) => {
+      const n = String(a.subRegion);
       const found = groups.find((g) => areAreasSimilar(g, n));
-      if (found) { if (n.length > found.length) groups[groups.indexOf(found)] = n; }
+      if (found) { if (n.length > found.length) { groups[groups.indexOf(found)] = n; } }
       else groups.push(n);
     });
-    return ['الكل', ...groups];
+    const canonical: Record<string, string> = {};
+    inRegion.forEach((a) => {
+      const n = String(a.subRegion);
+      const g = groups.find((x) => areAreasSimilar(x, n));
+      if (g) canonical[n] = g;
+    });
+    const counts: Record<string, number> = {};
+    inRegion.forEach((a) => {
+      const canon = canonical[String(a.subRegion)] || String(a.subRegion);
+      counts[canon] = (counts[canon] || 0) + 1;
+    });
+    return Object.keys(counts)
+      .sort((a, b) => String(a).localeCompare(String(b), 'ar'))
+      .map((name) => ({ name, count: counts[name] }));
   }, [catFiltered, region]);
 
   const presentTypes = useMemo(() => ['apt', 'house', 'chalet']
@@ -117,7 +134,12 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
           <input className="price-filter-input" type="number" id="price-min" placeholder="من" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} />
           <span className="price-filter-sep">—</span>
           <input className="price-filter-input" type="number" id="price-max" placeholder="إلى" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} />
-          <button className="price-filter-btn" onClick={() => setAppliedPrice({ min: Number(priceMin) || 0, max: Number(priceMax) || 0 })}>فلتر</button>
+          <button className="price-filter-btn" onClick={() => {
+            const mn = parseFloat(priceMin) || 0;
+            const mx = parseFloat(priceMax) || 0;
+            if (mx && mn > mx) { toast('⚠️ السعر الأدنى أكبر من الأقصى'); return; }
+            setAppliedPrice({ min: mn, max: mx });
+          }}>فلتر</button>
         </div>
         <button className="price-filter-clear" id="price-filter-clear" style={{ display: appliedPrice ? 'block' : 'none' }}
           onClick={() => { setAppliedPrice(null); setPriceMin(''); setPriceMax(''); }}>✕ مسح الفلتر</button>
@@ -156,9 +178,12 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
       </div>
 
       <div className="filters" id="listings-subregion-filters" style={{ marginTop: '6px' }}>
+        {subregions.length ? (
+          <button className={'filter-btn' + (subregion === 'الكل' ? ' on' : '')} onClick={() => setSubregion('الكل')}>كل الأحياء</button>
+        ) : null}
         {subregions.map((s) => (
-          <button key={s} className={'filter-btn' + (subregion === s ? ' on' : '')}
-            onClick={() => setSubregion(s)}>{s}</button>
+          <button key={s.name} className={'filter-btn' + (subregion === s.name ? ' on' : '')}
+            onClick={() => setSubregion(s.name)}>{'📍 ' + s.name + ' (' + s.count + ')'}</button>
         ))}
       </div>
 
