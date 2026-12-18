@@ -1,0 +1,31 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--lang=ar-EG']});
+const page=await b.newPage(); await page.setViewport({width:430,height:900});
+const cons=[]; page.on('console',m=>{const t=m.text(); if(!/Password field|persistence|Banner not shown/i.test(t)) cons.push(m.type()+': '+t.slice(0,240));});
+page.on('pageerror',e=>cons.push('PAGEERROR: '+e.message.slice(0,240)));
+await page.evaluateOnNewDocument(()=>{
+  localStorage.setItem('fares_current_user',JSON.stringify({phone:'01012345678',isAdmin:false}));
+  localStorage.setItem('fares_broker_profile',JSON.stringify({name:'اختبار آلي',phone:'01012345678',accountType:'سمسار',linkedPhone:'01012345678',photo:'',verified:false}));
+});
+await page.goto('http://localhost:4180/',{waitUntil:'networkidle2'});
+await new Promise(r=>setTimeout(r,2500));
+await page.evaluate(()=>document.querySelector('[data-screen="add"]').click());
+await new Promise(r=>setTimeout(r,800));
+const type=async(s,v)=>{await page.evaluate((sel,x)=>{const e=document.querySelector(sel);if(e){e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}},s,v);await new Promise(r=>setTimeout(r,150));};
+await type('#owner-name','اختبار آلي'); await type('#phone','01012345678');
+await page.evaluate(()=>document.getElementById('btn-apt').click()); await new Promise(r=>setTimeout(r,350));
+await page.evaluate(()=>document.getElementById('btn-rent').click()); await new Promise(r=>setTimeout(r,450));
+await page.evaluate(()=>{const s=document.getElementById('region');s.value='مدينة مطروح';s.dispatchEvent(new Event('change',{bubbles:true}));}); await new Promise(r=>setTimeout(r,350));
+await type('#price','1234'); await type('#size','2');
+const t0=Date.now();
+await page.evaluate(()=>document.getElementById('submit-ad-btn').click());
+await new Promise(r=>setTimeout(r,12000));
+console.log('console after submit:\n'+cons.slice(-14).join('\n'));
+const q=await page.evaluate(async(since)=>{
+  const qq={structuredQuery:{from:[{collectionId:'ads'}],where:{compositeFilter:{op:'AND',filters:[{fieldFilter:{field:{fieldPath:'updated_at'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:new Date(since).toISOString()}}}]}},limit:5}};
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/dyar-666ef/databases/(default)/documents:runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(qq)});
+  const j=await r.json();
+  return j;
+}, t0-60000);
+console.log('query result', JSON.stringify(q).slice(0,800));
+await b.close();

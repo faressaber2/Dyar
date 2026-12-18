@@ -72,7 +72,7 @@ export async function openAdmin() {
     try {
       await Promise.all([
         d.refreshDB(),
-        loadUsersAsync().catch(() => []),
+        loadUsersAsync({ isAdmin: true }).catch(() => []),
         loadSettingsAsync().catch(() => ({})),
       ]);
     } catch (e) {}

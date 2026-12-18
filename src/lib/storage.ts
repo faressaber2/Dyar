@@ -77,7 +77,14 @@ async function upsertAdSB(ad: Ad, status = 'pending') {
   const id = String(ad.id || ('ad_' + Date.now()));
   const payload = Object.assign({}, ad);
   delete payload._sbStatus;
-  await fbSet('ads', id, { data: payload, status, updated_at: new Date().toISOString() });
+  /* ⚠️ القواعد المنشورة بترفض أي كتابة من غير المفاتيح الأربعة دي على المستوى الأعلى:
+     id + data (map) + status (pending|approved) + updated_at — نفس شكل _upsertAdSB في الأصل */
+  await fbSet('ads', id, {
+    id,
+    data: payload,
+    status,
+    updated_at: new Date().toISOString(),
+  });
   return id;
 }
 
@@ -119,7 +126,26 @@ export function upsertUserCache(u: any) {
 }
 
 /* كل المستخدمين — للأدمن فقط (نفس loadUsersAsync في app.js) */
-export async function loadUsersAsync(opts?: { force?: boolean }): Promise<any[]> {
+export async function loadUsersAsync(opts?: { force?: boolean; isAdmin?: boolean }): Promise<any[]> {
+  /* نفس منطق الأصل: مفيش تنزيل لكل المستخدمين في مسار المستخدم العادي —
+     القائمة الكاملة للأدمن بس، والأولوية لدالة السيرفر /api/admin-users.
+     (قواعد المشروع بتسمح بـ list على users لما limit <= 1 بس، فقراءة القائمة
+     الكاملة من المتصفح مرفوضة بالتصميم — لازم تمر على دالة السيرفر.) */
+  if (!opts?.isAdmin && !opts?.force) return loadUsers();
+  const tok = getAdminToken();
+  if (tok) {
+    try {
+      const r = await fetch('/api/admin-users', {
+        method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: tok }),
+      });
+      if (r && r.ok) {
+        const j: any = await r.json();
+        if (j && j.configured !== false && Array.isArray(j.users)) { saveUsers(j.users); return j.users; }
+      }
+    } catch (e) {}
+  }
   try {
     const snap = await db.collection('users').limit(1000).get();
     const normalized = snap.docs.map((doc: any) => {
