@@ -59,7 +59,7 @@ async function grab(url, screen, tag) {
         fs: cs.fontSize, fw: cs.fontWeight, lh: cs.lineHeight, ls: cs.letterSpacing,
         color: cs.color, bg: cs.backgroundColor, bgi: cs.backgroundImage.slice(0, 200).replace(/ 0%/g, '').replace(/ 100%/g, ''),
         br: cs.borderRadius, bd: cs.borderTopWidth + ' ' + cs.borderTopColor,
-        disp: cs.display, ta: cs.textAlign, mt: cs.marginTop, mb: cs.marginBottom, ml: cs.marginLeft, mr: cs.marginRight,
+        disp: cs.display, ta: cs.textAlign, hidden: el.getClientRects().length === 0, mt: cs.marginTop, mb: cs.marginBottom, ml: cs.marginLeft, mr: cs.marginRight,
         pt: cs.paddingTop, pr: cs.paddingRight, pb: cs.paddingBottom, pl: cs.paddingLeft, lhn: cs.lineHeight, ov: cs.overflow,
         text: el.children.length === 0 ? (el.textContent || '').trim() : undefined,
       });
@@ -81,6 +81,7 @@ for (const s of screens) {
     const P = await grab(LOCAL, s, 'port');
     if (!L || !P) { report[s] = { error: 'screen missing', live: !!L, port: !!P }; continue; }
     const diffs = [];
+    const visibleDiffs = [];
     const n = Math.max(L.length, P.length);
     for (let i = 0; i < n; i++) {
       const a = L[i], b = P[i];
@@ -96,8 +97,10 @@ for (const s of screens) {
         }
       }
       if ((a.text || '') !== (b.text || '')) diffs.push({ i, kind: 'text', tag: a.tag, path: a.path, live: a.text, port: b.text });
+      const last = diffs[diffs.length - 1];
+      if (last && last.i === i && !(a.hidden && b.hidden)) visibleDiffs.push(last);
     }
-    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, detail: diffs.slice(0, 400) };
+    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, visibleDiffs: visibleDiffs.length, detail: diffs.slice(0, 400) };
   } catch (e) {
     report[s] = { error: String(e).slice(0, 200) };
   }
