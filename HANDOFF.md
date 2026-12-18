@@ -628,3 +628,10 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
   + `installPWAFromOverlay` في `src/lib/pwa.ts`. شكل مختلف، محتاج قرار.
 - **ناقص فعلًا (12):** `native-splash` + `native-splash-2` (مفيش شاشة بداية عندنا والملف موجود في public)،
   `upload-progress-*` (5)، `send-ad-progress-*` (4)، `sa-*` (4، مع ريندرر الحسابات الفرعية)، `admin-fab` (1).
+
+**تصحيح تاني على شاشة البداية:** `native-splash` (الأولى) الأصل بيخفيها فورًا (app.js سطر 7:
+`splash.style.display='none' // شاشة الشعار ملغية`)، يعني ميتة. الفعلي هو `native-splash-2` بس،
+وبيظهر **في وضع standalone فقط** (تطبيق مثبّت) لمدة 2000ms وبعدها fade 650ms.
+فالناقص الحقيقي = شاشة البداية للتطبيق المثبّت، مش للمتصفح.
+ماركبها في الأصل: `<div id="native-splash-2"><img src="native-splash.png" alt="ديار" width="2432" height="4320" style="width:100%;height:100vh;object-fit:cover"></div>`
+والملف `native-splash.png` موجود في `public/`.
