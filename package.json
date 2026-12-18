@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:parity": "node tests/parity.mjs"
+    "test:parity": "node tests/parity.mjs",
+    "coverage": "node scripts/coverage.mjs"
   },
   "dependencies": {
     "firebase": "^10.14.1",
