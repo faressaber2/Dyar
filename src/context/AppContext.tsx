@@ -19,6 +19,10 @@ import {
   showVerifyCard, closeVerifyCard, copyVerifyNum, sendVerificationWA, reportProblem,
 } from '../lib/profile';
 import {
+  configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
+  closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
+} from '../lib/editAd';
+import {
   configureRatings, openBrokerAds, closeBrokerAds, closeBrokerAdsBtn, openRateBrokerPage,
   closeRateBrokerModal, closeRateBrokerModalBtn, setRateStars, confirmSubmitRating,
   checkRateLinkOnLoad, shareRatingLink,
@@ -369,6 +373,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       openPropModal: (id: string) => setPropModalId(id),
       showVerifyCard, closeVerifyCard, copyVerifyNum, sendVerificationWA, reportProblem,
       updateBrokerHomeCard: () => updateBrokerHomeCard(),
+    });
+    configureEditAd({ toast, refreshMyAds: () => refreshDB(true) });
+    registerGlobals({
+      openEditModal: (id: string, source: string) => openEditModal(id, source as any),
+      closeEditModal, saveEditAd, requestFeaturedFromMyAds,
+      closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
     });
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),

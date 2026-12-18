@@ -19,6 +19,8 @@ import PropModal from './components/PropModal';
 import DiyarSheet from './components/DiyarSheet';
 import BrokerAdsMarkup from './screens/generated/BrokerAdsMarkup';
 import RateBrokerMarkup from './screens/generated/RateBrokerMarkup';
+import LegacyBlock from './components/LegacyBlock';
+import { VERIFY_CARD_HTML, EDIT_OVERLAY_HTML, PAY_OVERLAY_HTML, PREVIEW_OVERLAY_HTML, BROKER_ADS_ADMIN_HTML } from './screens/generated/legacy-blocks';
 
 export default function App() {
   const { screen, loginOpen, toastText, toastShow } = useApp();
@@ -49,6 +51,13 @@ export default function App() {
       <DiyarSheet />
       <BrokerAdsMarkup />
       <RateBrokerMarkup />
+
+      {/* كتل markup أصلية (نفس legacy/index.html) */}
+      <LegacyBlock html={VERIFY_CARD_HTML} />
+      <LegacyBlock html={EDIT_OVERLAY_HTML} />
+      <LegacyBlock html={PAY_OVERLAY_HTML} />
+      <LegacyBlock html={PREVIEW_OVERLAY_HTML} />
+      <LegacyBlock html={BROKER_ADS_ADMIN_HTML} />
     </>
   );
 }

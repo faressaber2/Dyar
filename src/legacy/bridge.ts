@@ -14,7 +14,12 @@ let toastFn: (msg: string) => void = () => {};
 
 export function setToast(fn: (msg: string) => void) { toastFn = fn; }
 export function registerHandlers(map: Record<string, Handler>) { Object.assign(registry, map); }
-export function registerGlobals(map: Record<string, (...a: any[]) => any>) { Object.assign(globals, map); }
+export function registerGlobals(map: Record<string, (...a: any[]) => any>) {
+  Object.assign(globals, map);
+  /* كتل الـ markup الأصلية (legacy-blocks) فيها onclick مضمّن بينادي الدوال بالاسم،
+     فلازم تكون موجودة على window زي التطبيق الأصلي. */
+  Object.entries(map).forEach(([k, fn]) => { (window as any)[k] = fn; });
+}
 export function missingHandlers(): string[] { return Object.keys(pending).sort(); }
 export function handlerCount(): number { return Object.keys(registry).length; }
 
