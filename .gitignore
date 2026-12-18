@@ -4,3 +4,4 @@ dist
 .verify.mjs
 .dbg*.mjs
 .live.mjs
+.adm*.mjs

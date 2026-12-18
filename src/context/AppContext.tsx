@@ -19,6 +19,11 @@ import {
   showVerifyCard, closeVerifyCard, copyVerifyNum, sendVerificationWA, reportProblem,
 } from '../lib/profile';
 import {
+  configureAdmin, openAdmin as openAdminPanel, closeAdmin as closeAdminPanel, adminLogin,
+  switchAdminTab, approveAd, rejectAd, deleteAd as adminDeleteAd, toggleFeaturedAd,
+  copyPhone, adminLogout, adminSearchAds, renderAdminPanel, saOpenTab, updateNotifDot,
+} from '../lib/admin';
+import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
 } from '../lib/editAd';
@@ -36,6 +41,7 @@ interface AppCtx {
   setScreen: (s: Screen) => void;
 
   user: AppUser | null;
+  setUser: (u: AppUser | null) => void;
   isAdmin: boolean;
   isBroker: boolean;
   brokerProfile: any;
@@ -380,6 +386,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       closeEditModal, saveEditAd, requestFeaturedFromMyAds,
       closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
     });
+    configureAdmin({
+      user: () => user,
+      setUser: (u) => setUser(u),
+      toast,
+      confirm,
+      refreshDB: () => refreshDB(true),
+      onClose: () => setAdminOpen(false),
+    });
+    registerGlobals({
+      openAdmin: () => setAdminOpen(true),
+      closeAdmin: () => setAdminOpen(false),
+      adminLogin, switchAdminTab, approveAd, rejectAd, deleteAd: adminDeleteAd,
+      toggleFeaturedAd, copyPhone, adminLogout, adminSearchAds, renderAdminPanel,
+      _saOpenTab: (k: string) => saOpenTab(k),
+      updateNotifDot: () => updateNotifDot(),
+    });
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
     });
@@ -429,6 +451,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [go, toast, guestBrowse, login, logout, toggleFav, resolveConfirm, closePropModal, showListings]);
 
+  /* ── لوحة الأدمن: الفتح/الإغلاق ── */
+  const adminWasOpen = useRef(false);
+  useEffect(() => {
+    if (adminOpen && !adminWasOpen.current) { adminWasOpen.current = true; openAdminPanel(); }
+    else if (!adminOpen && adminWasOpen.current) { adminWasOpen.current = false; closeAdminPanel(); }
+  }, [adminOpen]);
+
   /* ── تحميل أولي ── */
   useEffect(() => {
     (async () => {
@@ -446,7 +475,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AppCtx>(() => ({
     screen, go, setScreen: setScreenState,
-    user, isAdmin, isBroker, brokerProfile, saveBrokerProfile,
+    user, setUser, isAdmin, isBroker, brokerProfile, saveBrokerProfile,
     loginOpen, setLoginOpen, savedPhones, login, logout, guestBrowse,
     toast, toastText, toastShow,
     confirm, confirmState, resolveConfirm,

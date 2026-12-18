@@ -118,6 +118,28 @@ export function upsertUserCache(u: any) {
   saveUsers(list);
 }
 
+/* كل المستخدمين — للأدمن فقط (نفس loadUsersAsync في app.js) */
+export async function loadUsersAsync(opts?: { force?: boolean }): Promise<any[]> {
+  try {
+    const snap = await db.collection('users').limit(1000).get();
+    const normalized = snap.docs.map((doc: any) => {
+      const r = doc.data() || {};
+      return Object.assign({}, r, {
+        joinedAt: r.joinedAt || r.joined_at || '',
+        profile_name: r.profile_name != null ? r.profile_name : '',
+        profile_type: r.profile_type != null ? r.profile_type : '',
+        profile_phone: r.profile_phone != null ? r.profile_phone : '',
+        profile_photo: r.profile_photo != null ? r.profile_photo : '',
+      });
+    });
+    saveUsers(normalized);
+    return normalized;
+  } catch (e: any) {
+    console.error('loadUsersAsync error:', e?.message);
+    return loadUsers();
+  }
+}
+
 export async function fetchUserByPhone(phone: string) {
   if (!phone || !db) return null;
   try {

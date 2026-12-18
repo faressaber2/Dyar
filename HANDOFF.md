@@ -93,18 +93,18 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 | 29 | إرسال إعلان (تحقق + رفع صور + حفظ) | ⬜ |
 | 30 | توليد الوصف بالـ AI | ⬜ |
 | 31 | طلب تمييز الإعلان | ⬜ |
-| 32 | لوحة الأدمن: مراجعة الإعلانات | ⬜ |
+| 32 | لوحة الأدمن: مراجعة الإعلانات | ✅ |
 | 33 | لوحة الأدمن: المستخدمين | ⬜ |
 | 34 | لوحة الأدمن: الأدمن الفرعي | ⬜ |
 | 35 | لوحة الأدمن: الإشعارات | ⬜ |
 | 36 | لوحة الأدمن: الإعدادات | ⬜ |
-| 37 | بوابة باسورد الأدمن (سيرفر + محلي) | ⬜ |
+| 37 | بوابة باسورد الأدمن (سيرفر + محلي) | ✅ |
 | 38 | المساعد الذكي (الواجهة) | ⬜ |
 | 39 | المساعد الذكي (api/chat) | ⬜ |
 | 40 | تسجيل service worker / PWA | ⬜ |
 | 41 | طلب إذن الإشعارات | ⬜ |
 
-**المحصلة: ٢٣ من ٤١.**
+**المحصلة: ٢٥ من ٤١.**
 
 ## ملاحظة للجولة الجاية: اختبار الإرسال
 
@@ -151,3 +151,16 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 3. **PWA**: أوفرلاي التثبيت (`installPWAFromOverlay`/`_pwaShellOpen`/`showInstallSuccessScreen`)، تسجيل `sw.js`، وطلب إذن الإشعارات.
 4. **فورم الإضافة**: حقول `nearSea/finishVal/aptFurnish/aptPayment/shopPayment/chaletPool` بتتقرأ من `val(id)` لكن مفيش inputs مخفية بالـ ids دي في الـ markup المحوّل — لازم inputs مخفية أو state في `useAddForm` قبل ما البند ٢٩ يتعلّم.
 5. `updatePriceHint()` لسه مش متوصّل (بيطلع «قيد التحويل»).
+
+
+---
+
+## لوحة الأدمن — الحالة بعد جولة ١٨ ديسمبر (الثالثة)
+
+**خلص:** `src/lib/admin.ts` = البوابة (سيرفر `/api/admin-pass` + fallback محلي + حسابات فرعية)، شريط التابات الثمانية، `_doAdminEnter`، `_applySubAdminTabVisibility`، لوحة الأدمن الفرعي (`renderSubAdminHome`)، شريط الإحصائيات (`updateAdminStats`)، **تبويب الإعلانات كامل** (`renderAdminPanel` قيد المراجعة + منشورة)، البحث (`adminSearchAds`)، ونشر/رفض/حذف/تمييز/نسخ رقم/خروج الأدمن.
+- الـ markup متحمّل من `ADMIN_OVERLAY_HTML` عبر `LegacyBlock`، والـ inline onclick بيشتغل من الـ globals.
+- المتحقق: فتح اللوحة كأدمن (الإعلانات المنشورة ظاهرة من قاعدة البيانات الحقيقية + الأرقام)، البوابة (إدخال باسورد ١٢٣٤ في وضع محلي → دخل واتسجل الباسورد مشفّر)، والتنقل بين التابات.
+
+**الباقي في اللوحة:** التبويبات ٣٣–٣٦ (المستخدمون، السماسرة، الإحصائيات، الإعدادات، الحسابات الفرعية، الإشعارات، مساعد AI) — دلوقتي بتظهر «⏳ قيد التحويل» جوه التاب. المنطق الأصلي في `app.js`: `renderUsersPanel` (~٦٩٠٠)، `renderBrokersPanel` (٦٩٨٦)، `renderStatsPanel` (~٤٠٠٠، فيه الرسوم والكروت المالية + `_bucketByDay/_bucketByMonth`)، `renderSettingsPanel` + `saveSettings` (٤٦٧٢)، `renderSubAdminsPanel` (~٨٨٠٠)، `renderNotifyPanel` + `_ensureNotifyTab` (٦١٦)، وأزرار الداتا الوهمية (`addDummyProperties`/`clearDummyProperties`).
+
+**ملاحظة:** قراءة مجموعة `users` بترجع permission-denied من المتصفح (زي الكتابة)، فعدّاد المستخدمين بيطلع ٠ على البريميفو المحلي. الأصل بيحاول `/api/admin-users` الأول ويرجع للكاش — الـ endpoint ده موجود في `api/` وهيتظبط لما يشتغل على Vercel.
