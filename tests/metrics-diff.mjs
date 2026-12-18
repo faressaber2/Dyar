@@ -23,6 +23,8 @@ async function grab(url, screen, tag) {
       localStorage.clear();
       localStorage.setItem('fares_current_user', JSON.stringify({ phone: '01012345678', isAdmin: false }));
       localStorage.setItem('diar_push_ask_n', '3');
+      /* نفس قايمة المفضلة على الطرفين — عشان المقارنة تبقى على نفس البيانات */
+      localStorage.setItem('fares_favs', JSON.stringify(['dummy_1793777101496_196']));
       localStorage.setItem('diar_push_ask_ts', String(Date.now()));
     } catch (e) {}
   });
