@@ -49,9 +49,9 @@ async function grab(url, screen, tag) {
         tag: el.tagName.toLowerCase(),
         x: +r.x.toFixed(2), y: +r.y.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2),
         fs: cs.fontSize, fw: cs.fontWeight, lh: cs.lineHeight, ls: cs.letterSpacing,
-        color: cs.color, bg: cs.backgroundColor, bgi: cs.backgroundImage.slice(0, 60),
+        color: cs.color, bg: cs.backgroundColor, bgi: cs.backgroundImage.slice(0, 60).replace(/ 0%/g, ''),
         br: cs.borderRadius, bd: cs.borderTopWidth + ' ' + cs.borderTopColor,
-        disp: cs.display, ta: cs.textAlign,
+        disp: cs.display, ta: cs.textAlign, mt: cs.marginTop, mb: cs.marginBottom, ml: cs.marginLeft, mr: cs.marginRight,
         text: el.children.length === 0 ? (el.textContent || '').trim() : undefined,
       });
       [...el.children].forEach((c, i) => walk(c, path + '/' + i));
@@ -78,7 +78,7 @@ for (const s of screens) {
       if (!a) { diffs.push({ i, kind: 'extra-in-port', tag: b.tag, path: b.path }); continue; }
       if (!b) { diffs.push({ i, kind: 'missing-in-port', tag: a.tag, path: a.path }); continue; }
       if (a.tag !== b.tag) { diffs.push({ i, kind: 'tag-order', live: a.tag, port: b.tag, path: a.path }); continue; }
-      for (const k of ['x', 'y', 'w', 'h', 'fs', 'fw', 'lh', 'ls', 'color', 'bg', 'bgi', 'br', 'bd', 'disp', 'ta']) {
+      for (const k of ['x', 'y', 'w', 'h', 'fs', 'fw', 'lh', 'ls', 'color', 'bg', 'bgi', 'br', 'bd', 'disp', 'ta', 'mt', 'mb', 'ml', 'mr']) {
         if (String(a[k]) !== String(b[k])) diffs.push({ i, kind: 'metric', tag: a.tag, path: a.path, prop: k, live: a[k], port: b[k] });
       }
       if ((a.text || '') !== (b.text || '')) diffs.push({ i, kind: 'text', tag: a.tag, path: a.path, live: a.text, port: b.text });
