@@ -37,6 +37,7 @@ import {
   showPushAskSheet, closePushAskSheet, injectPushAskCss, pushAskCanShow,
 } from '../lib/pushAsk';
 import { showSmartToast } from '../lib/smartToast';
+import { installBackHandler, registerSnapshot, syncOverlays, pushScreen, registerScreenSetter } from '../lib/backStack';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -191,6 +192,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (bp && user && (bp.linkedPhone === user.phone || bp.phone === user.phone)) resolved = 'broker-account';
     }
     setScreenState(resolved);
+    /* كل انتقال شاشة entry — فالرجوع بيرجع للشاشة اللي قبلها */
+    if (!applyingHistory.current) pushScreen(resolved);
     try { sessionStorage.setItem('_diyar_last_screen', resolved); } catch (e) {}
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [user]);
@@ -513,6 +516,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (adminOpen && !adminWasOpen.current) { adminWasOpen.current = true; openAdminPanel(); }
     else if (!adminOpen && adminWasOpen.current) { adminWasOpen.current = false; closeAdminPanel(); }
   }, [adminOpen]);
+
+  /* ── زر الرجوع: مصدر حقيقة واحد (حالة التطبيق) ── */
+  const applyingHistory = useRef(false);
+  useEffect(() => {
+    installBackHandler();
+    registerScreenSetter((name: string) => {
+      applyingHistory.current = true;
+      setScreenState(name as Screen);
+      applyingHistory.current = false;
+    });
+    registerSnapshot(() => {
+      const open: { name: string; close: () => void }[] = [];
+      if (propModalId) open.push({ name: 'prop', close: () => setPropModalId(null) });
+      if (confirmState.open) open.push({
+        name: 'confirm',
+        close: () => {
+          setConfirmState((st) => ({ ...st, open: false }));
+          const r = confirmResolver.current;
+          confirmResolver.current = null;
+          if (r) setTimeout(() => r(false), 380);
+        },
+      });
+      if (adminOpen) open.push({ name: 'admin', close: () => setAdminOpen(false) });
+      return open;
+    });
+  }, [propModalId, confirmState.open, adminOpen]);
+
+  /* مزامنة عدد entries التاريخ مع الطبقات المفتوحة — المكان الوحيد اللي بيدفع/بيشيل */
+  useEffect(() => {
+    syncOverlays();
+  }, [propModalId, confirmState.open, adminOpen]);
 
   /* شيت الإشعارات: نفس توقيت الأصل (7 ثواني بعد فتح التطبيق) + أزراره في الجسر */
   useEffect(() => {
