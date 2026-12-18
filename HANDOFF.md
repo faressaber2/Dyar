@@ -165,6 +165,8 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 
 **تبويب الإعدادات (نفس الجولة):** `src/lib/adminSettings.ts` — أسعار التمييز/التوثيق، رقم فودافون كاش، رقم واتساب الأدمن، تغيير باسورد الأدمن (hash)، وزر «اختبار الاتصال» اللي بيختبر ads/settings/users. متحقق: القيم بتتحمل صح (75/150/الرقمين) والاختبار رجّع ✅ للتلاتة. أزرار الداتا الوهمية (`addDummyProperties`/`clearDummyProperties`) لسه مش متنقلة.
 
+**تبويب المميزة (نفس الجولة):** `renderFeaturedTab` — ٣٢ إعلان مميز ظاهرين من قاعدة البيانات بإطار ذهبي وأزرار ⭐/🗑️. متحقق بالعين.
+
 **الباقي في اللوحة:** التبويبات ٣٣–٣٦ (المستخدمون، السماسرة، الإحصائيات، الإعدادات، الحسابات الفرعية، الإشعارات، مساعد AI) — دلوقتي بتظهر «⏳ قيد التحويل» جوه التاب. المنطق الأصلي في `app.js`: `renderUsersPanel` (~٦٩٠٠)، `renderBrokersPanel` (٦٩٨٦)، `renderStatsPanel` (~٤٠٠٠، فيه الرسوم والكروت المالية + `_bucketByDay/_bucketByMonth`)، `renderSettingsPanel` + `saveSettings` (٤٦٧٢)، `renderSubAdminsPanel` (~٨٨٠٠)، `renderNotifyPanel` + `_ensureNotifyTab` (٦١٦)، وأزرار الداتا الوهمية (`addDummyProperties`/`clearDummyProperties`).
 
 **ملاحظة:** قراءة مجموعة `users` بترجع permission-denied من المتصفح (زي الكتابة)، فعدّاد المستخدمين بيطلع ٠ على البريميفو المحلي. الأصل بيحاول `/api/admin-users` الأول ويرجع للكاش — الـ endpoint ده موجود في `api/` وهيتظبط لما يشتغل على Vercel.

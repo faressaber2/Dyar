@@ -235,6 +235,7 @@ function renderTabContent(tab: string) {
   if (tab === 'ads') { renderAdminPanel(); return; }
   if (tab === 'users') { renderUsersPanel(); return; }
   if (tab === 'settings') { renderSettingsPanel(); return; }
+  if (tab === 'featured') { renderFeaturedTab(); return; }
   const tabEl = el('atab-' + tab);
   if (!tabEl) return;
   const names: Record<string, string> = {
@@ -273,6 +274,35 @@ export function updateAdminStats() {
   setText('stat-marketvalue', totalMarketValue >= 1000000
     ? (totalMarketValue / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
     : (totalMarketValue >= 1000 ? Math.round(totalMarketValue / 1000) + 'k' : String(totalMarketValue)));
+}
+
+/* ── تبويب المميزة ── */
+export function renderFeaturedTab() {
+  const db = loadDB();
+  const featured = (db.approved || []).filter((a: any) => a.featured);
+  const holder = el('featured-list');
+  if (!holder) return;
+  if (!featured.length) {
+    holder.innerHTML = '<div class="empty-admin">⭐ لا توجد إعلانات مميزة حالياً</div>';
+    return;
+  }
+  holder.innerHTML = '<div class="sec-header"><div class="sec-header-title">⭐ الإعلانات المميزة <span class="sec-badge sec-badge-gold">' + featured.length + '</span></div></div>' +
+    featured.map((a: any) => {
+      const imgEl = a.photos && a.photos.length
+        ? '<img class="approved-card-img" src="' + a.photos[0] + '" style="object-fit:cover">'
+        : '<div class="approved-card-img">' + (PROP_ICON[a.propType] || '🏠') + '</div>';
+      return '<div class="approved-card is-featured">' + imgEl +
+        '<div class="approved-card-info">' +
+          '<div class="approved-card-title">⭐ ' + (PROP_LABEL[a.propType] || 'عقار') + ' · ' + escapeHTML(a.region) + '</div>' +
+          '<div class="approved-card-sub">👤 ' + escapeHTML(a.ownerName) + '</div>' +
+          '<div class="approved-card-price">' + Number(a.price).toLocaleString('ar-EG') + ' ج.م</div>' +
+        '</div>' +
+        '<div class="approved-card-actions">' +
+          '<button class="ac-btn ac-star on" onclick="toggleFeaturedAd(\'' + a.id + '\')" title="إلغاء التمييز">⭐</button>' +
+          '<button class="ac-btn ac-del" onclick="deleteAd(\'' + a.id + '\')" title="حذف">🗑️</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
 }
 
 /* ── تبويب الإعلانات ── */
