@@ -5,7 +5,7 @@
 import { el, setHtml, setText, show as showEl } from './dom';
 import {
   loadDB, saveDB, loadUsers, loadSettings, saveAdToSB, deleteAdFromSB, loadDBAsync,
-  invalidateDBCache, loadSubAdminsAsync, loadUsersAsync, saveSubAdmins, setAdminToken, getAdminToken,
+  invalidateDBCache, loadSubAdminsAsync, loadUsersAsync, loadSettingsAsync, saveSubAdmins, setAdminToken, getAdminToken,
   serverAdminCheck, adminTokenVerify, loadFavs,
 } from './storage';
 import { escapeHTML, waClean } from '../utils/arabic';
@@ -66,8 +66,15 @@ export async function openAdmin() {
     hide('admin-login-sec');
     show('admin-content');
     d.toast('⏳ جاري تحديث البيانات...');
-    try { await d.refreshDB(); } catch (e) {}
-    try { await loadUsersAsync(); } catch (e) {}
+    /* نفس الأصل: نجيب الإعلانات + المستخدمين + الإعدادات قبل ما نرسم أي تاب،
+       وإلا تاب الإعدادات بيرسم القيم الافتراضية (50/100) بدل قيم المشروع الحقيقية */
+    try {
+      await Promise.all([
+        d.refreshDB(),
+        loadUsersAsync().catch(() => []),
+        loadSettingsAsync().catch(() => ({})),
+      ]);
+    } catch (e) {}
     doAdminEnter(!u.isSubAdmin);
   } else {
     hide('admin-content');

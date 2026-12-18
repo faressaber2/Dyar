@@ -180,3 +180,16 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 **الباقي في اللوحة:** التبويبات ٣٣–٣٦ (المستخدمون، السماسرة، الإحصائيات، الإعدادات، الحسابات الفرعية، الإشعارات، مساعد AI) — دلوقتي بتظهر «⏳ قيد التحويل» جوه التاب. المنطق الأصلي في `app.js`: `renderUsersPanel` (~٦٩٠٠)، `renderBrokersPanel` (٦٩٨٦)، `renderStatsPanel` (~٤٠٠٠، فيه الرسوم والكروت المالية + `_bucketByDay/_bucketByMonth`)، `renderSettingsPanel` + `saveSettings` (٤٦٧٢)، `renderSubAdminsPanel` (~٨٨٠٠)، `renderNotifyPanel` + `_ensureNotifyTab` (٦١٦)، وأزرار الداتا الوهمية (`addDummyProperties`/`clearDummyProperties`).
 
 **ملاحظة:** قراءة مجموعة `users` بترجع permission-denied من المتصفح (زي الكتابة)، فعدّاد المستخدمين بيطلع ٠ على البريميفو المحلي. الأصل بيحاول `/api/admin-users` الأول ويرجع للكاش — الـ endpoint ده موجود في `api/` وهيتظبط لما يشتغل على Vercel.
+
+
+---
+
+## تدقيق قيم الإعدادات (طلبه main)
+
+**الخلاصة: مفيش انحدار.** القيم اللي ظهرت (تمييز ٥٠ / توثيق ١٠٠ / 01005581620 / 01040986955) هي القيم الفعلية للتطبيق، لأن مستندات الإعدادات مش موجودة أصلاً في مشروع Firebase بتاعه:
+- `GET /settings/featuredPrice` و`verifyPrice` و`vodafoneNum` و`adminWa` و`adminPass` كلها **404**.
+- الـ ١٢ مستند الموجودين في `settings` هم: `ad_counter`, `sub_admins`, و١٠ مستندات `views_*`. مفيش أي مستند سعر/محفظة.
+- يعني `loadSettings()` بترجع `{}` والأصل بيرجع للقيم الافتراضية 50/100/01005581620/01040986955 — نفس اللي التطبيق الحي بيعرضه.
+- الصورة القديمة اللي كانت بتعرض 75/150 كانت من كاش متصفح مزروع في هارنس الاختبار (`fares_settings_cache`) مش من Firestore.
+
+**إصلاح حقيقي اتطلع من التدقيق:** `openAdmin` كان بيحدّث الإعلانات والمستخدمين بس، مش الإعدادات. الأصل بيعمل `Promise.all([loadDBAsync(true), loadUsersAsync(), loadSettingsAsync()])` قبل رسم أي تاب. اتصلح — دلوقتي تاب الإعدادات بيعرض قيم المشروع الحقيقية لما تكون موجودة، بدل الافتراضي.
