@@ -306,28 +306,27 @@ export function renderFeaturedTab() {
   const holder = el('featured-list');
   if (!holder) return;
   if (!featured.length) {
-    holder.innerHTML = '<div class="empty-admin">⭐ لا توجد إعلانات مميزة حالياً</div>';
+    holder.innerHTML = '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">⭐ لا توجد إعلانات مميزة حالياً</div>';
     return;
   }
-  holder.innerHTML = '<div class="sec-header"><div class="sec-header-title">⭐ الإعلانات المميزة <span class="sec-badge sec-badge-gold">' + featured.length + '</span></div></div>' +
+  holder.innerHTML = '<div class="flex items-center justify-between mb-[14px] py-[4px]"><div class="text-[15px] font-black text-[#1a2744] flex items-center gap-[8px]">⭐ الإعلانات المميزة <span class="px-[12px] py-[4px] rounded-[50px] text-[12px] font-extrabold bg-[linear-gradient(135deg,#c9a84c,#e8d08a)] text-[#0a1628]">' + featured.length + '</span></div></div>' +
     featured.map((a: any) => {
       const imgEl = a.photos && a.photos.length
-        ? '<img class="approved-card-img" src="' + a.photos[0] + '" style="object-fit:cover">'
-        : '<div class="approved-card-img">' + (PROP_ICON[a.propType] || '🏠') + '</div>';
-      return '<div class="approved-card is-featured">' + imgEl +
-        '<div class="approved-card-info">' +
-          '<div class="approved-card-title">⭐ ' + (PROP_LABEL[a.propType] || 'عقار') + ' · ' + escapeHTML(a.region) + '</div>' +
-          '<div class="approved-card-sub">👤 ' + escapeHTML(a.ownerName) + '</div>' +
-          '<div class="approved-card-price">' + Number(a.price).toLocaleString('ar-EG') + ' ج.م</div>' +
+        ? '<img class="w-[58px] h-[58px] rounded-[12px] object-cover shrink-0 bg-[linear-gradient(135deg,#e0f0ff,#c8e6ff)] flex items-center justify-center text-[22px] overflow-hidden" src="' + a.photos[0] + '" style="object-fit:cover">'
+        : '<div class="w-[58px] h-[58px] rounded-[12px] object-cover shrink-0 bg-[linear-gradient(135deg,#e0f0ff,#c8e6ff)] flex items-center justify-center text-[22px] overflow-hidden">' + (PROP_ICON[a.propType] || '🏠') + '</div>';
+      return '<div class="bg-white rounded-[16px] p-[14px] mb-[10px] border-2 border-[#e8f0f8] flex items-center gap-[12px] transition-all duration-200 shadow-[0_2px_10px_rgba(0,0,0,.04)] border-[#f5c518] bg-[linear-gradient(135deg,#fffbeb,white)] shadow-[0_4px_16px_rgba(245,197,24,.2)]">' + imgEl +
+        '<div class="flex-1 min-w-0">' +
+          '<div class="text-[14px] font-extrabold text-[#1a2744] overflow-hidden text-ellipsis whitespace-nowrap">⭐ ' + (PROP_LABEL[a.propType] || 'عقار') + ' · ' + escapeHTML(a.region) + '</div>' +
+          '<div class="text-[11px] text-[#3d4a5c] mt-[2px]">👤 ' + escapeHTML(a.ownerName) + '</div>' +
+          '<div class="text-[13px] font-black text-[#0077b6] mt-[3px]">' + Number(a.price).toLocaleString('ar-EG') + ' ج.م</div>' +
         '</div>' +
-        '<div class="approved-card-actions">' +
-          '<button class="ac-btn ac-star on" onclick="toggleFeaturedAd(\'' + a.id + '\')" title="إلغاء التمييز">⭐</button>' +
-          '<button class="ac-btn ac-del" onclick="deleteAd(\'' + a.id + '\')" title="حذف">🗑️</button>' +
+        '<div class="flex gap-[6px] shrink-0">' +
+          '<button class="w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fef3c7] text-[#92400e] [&.on]:bg-[linear-gradient(135deg,#f5c518,#ff9500)]! [&.on]:text-white! [&.on]:shadow-[0_2px_8px_rgba(245,197,24,.5)]!" onclick="toggleFeaturedAd(\'' + a.id + '\')" title="إلغاء التمييز">⭐</button>' +
+          '<button class="w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fee2e2] text-[#dc2626] hover:bg-[#dc2626] hover:text-white" onclick="deleteAd(\'' + a.id + '\')" title="حذف">🗑️</button>' +
         '</div>' +
       '</div>';
     }).join('');
 }
-
 /* ── تبويب الإعلانات ── */
 export function renderAdminPanel() {
   updateAdminStats();
@@ -337,17 +336,17 @@ export function renderAdminPanel() {
 
   if (plist) {
     if (!pendingReady.length) {
-      plist.innerHTML = '<div class="empty-admin">✅ لا توجد إعلانات في الانتظار</div>';
+      plist.innerHTML = '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">✅ لا توجد إعلانات في الانتظار</div>';
     } else {
-      plist.innerHTML = '<div class="sec-header"><div class="sec-header-title">⏳ قيد المراجعة <span class="sec-badge sec-badge-red">' + pendingReady.length + '</span></div></div>' +
+      plist.innerHTML = '<div class="flex items-center justify-between mb-[14px] py-[4px]"><div class="text-[15px] font-black text-[#1a2744] flex items-center gap-[8px]">⏳ قيد المراجعة <span class="px-[12px] py-[4px] rounded-[50px] text-[12px] font-extrabold bg-[#fee2e2] text-[#dc2626]">' + pendingReady.length + '</span></div></div>' +
         pendingReady.map((a: any) => {
           const thumbs = a.photos && a.photos.length
             ? '<div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">' + a.photos.slice(0, 4).map((p: string) => '<img src="' + p + '" style="width:72px;height:72px;border-radius:12px;object-fit:cover;border:1.5px solid #eaeef4">').join('') + '</div>'
             : '';
           const dealLabel = (a.dealType === 'sale' ? 'تمليك' : 'إيجار') + (a.rentType ? ' (' + a.rentType + ')' : '');
           const sizeLabel = a.size ? ((a.propType === 'apt' || a.propType === 'house' || a.propType === 'chalet') ? a.size + ' غرف' : a.size + ' م²') : '';
-          return '<div class="pending-card">' +
-            '<div class="pending-info">' + (PROP_LABEL[a.propType] || a.propType) + ' · ' + dealLabel + ' · ' + escapeHTML(a.region) + '</div>' +
+          return '<div class="bg-white rounded-[22px]! px-[18px] py-[18px] mb-[14px] border-[1.5px] border-[rgba(251,191,36,.35)]! shadow-[0_2px_10px_rgba(10,22,40,.08),0_0_0_1px_rgba(251,191,36,.10)]!">' +
+            '<div class="text-[15px] font-black text-[#1a2744] mb-[4px]">' + (PROP_LABEL[a.propType] || a.propType) + ' · ' + dealLabel + ' · ' + escapeHTML(a.region) + '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' +
               '<span style="background:#f0f4f8;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:#4a5a72">👤 ' + escapeHTML(a.ownerName) + '</span>' +
               '<span style="background:#f0f4f8;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:#4a5a72">📞 ' + escapeHTML(a.phone) + ' <button onclick="copyPhone(\'' + String(a.phone || '').replace(/[^0-9+]/g, '') + '\')" style="background:none;border:none;cursor:pointer;font-size:11px;padding:0">📋</button></span>' +
@@ -359,9 +358,9 @@ export function renderAdminPanel() {
             '<div style="font-size:11px;color:#9aaabb;margin-bottom:8px">🕐 ' + a.submittedAt + '</div>' +
             thumbs +
             (a.desc ? '<div style="font-size:12px;color:#4a5a72;background:#f9fafc;padding:12px 14px;border-radius:12px;margin-bottom:12px;line-height:1.8;border:1px solid #eaeef4">' + escapeHTML(a.desc) + '</div>' : '') +
-            '<div class="pending-actions">' +
-              '<button class="btn-approve" onclick="approveAd(\'' + a.id + '\')">✅ نشر الإعلان</button>' +
-              '<button class="btn-reject" onclick="rejectAd(\'' + a.id + '\')">❌ رفض</button>' +
+            '<div class="grid grid-cols-2 gap-[10px] mt-[12px]">' +
+              '<button class="bg-[linear-gradient(135deg,#1da851,#16873d)]! text-white border-0 p-[13px] rounded-[10px]! font-[Cairo,sans-serif] font-bold cursor-pointer text-[14px] flex items-center justify-center gap-[6px] shadow-[0_4px_14px_rgba(22,135,61,.25)]!" onclick="approveAd(\'' + a.id + '\')">✅ نشر الإعلان</button>' +
+              '<button class="bg-[linear-gradient(135deg,#e53e3e,#c0392b)]! text-white border-0 p-[13px] rounded-[10px]! font-[Cairo,sans-serif] font-bold cursor-pointer text-[14px] flex items-center justify-center gap-[6px] shadow-[0_4px_14px_rgba(192,57,43,.20)]!" onclick="rejectAd(\'' + a.id + '\')">❌ رفض</button>' +
             '</div></div>';
         }).join('');
     }
@@ -371,21 +370,21 @@ export function renderAdminPanel() {
   const approved = db.approved || [];
   if (!asec) return;
   if (approved.length) {
-    asec.innerHTML = '<div class="sec-header" style="margin-top:20px"><div class="sec-header-title">✅ منشورة <span class="sec-badge sec-badge-green">' + approved.length + '</span></div></div>' +
+    asec.innerHTML = '<div class="flex items-center justify-between mb-[14px] py-[4px] mt-[20px]"><div class="text-[15px] font-black text-[#1a2744] flex items-center gap-[8px]">✅ منشورة <span class="px-[12px] py-[4px] rounded-[50px] text-[12px] font-extrabold bg-[#dcfce7] text-[#166534]">' + approved.length + '</span></div></div>' +
       approved.map((a: any) => {
         const isFeatured = !!a.featured;
         const imgEl = a.photos && a.photos.length
-          ? '<img class="approved-card-img" src="' + a.photos[0] + '" style="object-fit:cover">'
-          : '<div class="approved-card-img">' + (PROP_ICON[a.propType] || '🏠') + '</div>';
-        return '<div class="approved-card' + (isFeatured ? ' is-featured' : '') + '">' + imgEl +
-          '<div class="approved-card-info">' +
-            '<div class="approved-card-title">' + (isFeatured ? '⭐ ' : '') + (PROP_LABEL[a.propType] || 'عقار') + ' · ' + escapeHTML(a.region) + '</div>' +
-            '<div class="approved-card-sub">👤 ' + escapeHTML(a.ownerName) + ' · 📞 ' + escapeHTML(a.phone) + '</div>' +
-            '<div class="approved-card-price">' + Number(a.price).toLocaleString('ar-EG') + ' ج.م</div>' +
+          ? '<img class="w-[58px] h-[58px] rounded-[12px] object-cover shrink-0 bg-[linear-gradient(135deg,#e0f0ff,#c8e6ff)] flex items-center justify-center text-[22px] overflow-hidden" src="' + a.photos[0] + '" style="object-fit:cover">'
+          : '<div class="w-[58px] h-[58px] rounded-[12px] object-cover shrink-0 bg-[linear-gradient(135deg,#e0f0ff,#c8e6ff)] flex items-center justify-center text-[22px] overflow-hidden">' + (PROP_ICON[a.propType] || '🏠') + '</div>';
+        return '<div class="' + (isFeatured ? 'bg-white rounded-[16px] p-[14px] mb-[10px] border-2 border-[#e8f0f8] flex items-center gap-[12px] transition-all duration-200 shadow-[0_2px_10px_rgba(0,0,0,.04)] border-[#f5c518] bg-[linear-gradient(135deg,#fffbeb,white)] shadow-[0_4px_16px_rgba(245,197,24,.2)]' : 'bg-white rounded-[16px] p-[14px] mb-[10px] border-2 border-[#e8f0f8] flex items-center gap-[12px] transition-all duration-200 shadow-[0_2px_10px_rgba(0,0,0,.04)]') + ' [content-visibility:auto] [contain-intrinsic-size:auto_300px]">' + imgEl +
+          '<div class="flex-1 min-w-0">' +
+            '<div class="text-[14px] font-extrabold text-[#1a2744] overflow-hidden text-ellipsis whitespace-nowrap">' + (isFeatured ? '⭐ ' : '') + (PROP_LABEL[a.propType] || 'عقار') + ' · ' + escapeHTML(a.region) + '</div>' +
+            '<div class="text-[11px] text-[#3d4a5c] mt-[2px]">👤 ' + escapeHTML(a.ownerName) + ' · 📞 ' + escapeHTML(a.phone) + '</div>' +
+            '<div class="text-[13px] font-black text-[#0077b6] mt-[3px]">' + Number(a.price).toLocaleString('ar-EG') + ' ج.م</div>' +
           '</div>' +
-          '<div class="approved-card-actions">' +
-            '<button class="ac-btn ac-star' + (isFeatured ? ' on' : '') + '" onclick="toggleFeaturedAd(\'' + a.id + '\')" title="' + (isFeatured ? 'إلغاء التمييز' : 'تمييز') + '">⭐</button>' +
-            '<button class="ac-btn ac-del" onclick="deleteAd(\'' + a.id + '\')" title="حذف">🗑️</button>' +
+          '<div class="flex gap-[6px] shrink-0">' +
+            '<button class="' + (isFeatured ? 'w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fef3c7] text-[#92400e] [&.on]:bg-[linear-gradient(135deg,#f5c518,#ff9500)]! [&.on]:text-white! [&.on]:shadow-[0_2px_8px_rgba(245,197,24,.5)]!' : 'w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fef3c7] text-[#92400e]') + '" onclick="toggleFeaturedAd(\'' + a.id + '\')" title="' + (isFeatured ? 'إلغاء التمييز' : 'تمييز') + '">⭐</button>' +
+            '<button class="w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fee2e2] text-[#dc2626] hover:bg-[#dc2626] hover:text-white" onclick="deleteAd(\'' + a.id + '\')" title="حذف">🗑️</button>' +
           '</div>' +
         '</div>';
       }).join('');
@@ -413,21 +412,21 @@ export function adminSearchAds() {
     || (a.ownerName && a.ownerName.indexOf(q) !== -1)
     || (a.phone && a.phone.indexOf(q) !== -1)
     || (a.region && a.region.indexOf(q) !== -1));
-  if (!found.length) { resEl.innerHTML = '<div class="empty-admin">🔍 لا توجد نتائج</div>'; return; }
-  resEl.innerHTML = '<div class="sec-header"><div class="sec-header-title">🔍 نتائج البحث <span class="sec-badge sec-badge-green">' + found.length + '</span></div></div>' +
+  if (!found.length) { resEl.innerHTML = '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">🔍 لا توجد نتائج</div>'; return; }
+  resEl.innerHTML = '<div class="flex items-center justify-between mb-[14px] py-[4px]"><div class="text-[15px] font-black text-[#1a2744] flex items-center gap-[8px]">🔍 نتائج البحث <span class="px-[12px] py-[4px] rounded-[50px] text-[12px] font-extrabold bg-[#dcfce7] text-[#166534]">' + found.length + '</span></div></div>' +
     found.map((a: any) => {
       const srcBadge = a._src === 'pending'
         ? '<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:50px;font-size:11px;font-weight:700">⏳ انتظار</span>'
         : '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:50px;font-size:11px;font-weight:700">✅ منشور</span>';
-      return '<div class="approved-card">' +
-        '<div class="approved-card-info" style="flex:1">' +
-          '<div class="approved-card-title">' + (a.adCode ? '<b>#' + escapeHTML(a.adCode) + '</b> · ' : '') + ' ' + (PROP_LABEL[a.propType] || 'عقار') + ' · ' + escapeHTML(a.region) + '</div>' +
-          '<div class="approved-card-sub">' + escapeHTML(a.ownerName) + ' · ' + escapeHTML(a.phone) + '</div>' +
-          '<div class="approved-card-price">' + Number(a.price).toLocaleString('ar-EG') + ' ج.م · ' + srcBadge + '</div>' +
+      return '<div class="bg-white rounded-[16px] p-[14px] mb-[10px] border-2 border-[#e8f0f8] flex items-center gap-[12px] transition-all duration-200 shadow-[0_2px_10px_rgba(0,0,0,.04)]">' +
+        '<div class="flex-1 min-w-0" style="flex:1">' +
+          '<div class="text-[14px] font-extrabold text-[#1a2744] overflow-hidden text-ellipsis whitespace-nowrap">' + (a.adCode ? '<b>#' + escapeHTML(a.adCode) + '</b> · ' : '') + ' ' + (PROP_LABEL[a.propType] || 'عقار') + ' · ' + escapeHTML(a.region) + '</div>' +
+          '<div class="text-[11px] text-[#3d4a5c] mt-[2px]">' + escapeHTML(a.ownerName) + ' · ' + escapeHTML(a.phone) + '</div>' +
+          '<div class="text-[13px] font-black text-[#0077b6] mt-[3px]">' + Number(a.price).toLocaleString('ar-EG') + ' ج.م · ' + srcBadge + '</div>' +
         '</div>' +
         (a._src === 'approved'
-          ? '<div style="display:flex;gap:6px"><button class="ac-btn ac-star' + (a.featured ? ' on' : '') + '" onclick="toggleFeaturedAd(\'' + a.id + '\')">⭐</button><button class="ac-btn ac-del" onclick="deleteAd(\'' + a.id + '\')">🗑️</button></div>'
-          : '<button class="btn-reject" style="padding:8px 12px;font-size:12px" onclick="rejectAd(\'' + a.id + '\')">❌ رفض</button>') +
+          ? '<div style="display:flex;gap:6px"><button class="' + (a.featured ? 'w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fef3c7] text-[#92400e] [&.on]:bg-[linear-gradient(135deg,#f5c518,#ff9500)]! [&.on]:text-white! [&.on]:shadow-[0_2px_8px_rgba(245,197,24,.5)]!' : 'w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fef3c7] text-[#92400e]') + '" onclick="toggleFeaturedAd(\'' + a.id + '\')">⭐</button><button class="w-[38px] h-[38px] rounded-[11px] border-0 cursor-pointer text-[18px] flex items-center justify-center transition-all duration-200 hover:scale-[1.12] bg-[#fee2e2] text-[#dc2626] hover:bg-[#dc2626] hover:text-white" onclick="deleteAd(\'' + a.id + '\')">🗑️</button></div>'
+          : '<button class="bg-[linear-gradient(135deg,#e53e3e,#c0392b)]! text-white border-0 p-[13px] rounded-[10px]! font-[Cairo,sans-serif] font-bold cursor-pointer text-[14px] flex items-center justify-center gap-[6px] shadow-[0_4px_14px_rgba(192,57,43,.20)]!" style="padding:8px 12px;font-size:12px" onclick="rejectAd(\'' + a.id + '\')">❌ رفض</button>') +
       '</div>';
     }).join('');
 }

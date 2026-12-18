@@ -245,8 +245,8 @@ export const ADMIN_OVERLAY_HTML = `<div class="admin-overlay hidden" id="admin-o
 
       <!-- ADS TAB -->
       <div class="admin-tab-content active" id="atab-ads">
-        <div class="admin-search-bar">
-          <input type="text" id="admin-search-input" placeholder="ابحث بكود الإعلان مثل 105 أو الاسم..." oninput="adminSearchAds()">
+        <div class="flex gap-[8px] mb-[16px]">
+          <input type="text" class="flex-1 px-[16px] py-[13px] border-[1.8px] border-[#e4ecf9] rounded-[14px] font-[Cairo,sans-serif] text-[14px] outline-none bg-[#f6f9ff] text-right transition-all duration-200 font-semibold focus:border-[#0077b6] focus:bg-white focus:shadow-[0_0_0_4px_rgba(0,119,182,.08)]" id="admin-search-input" placeholder="ابحث بكود الإعلان مثل 105 أو الاسم..." oninput="adminSearchAds()">
         </div>
         <div id="admin-search-results" style="display:none"></div>
         <div id="pending-list"></div>

@@ -33,6 +33,15 @@ async function grab(url, screen, tag) {
       }
     } catch (e) {}
   }, process.env.SEED_DB ? JSON.parse(process.env.SEED_DB) : null);
+  if (process.env.BLOCK_WRITES) {
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+      const u = req.url();
+      /* قراءة مسموحة، كتابة ممنوعة — عشان نقارن على بيانات فايربيس الحقيقية من غير أي تعديل */
+      if (/firestore\.googleapis\.com.*(Write|Commit)/.test(u) || /onesignal\.com/.test(u)) return req.abort();
+      req.continue();
+    });
+  }
   await page.goto(url, { waitUntil: 'networkidle2', timeout: 90000 });
   await new Promise((r) => setTimeout(r, 3000));
   await page.addStyleTag({ content: FREEZE });
