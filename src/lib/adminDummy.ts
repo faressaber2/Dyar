@@ -88,6 +88,29 @@ function buildDummyAd(index: number, adCode: string): any {
   };
 }
 
+/* نفس المساعدين في app.js */
+export function _dummyRand<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
+export function _dummyRandInt(min: number, max: number): number { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+/* نفس deleteAllStorageAssets في الأصل: الأصل نفسه مابيحذفش — بيعدّ ملفات Cloudinary ويحذّر ويرجع 0
+   (الحذف المباشر من المتصفح غير مدعوم بدون سيرفر خلفي موقّع). */
+export async function deleteAllStorageAssets(allAds?: any[]): Promise<number> {
+  let count = 0;
+  const seen: Record<string, true> = {};
+  (allAds || []).forEach((ad: any) => {
+    if (!ad || !ad.photos || !ad.photos.length) return;
+    ad.photos.forEach((url: string) => {
+      if (!url || seen[url]) return;
+      seen[url] = true;
+      if (url.indexOf('res.cloudinary.com') !== -1) count++;
+    });
+  });
+  if (count > 0) {
+    console.warn('[deleteAllStorageAssets] ' + count + ' ملف على Cloudinary لن يُحذف تلقائياً — الحذف المباشر من المتصفح غير مدعوم بدون سيرفر خلفي موقّع. الروابط ستبقى فعّالة على Cloudinary حتى تُحذف يدوياً من الـ Dashboard أو عبر سيرفر خلفي.');
+  }
+  return 0;
+}
+
 export async function addDummyProperties() {
   const btn = el('btn-add-dummy');
   const prog = el('dummy-progress');

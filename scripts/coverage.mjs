@@ -96,7 +96,7 @@ for (const [file, text] of Object.entries(ORIGINALS)) {
 const norm = (n) => String(n).replace(/^_+/, '').replace(/_/g, '').toLowerCase();
 const PORT_INDEX = new Map(); // normalized -> file
 {
-  const re = /(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/g;
+  const re = /(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*(?:<[^>]*>)?\s*\(|(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/g;
   for (const { file, text } of PORT_TEXT) {
     let m;
     while ((m = re.exec(text)) !== null) {

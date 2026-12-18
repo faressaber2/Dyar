@@ -83,12 +83,48 @@ export async function uploadFile(file: File, onProgress?: (pct: number) => void)
   throw lastErr || new Error('فشل رفع الملف بعد عدة محاولات');
 }
 
+/* نفس _getAdaptiveConcurrency في الأصل: عدد الرفعات المتوازية حسب سرعة الاتصال المقاسة */
+export function getAdaptiveConcurrency(): number {
+  if (estimatedKBps < 200) return 1;
+  if (estimatedKBps < 800) return 3;
+  return 4;
+}
+
+/* نفس uploadAllPhotos في الأصل: الأصغر حجمًا أولًا، عمال متوازيون، وتقدم إجمالي على كل الملفات */
 export async function uploadAllPhotos(files: File[], onProgress?: (pct: number, cur: number, total: number) => void) {
-  const urls: string[] = [];
   const total = files.length;
-  for (let i = 0; i < files.length; i++) {
-    const url = await uploadFile(files[i], (pct) => onProgress?.(Math.round(((i + pct / 100) / total) * 100), i + 1, total));
-    urls.push(url);
-  }
-  return urls;
+  if (!total) return [] as string[];
+  const progArr = new Array(total).fill(0);
+  const results: string[] = new Array(total);
+  const errors: any[] = [];
+
+  const report = () => {
+    const overall = Math.round(progArr.reduce((a, b) => a + b, 0) / total);
+    const done = progArr.filter((v) => v >= 100).length;
+    onProgress?.(overall, done + 1 <= total ? done + 1 : total, total);
+  };
+
+  /* رتّب: الأصغر حجمًا أولًا */
+  const order = files.map((_, i) => i).sort((a, b) => files[a].size - files[b].size);
+  let ptr = 0;
+
+  const worker = async () => {
+    while (ptr < total) {
+      const idx = order[ptr++];
+      try {
+        const url = await uploadFile(files[idx], (pct) => { progArr[idx] = pct; report(); });
+        progArr[idx] = 100; report();
+        results[idx] = url;
+      } catch (err: any) {
+        progArr[idx] = 100; report(); /* عشان التقدم يتحرك حتى لو فشل */
+        errors.push(err);
+        console.error('[upload] فشل الملف ' + (idx + 1) + ':', err?.message);
+      }
+    }
+  };
+
+  const workers = Math.min(getAdaptiveConcurrency(), total);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+  if (errors.length) throw errors[0];
+  return results;
 }

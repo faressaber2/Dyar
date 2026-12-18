@@ -17,37 +17,22 @@
 | التصنيف | العدد |
 |---|---|
 | إجمالي الدوال في الأصل | 468 |
-| PORTED | 433 |
+| PORTED | 445 |
 | REPLACED | 10 |
 | DEAD | 13 |
-| **NOT PORTED** | **12** |
+| **NOT PORTED** | **0** |
 
-الهاندلرات المضمّنة: 156 — ناقص 16.
+الهاندلرات المضمّنة: 156 — ناقص 14.
 
 مستمعو الأحداث: 33 — ناقص 24.
 
 ## فجوات حقيقية (NOT PORTED)
 
-| الدالة | الملف | نداءات في الأصل | ليه اتعتبرت فجوة |
-|---|---|---|---|
-| `_closePushAskSheet` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `_dummyRand` | app.js | 14 | مفيش اسم ولا نص مطابق في src/ |
-| `_dummyRandInt` | app.js | 16 | مفيش اسم ولا نص مطابق في src/ |
-| `_getAdaptiveConcurrency` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_injectPushAskCss` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_pushAskCanShow` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_showPushAskSheet` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `adminBlockUserFromListing` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `adminDeleteBroker` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `adminVerifyBroker` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `deleteAllStorageAssets` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `showSmartToast` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
+لا يوجد.
 
 ## هاندلرات مضمّنة بدون مقابل
 
 - `String`
-- `adminDeleteBroker`
-- `adminVerifyBroker`
 - `click`
 - `encodeURIComponent`
 - `focus`
@@ -154,6 +139,7 @@
 | `_closeAllModals` | الاسم | src/lib/admin.ts |
 | `_closeBrokerAdsAdmin` | الاسم | src/lib/adminUsers.ts |
 | `_closeBrokerAdsAdminBtn` | الاسم | src/lib/adminUsers.ts |
+| `_closePushAskSheet` | الاسم | src/lib/pushAsk.ts |
 | `_closeSheet` | نص: diyar-sheet-overlay | src/components/DiyarSheet.tsx |
 | `_confirmOverlayClick` | نص: confirm-modal-overlay | src/components/ConfirmModal.tsx |
 | `_confirmResolve` | نص: confirm-modal-overlay | src/components/ConfirmModal.tsx |
@@ -171,6 +157,8 @@
 | `_doRenderMyAds` | نص: myads-search-input | src/screens/MyAdsScreen.tsx |
 | `_doRenderSubAdmins` | نص: <div style="display:flex;gap:6px"> | src/lib/admin.ts |
 | `_dummyPhotos` | الاسم | src/lib/adminDummy.ts |
+| `_dummyRand` | الاسم | src/lib/adminDummy.ts |
+| `_dummyRandInt` | الاسم | src/lib/adminDummy.ts |
 | `_ensureNotifyTab` | الاسم | src/lib/adminNotify.ts |
 | `_favsDocRef` | الاسم | src/lib/storage.ts |
 | `_finishAdSubmissionInBackground` | نص: [submit-bg] فشل رفع الصور: | src/screens/useAddForm.ts |
@@ -178,11 +166,13 @@
 | `_fmtJoinDate` | الاسم | src/lib/adminUsers.ts |
 | `_forceUnlockScroll` | الاسم | src/lib/admin.ts |
 | `_fuzzyMatchPropType` | فحص يدوي | src/lib/ads.ts (مطابقة نوع العقار) |
+| `_getAdaptiveConcurrency` | الاسم | src/services/cloudinary.ts |
 | `_getAdminToken` | الاسم | src/lib/storage.ts |
 | `_getFirstAllowedTab` | نص: brokers_manage | src/lib/admin.ts |
 | `_getPushSecret` | الاسم | src/services/onesignal.ts |
 | `_go` | الاسم | src/context/AppContext.tsx |
 | `_guestBrowseStart` | نص: visitor-choices | src/lib/admin.ts |
+| `_injectPushAskCss` | الاسم | src/lib/pushAsk.ts |
 | `_injectSubAdminBackBtn` | نص: .admin-tab-content | src/lib/admin.ts |
 | `_isImage` | فحص يدوي | src/lib/photos.ts (فحص نوع الصورة) |
 | `_legacySha256Hex` | الاسم | src/utils/crypto.ts |
@@ -207,6 +197,7 @@
 | `_parseAnyDate` | الاسم | src/lib/adminStats.ts |
 | `_pbkdf2Hex` | الاسم | src/utils/crypto.ts |
 | `_pickOption` | نص: diyar-select-chosen | src/components/DiyarSheet.tsx |
+| `_pushAskCanShow` | الاسم | src/lib/pushAsk.ts |
 | `_pushMediaFile` | فحص يدوي | src/lib/photos.ts (compressImageFile) |
 | `_pushPost` | الاسم | src/lib/adminNotify.ts |
 | `_pwaClose` | الاسم | src/lib/pwa.ts |
@@ -222,7 +213,7 @@
 | `_renderBrokerAdsAdminList` | الاسم | src/lib/adminUsers.ts |
 | `_renderShopTypeChips` | نص: shop-type-chips | src/screens/ListingsScreen.tsx |
 | `_renderTabContent` | الاسم | src/lib/admin.ts |
-| `_report` | فحص يدوي | src/services/cloudinary.ts (onProgress في uploadAllPhotos) |
+| `_report` | الاسم | src/services/cloudinary.ts |
 | `_resetListingsSearch` | نص: listings-search-input | src/screens/ListingsScreen.tsx |
 | `_resetSubmitBtnUI` | فحص يدوي | src/screens/useAddForm.ts (setSubmitBtnBusy) |
 | `_rvDocRef` | نص: users_data | src/lib/storage.ts |
@@ -242,6 +233,7 @@
 | `_setSubmitBtnBusy` | الاسم | src/screens/useAddForm.ts |
 | `_shopDealOf` | فحص يدوي | src/screens/generated/SAdd.tsx (shopDeal state) |
 | `_showBrokerInstallRequired` | الاسم | src/lib/pwa.ts |
+| `_showPushAskSheet` | الاسم | src/lib/pushAsk.ts |
 | `_toAr` | الاسم | src/lib/pure/price.ts |
 | `_toEn` | الاسم | src/lib/pure/price.ts |
 | `_trackRecentlyViewed` | فحص يدوي | src/lib/storage.ts (recentlyViewed) |
@@ -256,15 +248,17 @@
 | `_verifySavedAdminSession` | نص: fares_current_user | src/constants.ts |
 | `_waClean` | الاسم | src/utils/arabic.ts |
 | `_withTimeout` | الاسم | src/lib/adcode.ts |
-| `_worker` | فحص يدوي | src/services/cloudinary.ts (حلقة الرفع في uploadAllPhotos) |
+| `_worker` | الاسم | src/services/cloudinary.ts |
 | `abortActiveUploads` | الاسم | src/services/cloudinary.ts |
 | `addDummyProperties` | الاسم | src/lib/adminDummy.ts |
 | `adminAIClear` | الاسم | src/lib/adminAI.ts |
 | `adminAISend` | الاسم | src/lib/adminAI.ts |
 | `adminBaaDeleteAd` | الاسم | src/lib/adminUsers.ts |
 | `adminBaaEditAd` | الاسم | src/lib/adminUsers.ts |
+| `adminBlockUserFromListing` | الاسم | src/lib/adminUsers.ts |
 | `adminDeleteAdFromListing` | نص: listings-grid | src/screens/ListingsScreen.tsx |
 | `adminDeleteAllBrokerAds` | الاسم | src/lib/adminUsers.ts |
+| `adminDeleteBroker` | الاسم | src/lib/adminUsers.ts |
 | `adminGrantFullAdmin` | الاسم | src/lib/adminUsers.ts |
 | `adminLogin` | الاسم | src/lib/admin.ts |
 | `adminLogout` | الاسم | src/lib/admin.ts |
@@ -272,6 +266,7 @@
 | `adminSearchAds` | الاسم | src/lib/admin.ts |
 | `adminToggleFeaturedFromListing` | نص: ⭐ تم تمييز الإعلان | src/lib/admin.ts |
 | `adminTogglePass` | الاسم | src/lib/adminUsers.ts |
+| `adminVerifyBroker` | الاسم | src/lib/adminUsers.ts |
 | `adminViewBrokerAds` | الاسم | src/lib/adminUsers.ts |
 | `adminViewUserAds` | الاسم | src/lib/adminUsers.ts |
 | `aiClearChat` | الاسم | src/lib/assistant.ts |
@@ -325,6 +320,7 @@
 | `createSubAdmin` | نص: ⚠️ كلمة المرور يجب أن تكون 4 أحرف على الأقل | src/lib/adminUsers.ts |
 | `deleteAd` | الاسم | src/lib/admin.ts |
 | `deleteAdFromSB` | الاسم | src/lib/storage.ts |
+| `deleteAllStorageAssets` | الاسم | src/lib/adminDummy.ts |
 | `deleteMyAccount` | الاسم | src/lib/profile.ts |
 | `deleteMyAd` | فحص يدوي | src/screens/MyAdsScreen.tsx (remove) |
 | `deleteMyAdFromHome` | فحص يدوي | src/screens/MyAdsScreen.tsx (remove) |
@@ -391,7 +387,7 @@
 | `loadViews` | الاسم | src/lib/storage.ts |
 | `loginWithPhone` | نص: ⚠️ رقم غير صحيح: لازم يبدأ بـ 010 أو 011 أو 012  | src/context/AppContext.tsx |
 | `logoutBroker` | نص: 👋 تم تسجيل الخروج بأمان | src/context/AppContext.tsx |
-| `maybeAskPushPermission` | فحص يدوي | src/context/AppContext.tsx (Notification.requestPermission) |
+| `maybeAskPushPermission` | الاسم | src/lib/pushAsk.ts |
 | `modalImgGo` | فحص يدوي | src/components/PropModal.tsx (setIdx) |
 | `modalImgNav` | فحص يدوي | src/components/PropModal.tsx (أسهم التنقل) |
 | `navTabTap` | نص: admin-panel | src/components/BottomNav.tsx |
@@ -409,8 +405,8 @@
 | `osIdentifyUser` | الاسم | src/services/onesignal.ts |
 | `osLogoutUser` | الاسم | src/services/onesignal.ts |
 | `osMarkAdminDevice` | الاسم | src/services/onesignal.ts |
-| `pushAskAccept` | فحص يدوي | src/context/AppContext.tsx (طلب الإذن مباشرة) |
-| `pushAskLater` | فحص يدوي | src/context/AppContext.tsx (طلب الإذن مباشرة) |
+| `pushAskAccept` | الاسم | src/lib/pushAsk.ts |
+| `pushAskLater` | الاسم | src/lib/pushAsk.ts |
 | `recordView` | نص:  مشاهدة | src/components/ListingCard.tsx |
 | `refreshBrokerRatingSummary` | الاسم | src/lib/ratings.ts |
 | `rejectAd` | الاسم | src/lib/admin.ts |
@@ -491,6 +487,7 @@
 | `showOffline` | فحص يدوي | src/lib/pwaBoot.ts (goOffline → /offline.html) |
 | `showRest` | نص: sea-options-normal | src/screens/generated/SAdd.tsx |
 | `showSendAdProgress` | نص: محاولة  | src/lib/admin.ts |
+| `showSmartToast` | الاسم | src/lib/smartToast.ts |
 | `showUploadProgress` | نص: cancelAdSubmit() | src/screens/generated/SAdd.tsx |
 | `showUserMenu` | نص: هل تريد الخروج من حسابك الحالي؟ | src/context/AppContext.tsx |
 | `showVerifyCard` | الاسم | src/lib/profile.ts |
@@ -522,7 +519,7 @@
 | `updateNotifDot` | الاسم | src/lib/admin.ts |
 | `updatePriceHint` | الاسم | src/screens/generated/SAdd.tsx |
 | `updateStepNumbers` | نص:  الخدمات والمرافق المتاحة | src/screens/generated/SAdd.tsx |
-| `uploadAllPhotosToStorage` | نص: ⚠️ تعذّر رفع  | src/lib/profile.ts |
+| `uploadAllPhotosToStorage` | نص: [upload] فشل الملف  | src/services/cloudinary.ts |
 | `uploadFile` | الاسم | src/services/cloudinary.ts |
 | `validateForm` | نص: ❌ اختر المنطقة من القائمة | src/lib/editAd.ts |
 | `valueBar` | الاسم | src/lib/adminStats.ts |
