@@ -544,3 +544,280 @@
 ## غير مستخدمة في الأصل (DEAD)
 
 `adminHasPerm` · `callOwner` · `digitBack` · `digitInput` · `hardLogout` · `retryConnection` · `sbFetch` · `sendOTP` · `showNextFakeToast` · `skipLogin` · `sliderGo` · `sliderMove` · `verifyOTP`
+
+
+# تدقيق الأصول
+
+> كل الأرقام دي مولّدة من الملفات بـ `npm run coverage`. مفيش رقم مكتوب بإيد.
+
+| الفئة | الإجمالي | ناقص |
+|---|---|---|
+| نصوص عربية | 1316 | 276 |
+| أصناف CSS | 615 | 23 (+ 148 يتيمة، 1 مُختلقة) |
+| معرّفات DOM | 392 | 31 |
+| مفاتيح التخزين | 22 | 5 |
+| مجموعات Firestore | 7 | 0 |
+| مسارات api/ | 6 | 1 مختلف عن main |
+| هاندلرات | 156 | 14 |
+| مستمعو الأحداث | 33 | 24 |
+| Service Worker | 5 | 0 |
+
+## 1) النصوص العربية في الواجهة
+
+الإجمالي: **1316** — موجود في النسخة الجديدة: 1040 — ناقص: **276** (نص واجهة: **189** · قطعة HTML: 76 · سطر تشخيص: 11)
+
+> قطعة HTML معناها إن النص جزء من markup مبني في الأصل، ومقارنته بتتم بالـ classes والـ ids (بند 2 و3). سطر التشخيص رسالة console مش نص للمستخدم.
+
+### نصوص واجهة ناقصة
+
+| النص | مصدره في الأصل |
+|---|---|
+| ديار مرحبتين في دارك | app.js |
+| فلاش | app.js |
+| تأكيد؟ | app.js |
+| منذ | app.js |
+| 🕐 شاهدتها مؤخراً | app.js |
+| ⭐ إعلانات مميزة وأحدث العروض | app.js |
+| انتهت مهلة الاتصال بالسيرفر | app.js |
+| تعذّر إرسال الإعلان، تحقق من اتصال الإنترنت وحاول مجدداً | app.js |
+| الـعوام | app.js |
+| العوامً | app.js |
+| انجراف | app.js |
+| ⚠️ يجب تسجيل الدخول أولاً | app.js |
+| الكل ( | app.js |
+| تمليك ( | app.js |
+| إيجار سنوي ( | app.js |
+| العوامم | app.js |
+| كل الأحياء | app.js |
+| " alt="صورة" style="width:100%;height:100%;object-fit:cover"> | app.js |
+| /* اتفحص قبل كده ومفيش تقييمات — ما نعرضش حاجة */ : | app.js |
+| مرحبا 👋 شفت إعلانك على موقع *ديار* 🏠 | app.js |
+| ⚠️ السعر الأدنى أكبر من الأقصى | app.js |
+| اختر... | app.js |
+| كام دور | app.js |
+| اختر عدد الأدوار... | app.js |
+| مثلاً: شقة بإطلالة بحرية، دور ثالث... | app.js |
+| مثلاً: بيت مستقل بحديقة خاصة، دورين... | app.js |
+| مثلاً: شاليه بكومباوند مميز، دور أرضي بحديقة... | app.js |
+| مثلاً: أرض في موقع مميز... | app.js |
+| مثلاً: محل في موقع حيوي، واجهة زجاجية... | app.js |
+| سعر التمليك (ج.م) | app.js |
+| الإيجار السنوي (ج.م) | app.js |
+| ⚠️ تم تجاهل | app.js |
+| ملف غير مدعوم (فقط صور) | app.js |
+| ⚠️ يمكن إضافة | app.js |
+| صورة فقط (وصلت الحد الأقصى | app.js |
+| ❌ الصورة كبيرة جداً (الحد 50MB): | app.js |
+| ⏳ جاري تصغير الصورة... | app.js |
+| ❌ تعذّرت قراءة الملف: | app.js |
+| ❌ الاسم مطلوب — من فضلك أدخل اسمك الكامل | app.js |
+| ❌ اختر نوع العقار أولاً (شقة / بيت / شاليه / أرض / محل) | app.js |
+| ❌ اختر نوع المعاملة (بيع / إيجار) | app.js |
+| ❌ اكتب اسم الحي أو المنطقة في مدينة مطروح | app.js |
+| ❌ السعر مطلوب ويجب أن يكون رقمًا أكبر من الصفر | app.js |
+| ❌ رقم الواتساب مطلوب — من فضلك أدخله | app.js |
+| ⚠️ رقم الواتساب غير صحيح — من فضلك تأكد منه | app.js |
+| ❌ حدث خطأ أثناء التحقق من البيانات | app.js |
+| ❌ حدث خطأ أثناء فتح المعاينة | app.js |
+| ✅ تم إرسال إعلانك للمراجعة! | app.js |
+| مُرسل | app.js |
+| حدث خطأ غير معروف | app.js |
+| تحقق من اتصال الإنترنت | app.js |
+| كود رسمي | app.js |
+| انتهت مهلة رفع الصور | app.js |
+| بيتولّد... | app.js |
+| ⚠️ تم حفظ الإعلان لكن فشل رفع الصور — راجع "إعلاناتي" لإعادة المحاولة | app.js |
+| ⚠️ تعذّر إرسال إعلانك ( | app.js |
+| 🔄 جاري إعادة إرسال الإعلان... | app.js |
+| 🔢 كود: \# | app.js |
+| جاري الرفع... | app.js |
+| يرجى الانتظار | app.js |
+| — الاتصال ضعيف، جاري إعادة المحاولة | app.js |
+| ← رجوع للوحتي | app.js |
+| دلاء | app.js |
+| إجمالي المستخدمين على مر الوقت | app.js |
+| ⏳ جاري مسح البيانات... | app.js |
+| ads: تعذّر حذف | app.js |
+| إعلان بعد 3 محاولات | app.js |
+| users: تعذّر حذف | app.js |
+| مستخدم بعد 3 محاولات | app.js |
+| settings: تعذّر حذف | app.js |
+| مستند بعد 3 محاولات | app.js |
+| ⚠️ تم المسح جزئياً — أخطاء: | app.js |
+| ✅ تم مسح كل البيانات وتصفير عداد الإعلانات (سيبدأ التالي من 1) | app.js |
+| 🎉  تم قبول ونشر إعلانك على موقع *ديار* 🏠  إعلانك متاح الآن للجميع على الموقع. شكراً لثقتك بنا! 🌊 | app.js |
+| للأسف لم يتم قبول إعلانك على موقع *ديار* حالياً.  يمكنك التواصل معنا لمعرفة السبب أو إعادة المحاولة بعد التعديل. | app.js |
+| إعلان قيد المراجعة | app.js |
+| أرض في كذا | app.js |
+| ارض | app.js |
+| شقه | app.js |
+| شقتين | app.js |
+| منزل | app.js |
+| فيلا | app.js |
+| فيله | app.js |
+| شاله | app.js |
+| شالية | app.js |
+| شليه | app.js |
+| اراضي | app.js |
+| ارضي | app.js |
+| قطعه ارض | app.js |
+| قطعة ارض | app.js |
+| دكان | app.js |
+| ج.م فودافون كاش* رجاء تمييز الإعلان بالإطار الذهبي ⭐🙏 | app.js |
+| 🎉 مرحباً بعودتك! | app.js |
+| وثق حسابك | app.js |
+| ❌ كلمتا المرور غير متطابقتان | app.js |
+| لازم تثبّت التطبيق الأول | app.js |
+| إنشاء حساب سمسار/مالك | app.js |
+| افتح الموقع من المتصفح عشان تحمل التطبيق | app.js |
+| 🎉 جاري تحميل التطبيق! | app.js |
+| فشلت، إعادة بعد | app.js |
+| 🔄 إعادة رفع... (محاولة | app.js |
+| خطأ غير معروف | app.js |
+| فشل نهائياً: | app.js |
+| فشل رفع جميع الملفات — | app.js |
+| ملف (تم رفع | app.js |
+| بنجاح) | app.js |
+| ⏳ جاري التحقق... | app.js |
+| ✅ عاد الاتصال بالإنترنت! | app.js |
+| 🔄 إعادة المحاولة | app.js |
+| ⚠️ لا يزال لا يوجد اتصال | app.js |
+| 12 شخص شافوا إعلانك | app.js |
+| إيجار يومي جديد في مطروح | app.js |
+| هل تريد الخروج من حساب المكتب؟ | app.js |
+| ❌ حدث خطأ أثناء الحذف | app.js |
+| ☆ تم إلغاء التمييز | app.js |
+| الرعشة | app.js |
+| " alt="صورة العقار | app.js |
+| 🔖 كود: # | app.js |
+| هل تريد إضافة 100 عقار وهمي بصور شقق حقيقية؟  سيتم إضافتهم كإعلانات منشورة (approved) بصور من مكتبة Unsplash الحقيقية. | app.js |
+| هل تريد مسح الإعلانات الوهمية فقط؟  سيتم البحث عن جميع الإعلانات التي تحمل علامة "_isDummy" وحذفها. | app.js |
+| نهائياً.  هذا الإجراء لا يمكن التراجع عنه! | app.js |
+| جميع صلاحيات لوحة التحكم بما فيها: • إدارة الإعلانات (قبول/رفض/حذف) • إدارة المستخدمين والسماسرة • الإعدادات والإحصائيات  سيدخل للوحة التحكم بنفس رقمه وكلمة مروره الحالية.  هل أنت متأكد؟ | app.js |
+| ✅ قبول ورفض الإعلانات | app.js |
+| 🗑️ حذف الإعلانات | app.js |
+| ⭐ تمييز الإعلانات | app.js |
+| 👥 إدارة المستخدمين | app.js |
+| 🏢 إدارة السماسرة | app.js |
+| 📊 عرض الإحصائيات | app.js |
+| ⚙️ تعديل الإعدادات | app.js |
+| ⚠️ أدخل رقم هاتف صحيح (01xxxxxxxxx) | app.js |
+| ⚠️ اختر صلاحية واحدة على الأقل أو اختر "جميع الصلاحيات" | app.js |
+| ⚠️ هذا الرقم لديه حساب فرعي بالفعل | app.js |
+| ✅ تم إنشاء الحساب الفرعي بنجاح | app.js |
+| حذف الحساب الفرعي | app.js |
+| هل تريد حذف الحساب الفرعي: | app.js |
+| 🗑️ تم حذف الحساب الفرعي | app.js |
+| ✏️ عدّل الصلاحيات ثم اضغط "إنشاء الحساب الفرعي" | app.js |
+| ⚠️ خدمة الذكاء الاصطناعي غير متاحة حالياً | app.js |
+| الفلاش | index.html |
+| منصة ديار العقارية | index.html |
+| بطاقة صعود | index.html |
+| showListings('يومي','tourist') | index.html |
+| showListings('أسبوعي','tourist') | index.html |
+| showListings('شهري (صيفي)','tourist') | index.html |
+| showListings('شهري (شتوي)','resident') | index.html |
+| showListings('سنوي','resident') | index.html |
+| showListings('تمليك','resident') | index.html |
+| showListings('أرض','resident') | index.html |
+| showListings('محل','resident') | index.html |
+| selectFinish('سوبر لوكس') | index.html |
+| selectFinish('لوكس') | index.html |
+| selectFinish('نص تشطيب') | index.html |
+| selectFinish('عظم') | index.html |
+| selectFurnish('مفروشة') | index.html |
+| selectFurnish('غير مفروشة') | index.html |
+| selectAptPayment('كاش') | index.html |
+| selectAptPayment('أقساط') | index.html |
+| selectSea(this,'على البحر مباشرة') | index.html |
+| selectSea(this,'أقل من 500م') | index.html |
+| selectSea(this,'500م - 1كم') | index.html |
+| selectSea(this,'أكثر من 1كم') | index.html |
+| selectSea(this,'صف أول') | index.html |
+| selectSea(this,'صف تاني') | index.html |
+| selectSea(this,'صف تالت') | index.html |
+| selectSea(this,'صف رابع') | index.html |
+| selectSea(this,'أكثر من 500 متر') | index.html |
+| selectChaletPool('حمام سباحة') | index.html |
+| selectChaletPool('بدون') | index.html |
+| selectShopPayment('كاش') | index.html |
+| selectShopPayment('أقساط') | index.html |
+| selectAccountType('سمسار') | index.html |
+| selectAccountType('مالك') | index.html |
+| selectAccountType('شركة تسويق عقاري') | index.html |
+| bacSelectType('سمسار') | index.html |
+| bacSelectType('مالك') | index.html |
+| bacSelectType('شركة تسويق عقاري') | index.html |
+| 🗓️ نوع الإيجار | index.html |
+| 📍 اختر المنطقة | index.html |
+| 🏢 اختر الدور | index.html |
+| 🏡 كام دور البيت | index.html |
+| أهلاً! أنا مساعد ديار الذكي 🏠  أستطيع مساعدتك في: • البحث عن إعلانات عقارية في مطروح والساحل • مقارنة الأسعار والمناطق • الإجابة عن أي سؤال يخص العقارات  اسألني عن أي شيء! | ai-assistant.js |
+| #كود | ai-assistant.js |
+| والقافل | ai-assistant.js |
+| أنت خبير تسويق عقاري في مطروح والساحل الشمالي بمصر. مهمتك كتابة وصف إعلاني جذاب ومقنع لعقار بناءً على مواصفاته.  شروط الوصف: - اكتب بالعربية الفصحى البسيطة المفهومة - الوصف بين 3 و5 جمل فقط (لا تطول) - ركّز على أبرز مميزات العقار - استخدم كلمات تسويقية جاذبة - لا تذكر السعر في الوصف - لا تستخدم رموز خاصة أو نقاط قائمة - اكتب الوصف فقط بدون مقدمة أو خاتمة | ai-assistant.js |
+| 👋 أهلاً فارس!  أنا مساعدك الذكي — ولديّ صلاحيات كاملة على التطبيق. | ai-assistant.js |
+| 📊 أو اسألني عن أي بيانات أو إحصائيات.  مرحباً بأوامرك! 🚀 | ai-assistant.js |
+| 0 مرة | index.html |
+| 📸 صور العقار — اختياري (حتى 5 صور) · 0/5 صور | index.html |
+| العقارات التي حفظتها | index.html |
+
+### قطع HTML ناقصة (بتتغطى في بند 2/3)
+
+`<button class="hf-btn">تفاصيل</button>…` · `<div style="text-align:center;padding:40px 20px;color:#8a9ab…` · `<div class="favs-empty"><div class="eico">🤍</div><div style…` · `</span><span style="color:#8a95a8;font-size:11px">اختر</span…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `')" style="background:#1a2f5e;color:#fff;border:none;padding…` · `</div><div style="font-size:13px;color:#3d4a5c">كن أول من يض…` · `<span class="nc-badge nc-sale">تمليك</span>…` · `<span class="nc-badge nc-feat">⭐ مميز</span>…` · `<span class="verified-badge-card">✓ موثق</span>…` · `<div style="font-size:10px;color:#8a9ab8;font-weight:700;mar…` · `+<span style="font-size:10px;font-weight:700">إضافة</span>…` · `<button onclick="renderVirtualBatch()" style="background:lin…` · `إعلان آخر ↓</button>…` · `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" …` · `<button onclick="cancelAdSubmit()" title="إلغاء الإرسال" sty…` · `<div style="font-size:16px;font-weight:800;color:#0a1628;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `<div style="font-size:16px;font-weight:800;color:#0a1628;mar…` · `<div style="font-size:13px;color:#3d4a5c;margin-bottom:16px"…` · `<div class="empty-myads" style="padding:20px"><div class="ei…` · `<div><div class="sa-ai-title">مساعد ديار الذكي</div>…` · `<div class="sa-ai-sub">اسأل عن الإعلانات، الإحصائيات والمستخ…` · `<button class="sa-hero-settings-btn" onclick="_saOpenTab('se…` · `<div style="display:inline-flex;align-items:center;gap:5px;b…` · `')" style="background:#fee2e2;color:#dc2626;border:2px solid…` · `<span style="font-size:11px;color:#8a9ab8;font-weight:700">�…` · `<span onclick="clearMyAdsRecentSearches()" style="font-size:…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px">جرّب رقم الإعلان أو اسمه بشكل مخ…` · `<div style="font-weight:700;font-size:16px;color:#1a2744;mar…` · `<div style="font-size:13px;margin-bottom:16px">ابدأ بإضافة أ…` · `<button onclick="go('add')" style="background:linear-gradien…` · `<span class="my-ad-status" style="background:#fee2e2;color:#…` · `<span class="my-ad-status" style="background:#e0f0ff;color:#…` · `<span class="my-ad-status status-pending">⏳ قيد المراجعة</sp…` · `<span class="my-ad-status status-featured">⭐ مميز ومنشور</sp…` · `<span class="my-ad-status status-approved">✅ منشور</span>…` · `')"><span class="mico">🔄</span>إعادة الإرسال</button>…` · `','pending')"><span class="mico">🗑️</span>حذف</button>…` · `','pending')"><span class="mico">🗑️</span>حذف الإعلان</butt…` · `','approved')"><span class="mico">✏️</span>تعديل</button>…` · `','approved')"><span class="mico">🗑️</span>حذف</button>…` · `<div class="no-listings"><div class="nl-ico">🔍</div><div st…` · `<div style="text-align:center;padding:40px;color:#8a9ab8"><d…` · `<div class="empty-admin">🏢 لا يوجد سماسرة أو ملاك مسجلون بع…` · `<div class="sec-header"><div class="sec-header-title">🏢 الس…` · `<span class="verified-badge" style="margin-right:4px">موثق</…` · `<span style="font-size:10px;color:#dc2626;margin-right:6px">…` · `')" style="background:linear-gradient(135deg,#023e8a,#0077b6…` · `<button class="modal-nav-arrow modal-nav-prev" onclick="moda…` · `<button class="modal-nav-arrow modal-nav-next" onclick="moda…` · `<span class="prop-modal-badge pmb-sale">🔑 تمليك</span>…` · `<span class="prop-modal-badge pmb-feat">⭐ مميز</span>…` · `<span class="prop-modal-badge pmb-new">✨ جديد</span>…` · `<div class="prop-modal-section-title">المرافق والخدمات</div>…` · `<span class="prop-broker-verified">✓ موثق</span>…` · `<div class="prop-modal-section-title">المعلن</div>…` · `واتساب</button>…` · `')">📞 اتصال</button>…` · `<div style="font-size:10px;color:#92400e;font-weight:700">ال…` · `<div class="prop-modal-section-title">تفاصيل العقار</div>…` · `<div class="prop-modal-section"><div class="prop-modal-secti…` · `<div style="font-size:14px;font-weight:900;color:#e8d08a;mar…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<div style="font-size:11px;font-weight:700;color:rgba(255,25…` · `<span style="font-size:12px;font-weight:800;color:#e8d08a">�…` · `<button onclick="createSubAdmin()" style="background:linear-…` · `<div class="sec-header"><div class="sec-header-title">🔑 الح…` · `<span style="background:rgba(201,168,76,.2);color:#e8d08a;pa…` · `)" style="background:rgba(2,62,138,.6);color:white;border:no…` · `<div style="font-size:10px;color:rgba(255,255,255,.4);margin…` · `<span style="background:rgba(201,168,76,.15);color:#e8d08a;b…` · `<div style="text-align:center;padding:30px 20px;color:rgba(2…`
+
+## 2) أصناف CSS
+
+أصناف في `style.css`: **615** — مستخدمة في النسخة الجديدة: 444 — ناقصة (مستخدمة في الأصل ومش في النسخة الجديدة): **23** — يتيمة (مش مستخدمة في الأصل ولا في النسخة الجديدة): 148
+
+أصناف في النسخة الجديدة مش موجودة في `style.css` الأصلي (أنماط مُختلقة): **1**
+
+### أصناف ناقصة
+
+`info-box` · `rent-box` · `svc-box` · `finish-box` · `photo-thumb-wrap` · `photo-del` · `admin-fab` · `broker-row` · `broker-avatar` · `broker-info` · `broker-name` · `broker-phone` · `broker-type` · `broker-actions` · `bk-btn` · `bk-verify` · `bk-block` · `bk-del` · `prop-broker-verified` · `sa-ai-card` · `sa-ai-ico` · `sa-ai-title` · `sa-ai-sub`
+
+### أصناف مُختلقة (في النسخة الجديدة بس)
+
+`photo-preview`
+
+## 3) معرّفات DOM
+
+الإجمالي: **392** — موجود في النسخة الجديدة: 361 — ناقص: **31**
+
+> المعرّفات المبنية ديناميكيًا (زي `card-` + id) بتتحسب ناقصة لو النص الحرفي مش ظاهر — راجعها يدويًا لو ظهرت.
+
+`native-splash` (app.js) · `native-splash-2` (app.js) · `otp-step2` (app.js) · `otp-step1` (app.js) · `slider-inner-` (app.js) · `slider-ctr-` (app.js) · `slider-` (app.js) · `vs-load-more` (app.js) · `upload-progress-overlay` (app.js) · `upload-progress-bar` (app.js) · `upload-progress-pct` (app.js) · `upload-progress-sub` (app.js) · `upload-progress-speed` (app.js) · `send-ad-progress-overlay` (app.js) · `_send-ad-progress-style` (app.js) · `send-ad-progress-sub` (app.js) · `send-ad-progress-note` (app.js) · `sa-back-btn` (app.js) · `pwa-stars-bg` (app.js) · `pwa-bubble-kf` (app.js) · `pwa-install-wrap` (app.js) · `offline-overlay` (app.js) · `offline-stars` (app.js) · `sa-all-check` (app.js) · `sa-phone` (app.js) · `sa-pass` (app.js) · `upload-progress-title` (app.js) · `send-ad-progress-icon` (app.js) · `send-ad-progress-title` (app.js) · `send-ad-progress-bar` (app.js) · `sa-perms-list` (app.js)
+
+## 4) مفاتيح التخزين المحلي
+
+الإجمالي: **22** — موجود: 17 — ناقص: **5**
+
+`fares_prev_user` (app.js) · `fares_favs_` (app.js) · `fares_recently_viewed_` (app.js) · `_diyar_listings_cat` (app.js) · `_diyar_listings_source` (app.js)
+
+## 5) مجموعات Firestore
+
+الإجمالي: **7** — مستخدمة في النسخة الجديدة: 7 — ناقصة: **0**
+
+✅ `settings` · ✅ `ad_counter` · ✅ `ad_views` · ✅ `users_data` · ✅ `ads` · ✅ `users` · ✅ `broker_ratings`
+
+## 6) مسارات api/
+
+عدد الملفات: **6** — مختلفة عن `main`: **1**
+
+✅ `api/admin-pass.js` · ✅ `api/admin-users.js` · ✅ `api/admin-verify.js` · ✅ `api/chat.js` · ✅ `api/push.js` · ✅ `api/telegram.js`
+
+> ملفات `api/` مشتركة بين النسختين (السيرفر مش بيتحول لـ React)، فالتطابق معناه إن الملف نفسه متغيّرش عن `main`.
+
+## 7) الهاندلرات والمستمعون
+
+الهاندلرات المضمّنة: **156** — بدون مقابل: **14**
+
+مستمعو الأحداث: **33** — بدون مقابل بالاسم: **24**
+
+> React بيربط الأحداث بـ JSX، فغياب الاسم مش دليل على غياب المستمع.
+
+## 8) الـ Service Worker
+
+مسارات مذكورة في `sw.js`: **5** — موجودة كملفات: 5 — مفقودة: **0**
+
+النسخة الجديدة بتسجّل `/sw.js`: **نعم**

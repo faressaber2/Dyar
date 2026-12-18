@@ -452,3 +452,250 @@ fs.writeFileSync(path.join(ROOT, 'COVERAGE.md'), md.join('\n'));
 console.log('COVERAGE.md اتكتب');
 console.log(JSON.stringify(summary, null, 1));
 if (gaps.length) console.log('فجوات:', gaps.map((g) => g.name).join(', '));
+
+/* ════════════════════════════════════════════════════════════════
+   تدقيق الأصول — 8 فئات (نصوص، أصناف CSS، ids، مفاتيح التخزين،
+   مجموعات Firestore، مسارات api/، الهاندلرات، الـ Service Worker)
+   كل رقم هنا مولّد من الملفات، مفيش رقم مكتوب بإيد.
+   ════════════════════════════════════════════════════════════════ */
+const styleCss = read('style.css');
+const portHas = (s) => PORT_TEXT.some((p) => p.text.includes(s));
+
+const classSetFrom = (text) => {
+  const out = new Set();
+  for (const m of text.matchAll(/class(?:Name)?\s*=\s*["'`]([^"'`]*)["'`]/g)) {
+    for (const c of m[1].split(/\s+/)) if (c && /^[A-Za-z_][\w-]*$/.test(c)) out.add(c);
+  }
+  for (const m of text.matchAll(/class(?:Name)?=\{\s*['"`]([^'"`]*)['"`]/g)) {
+    for (const c of m[1].split(/\s+/)) if (c && /^[A-Za-z_][\w-]*$/.test(c)) out.add(c);
+  }
+  return out;
+};
+
+const sections = [];
+const totals = {};
+
+/* ── 1) النصوص العربية ── */
+{
+  const strings = new Map();
+  for (const [file, text] of Object.entries(ORIGINALS)) {
+    for (const m of text.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n]){3,400})\1/g)) {
+      const raw = m[2];
+      if (!/[\u0600-\u06FF]/.test(raw)) continue;
+      const s = raw.replace(/\\n/g, '\n').replace(/\\'/g, "'").trim();
+      if ((s.match(/[\u0600-\u06FF]/g) || []).length < 3) continue;
+      if (!strings.has(s)) strings.set(s, file);
+    }
+  }
+  const htmlOnly = read('legacy/index.html')
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<[^>]+>/g, '\n');
+  for (const line of htmlOnly.split('\n')) {
+    const s = line.trim();
+    if (s && /[\u0600-\u06FF]/.test(s) && (s.match(/[\u0600-\u06FF]/g) || []).length >= 3 && !strings.has(s)) strings.set(s, 'index.html');
+  }
+  const missingAll = [...strings.entries()].filter(([s]) => !portHas(s));
+  const kindOf = (s) => {
+    if (/<[a-zA-Z\/][^>]*>/.test(s)) return 'markup';
+    if (/^\[|console\.|Firebase|SDK/.test(s)) return 'debug';
+    return 'ui';
+  };
+  const byKind = { ui: [], markup: [], debug: [] };
+  for (const [s, f] of missingAll) byKind[kindOf(s)].push([s, f]);
+  totals.arStrings = { total: strings.size, missing: missingAll.length, ui: byKind.ui.length, markup: byKind.markup.length, debug: byKind.debug.length };
+  sections.push('## 1) النصوص العربية في الواجهة');
+  sections.push('');
+  sections.push(`الإجمالي: **${strings.size}** — موجود في النسخة الجديدة: ${strings.size - missingAll.length} — ناقص: **${missingAll.length}** (نص واجهة: **${byKind.ui.length}** · قطعة HTML: ${byKind.markup.length} · سطر تشخيص: ${byKind.debug.length})`);
+  sections.push('');
+  sections.push('> قطعة HTML معناها إن النص جزء من markup مبني في الأصل، ومقارنته بتتم بالـ classes والـ ids (بند 2 و3). سطر التشخيص رسالة console مش نص للمستخدم.');
+  sections.push('');
+  if (byKind.ui.length) {
+    sections.push('### نصوص واجهة ناقصة');
+    sections.push('');
+    sections.push('| النص | مصدره في الأصل |');
+    sections.push('|---|---|');
+    for (const [s, f] of byKind.ui) sections.push(`| ${s.replace(/\|/g, '\\|').replace(/\n/g, ' ')} | ${f} |`);
+    sections.push('');
+  }
+  if (byKind.markup.length) {
+    sections.push('### قطع HTML ناقصة (بتتغطى في بند 2/3)');
+    sections.push('');
+    sections.push(byKind.markup.map(([s]) => '`' + s.slice(0, 60).replace(/`/g, '') + '…`').join(' · '));
+    sections.push('');
+  }
+}
+
+/* ── 2) أصناف CSS ── */
+{
+  const cssClasses = new Set();
+  for (const m of styleCss.matchAll(/\.([A-Za-z_][\w-]*)/g)) cssClasses.add(m[1]);
+  const usedOriginal = classSetFrom(ORIGINALS['index.html'] + '\n' + ORIGINALS['app.js'] + '\n' + ORIGINALS['ai-assistant.js']);
+  const usedPort = new Set();
+  for (const p of PORT_TEXT) for (const c of classSetFrom(p.text)) usedPort.add(c);
+
+  const present = [], missing = [], orphan = [];
+  for (const c of cssClasses) {
+    if (usedPort.has(c)) present.push(c);
+    else if (usedOriginal.has(c)) missing.push(c);
+    else orphan.push(c);
+  }
+  const invented = [...usedPort].filter((c) => !cssClasses.has(c) && !usedOriginal.has(c));
+  totals.css = { total: cssClasses.size, present: present.length, missing: missing.length, orphan: orphan.length, invented: invented.length };
+  sections.push('## 2) أصناف CSS');
+  sections.push('');
+  sections.push(`أصناف في \`style.css\`: **${cssClasses.size}** — مستخدمة في النسخة الجديدة: ${present.length} — ناقصة (مستخدمة في الأصل ومش في النسخة الجديدة): **${missing.length}** — يتيمة (مش مستخدمة في الأصل ولا في النسخة الجديدة): ${orphan.length}`);
+  sections.push('');
+  sections.push(`أصناف في النسخة الجديدة مش موجودة في \`style.css\` الأصلي (أنماط مُختلقة): **${invented.length}**`);
+  sections.push('');
+  if (missing.length) {
+    sections.push('### أصناف ناقصة');
+    sections.push('');
+    sections.push(missing.map((c) => '`' + c + '`').join(' · '));
+    sections.push('');
+  }
+  if (invented.length) {
+    sections.push('### أصناف مُختلقة (في النسخة الجديدة بس)');
+    sections.push('');
+    sections.push(invented.map((c) => '`' + c + '`').join(' · '));
+    sections.push('');
+  }
+}
+
+/* ── 3) الـ ids ── */
+{
+  const ids = new Map();
+  for (const [file, text] of Object.entries(ORIGINALS)) {
+    for (const m of text.matchAll(/getElementById\(\s*['"]([^'"]+)['"]/g)) if (!ids.has(m[1])) ids.set(m[1], file);
+    for (const m of text.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)) if (!ids.has(m[1])) ids.set(m[1], file);
+  }
+  const missing = [...ids.entries()].filter(([id]) => !portHas(id));
+  totals.ids = { total: ids.size, missing: missing.length };
+  sections.push('## 3) معرّفات DOM');
+  sections.push('');
+  sections.push(`الإجمالي: **${ids.size}** — موجود في النسخة الجديدة: ${ids.size - missing.length} — ناقص: **${missing.length}**`);
+  sections.push('');
+  sections.push('> المعرّفات المبنية ديناميكيًا (زي `card-` + id) بتتحسب ناقصة لو النص الحرفي مش ظاهر — راجعها يدويًا لو ظهرت.');
+  sections.push('');
+  if (missing.length) {
+    sections.push(missing.map(([id, f]) => '`' + id + '` (' + f + ')').join(' · '));
+    sections.push('');
+  }
+}
+
+/* ── 4) مفاتيح التخزين المحلي ── */
+{
+  const keys = new Map();
+  for (const [file, text] of Object.entries(ORIGINALS)) {
+    for (const m of text.matchAll(/(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*['"]([^'"]+)['"]/g)) if (!keys.has(m[1])) keys.set(m[1], file);
+    for (const m of text.matchAll(/\b[A-Z_]*_?LS\s*=\s*['"]([^'"]+)['"]/g)) if (!keys.has(m[1])) keys.set(m[1], file);
+  }
+  const missing = [...keys.entries()].filter(([k]) => !portHas(k));
+  totals.storage = { total: keys.size, missing: missing.length };
+  sections.push('## 4) مفاتيح التخزين المحلي');
+  sections.push('');
+  sections.push(`الإجمالي: **${keys.size}** — موجود: ${keys.size - missing.length} — ناقص: **${missing.length}**`);
+  sections.push('');
+  if (missing.length) {
+    sections.push(missing.map(([k, f]) => '`' + k + '` (' + f + ')').join(' · '));
+    sections.push('');
+  }
+}
+
+/* ── 5) مجموعات Firestore ── */
+{
+  const cols = new Map();
+  for (const [file, text] of Object.entries(ORIGINALS)) {
+    for (const m of text.matchAll(/(?:fbGet|fbGetAll|fbSet|fbDel|fbUpdate|fbAdd|collection|doc)\(\s*['"]([A-Za-z_][\w-]*)['"]/g)) {
+      const name = m[1];
+      if (['div', 'span', 'button'].includes(name)) continue;
+      if (!cols.has(name)) cols.set(name, file);
+    }
+  }
+  const missing = [...cols.entries()].filter(([c]) => !portHas(c));
+  totals.firestore = { total: cols.size, missing: missing.length };
+  sections.push('## 5) مجموعات Firestore');
+  sections.push('');
+  sections.push(`الإجمالي: **${cols.size}** — مستخدمة في النسخة الجديدة: ${cols.size - missing.length} — ناقصة: **${missing.length}**`);
+  sections.push('');
+  sections.push([...cols.keys()].map((c) => (missing.find(([m]) => m === c) ? '❌ `' + c + '`' : '✅ `' + c + '`')).join(' · '));
+  sections.push('');
+}
+
+/* ── 6) مسارات api/ ── */
+{
+  const apiDir = path.join(ROOT, 'api');
+  const files = fs.existsSync(apiDir) ? fs.readdirSync(apiDir).filter((f) => f.endsWith('.js')) : [];
+  let changed = [];
+  try {
+    const { execSync } = await import('node:child_process');
+    const diff = execSync('git diff --name-only origin/main -- api', { cwd: ROOT, encoding: 'utf8' }).trim();
+    changed = diff ? diff.split('\n') : [];
+  } catch (e) { changed = ['(تعذّر مقارنة git)']; }
+  totals.api = { total: files.length, changed: changed.length };
+  sections.push('## 6) مسارات api/');
+  sections.push('');
+  sections.push(`عدد الملفات: **${files.length}** — مختلفة عن \`main\`: **${changed.length}**`);
+  sections.push('');
+  sections.push(files.map((f) => (changed.includes('api/' + f) ? '⚠️ `api/' + f + '`' : '✅ `api/' + f + '`')).join(' · '));
+  sections.push('');
+  sections.push('> ملفات `api/` مشتركة بين النسختين (السيرفر مش بيتحول لـ React)، فالتطابق معناه إن الملف نفسه متغيّرش عن `main`.');
+  sections.push('');
+}
+
+/* ── 7) الهاندلرات والمستمعون ── */
+{
+  totals.handlers = { total: handlerRows.length, missing: handlerRows.filter((r) => r.status === 'NOT PORTED').length };
+  totals.listeners = { total: listenerRows.length, missing: listenerRows.filter((r) => r.status === 'NOT PORTED').length };
+  sections.push('## 7) الهاندلرات والمستمعون');
+  sections.push('');
+  sections.push(`الهاندلرات المضمّنة: **${totals.handlers.total}** — بدون مقابل: **${totals.handlers.missing}**`);
+  sections.push('');
+  sections.push(`مستمعو الأحداث: **${totals.listeners.total}** — بدون مقابل بالاسم: **${totals.listeners.missing}**`);
+  sections.push('');
+  sections.push('> React بيربط الأحداث بـ JSX، فغياب الاسم مش دليل على غياب المستمع.');
+  sections.push('');
+}
+
+/* ── 8) الـ Service Worker ── */
+{
+  const sw = read('sw.js');
+  const paths = new Set();
+  for (const m of sw.matchAll(/['"](\/[A-Za-z0-9._\/-]+)['"]/g)) paths.add(m[1]);
+  const rows = [...paths].map((p) => ({ path: p, exists: fs.existsSync(path.join(ROOT, p)) }));
+  const missing = rows.filter((r) => !r.exists);
+  const portRegisters = PORT_TEXT.some((p) => p.text.includes("register('/sw.js')") || p.text.includes('register("/sw.js")'));
+  totals.sw = { total: rows.length, missing: missing.length, portRegisters };
+  sections.push('## 8) الـ Service Worker');
+  sections.push('');
+  sections.push(`مسارات مذكورة في \`sw.js\`: **${rows.length}** — موجودة كملفات: ${rows.length - missing.length} — مفقودة: **${missing.length}**`);
+  sections.push('');
+  sections.push(`النسخة الجديدة بتسجّل \`/sw.js\`: **${portRegisters ? 'نعم' : 'لا'}**`);
+  sections.push('');
+  if (missing.length) {
+    sections.push('### مسارات مفقودة');
+    sections.push('');
+    sections.push(missing.map((r) => '`' + r.path + '`').join(' · '));
+    sections.push('');
+  }
+}
+
+/* ── نلحق كل ده بالملف + جدول إجمالي ── */
+{
+  const existing = fs.readFileSync(path.join(ROOT, 'COVERAGE.md'), 'utf8');
+  const head = '# تدقيق الأصول\n\n> كل الأرقام دي مولّدة من الملفات بـ `npm run coverage`. مفيش رقم مكتوب بإيد.\n\n| الفئة | الإجمالي | ناقص |\n|---|---|---|\n';
+  const rows = [
+    `| نصوص عربية | ${totals.arStrings.total} | ${totals.arStrings.missing} |`,
+    `| أصناف CSS | ${totals.css.total} | ${totals.css.missing} (+ ${totals.css.orphan} يتيمة، ${totals.css.invented} مُختلقة) |`,
+    `| معرّفات DOM | ${totals.ids.total} | ${totals.ids.missing} |`,
+    `| مفاتيح التخزين | ${totals.storage.total} | ${totals.storage.missing} |`,
+    `| مجموعات Firestore | ${totals.firestore.total} | ${totals.firestore.missing} |`,
+    `| مسارات api/ | ${totals.api.total} | ${totals.api.changed} مختلف عن main |`,
+    `| هاندلرات | ${totals.handlers.total} | ${totals.handlers.missing} |`,
+    `| مستمعو الأحداث | ${totals.listeners.total} | ${totals.listeners.missing} |`,
+    `| Service Worker | ${totals.sw.total} | ${totals.sw.missing} |`,
+  ].join('\n');
+  const out = existing + '\n\n' + head + rows + '\n\n' + sections.join('\n');
+  fs.writeFileSync(path.join(ROOT, 'COVERAGE.md'), out);
+  console.log('تدقيق الأصول:', JSON.stringify(totals, null, 1));
+}
