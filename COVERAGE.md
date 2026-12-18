@@ -781,10 +781,10 @@
 | الشاشة | الحالة | سطور الأصل | سطور الجديد | أول الفروق |
 |---|---|---|---|---|
 | home | DIFFERENT | 487 | 494 | 6 |
-| listings | HARNESS — تنقل: الأصل s-home / الجديد s-home | - | - | - |
-| add | HARNESS — تنقل: الأصل s-home / الجديد s-home | - | - | - |
-| myads | HARNESS — تنقل: الأصل s-home / الجديد s-home | - | - | - |
-| account | HARNESS — تنقل: الأصل s-home / الجديد فشل | - | - | - |
+| tourist | HARNESS — تنقل: الأصل s-home / الجديد فشل | - | - | - |
+| resident | HARNESS — تنقل: الأصل s-tourist / الجديد فشل | - | - | - |
+| favs | HARNESS — تنقل: الأصل s-resident / الجديد فشل | - | - | - |
+| account | HARNESS — تنقل: الأصل s-favs / الجديد فشل | - | - | - |
 
 ### home
 

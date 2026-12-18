@@ -23,11 +23,11 @@ const FAKE_PHONE = '01012345678';
 const FAKE_PASS = '1234';
 
 const SCREENS = [
-  { key: 'home', tab: ['الرئيسية', 'home'], expect: 's-home' },
-  { key: 'listings', tab: ['تصفح', 'listings'], expect: 's-listings' },
-  { key: 'add', tab: ['أضف عقار', 'أضف', 'add'], expect: 's-add' },
-  { key: 'myads', tab: ['إعلاناتي', 'myads'], expect: 's-myads' },
-  { key: 'account', tab: ['حسابي', 'account'], expect: 's-account' },
+  { key: 'home', tab: ['home', 'الرئيسية'], expect: 's-home' },
+  { key: 'tourist', tab: ['tourist', 'المصيف'], expect: 's-tourist' },
+  { key: 'resident', tab: ['resident', 'الإقامة'], expect: 's-resident' },
+  { key: 'favs', tab: ['favs', 'المفضلة'], expect: 's-favs' },
+  { key: 'account', tab: ['account', 'حسابي'], expect: 's-account' },
 ];
 
 const canonScript = () => {
@@ -107,10 +107,15 @@ const sessionUser = (() => { try { return JSON.parse(session['fares_current_user
 /* ── الضغط على التاب زي المستخدم + انتظار الشاشة ── */
 async function tapTab(page, labels, expect) {
   const clicked = await page.evaluate((labs) => {
-    const btns = Array.from(document.querySelectorAll('.bottom-nav button, .nav-btn, .bottom-nav .nav-item, .nav-item'));
+    /* الأول بالـ data-screen (موجود في النسختين بنفس القيم)، وبعده بالنص */
     for (const lab of labs) {
-      const b = btns.find((x) => (x.textContent || '').includes(lab) || (x.getAttribute('data-screen') || '') === lab);
-      if (b) { b.click(); return (b.textContent || '').trim().slice(0, 20); }
+      const byDs = document.querySelector('.bottom-nav [data-screen="' + lab + '"]');
+      if (byDs) { byDs.click(); return 'ds:' + lab; }
+    }
+    const btns = Array.from(document.querySelectorAll('.bottom-nav button'));
+    for (const lab of labs) {
+      const b = btns.find((x) => (x.textContent || '').includes(lab));
+      if (b) { b.click(); return 'text:' + lab; }
     }
     return null;
   }, labels);
