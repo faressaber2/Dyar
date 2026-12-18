@@ -9,6 +9,24 @@ import { useApp } from '../../context/AppContext';
 import { useAddForm } from '../useAddForm';
 import { fillAddFormFromProfile } from '../../lib/profile';
 
+/* ── أدوات Tailwind بدل أصناف style.css (القيم من القواعد بعد ترتيب الـ cascade) ──
+   الأصناف الأصلية (tog-btn2/chip/…) سايبها على العناصر لأن JS بيقلّب على .on، والأدوات
+   بـ ! عشان تغلب قواعد style.css اللي كلها !important. */
+const TOG_GRID2 = 'grid grid-cols-2 gap-[10px] mb-[18px]';
+const TOG_GRID4 = 'grid grid-cols-2 gap-[10px] mb-[16px]';
+const TOG_ROW4 = 'grid grid-cols-4 gap-[6px] mb-[16px]';
+const TOG_ROW5 = 'grid-cols-5 gap-[5px]';
+const TOG_BTN2 =
+  'px-[8px] py-[14px] rounded-[10px]! border-[1.5px]! border-[rgba(10,22,40,.09)]! bg-white! text-[#445570]! cursor-pointer font-[Cairo,sans-serif] font-bold text-[14px] flex items-center justify-center gap-[8px] shadow-[0_1px_4px_rgba(10,22,40,.06)]!';
+/* الحشو ونصف القطر وحجم الخط بدون ! عشان قواعد الصفوف (.tog-row4 .tog-btn / .tog-row5) تقدر تغلبها زي الأصل */
+const TOG_BTN =
+  'px-[8px] py-[15px] rounded-[10px] border-[1.5px]! border-[rgba(10,22,40,.09)]! bg-white! text-[#445570]! cursor-pointer font-[Cairo,sans-serif] font-bold text-[13px] flex flex-col items-center gap-[6px] shadow-[0_1px_4px_rgba(10,22,40,.06)]!';
+const TICON = 'text-[26px] flex items-center justify-center min-w-[26px]';
+const CHIPS = 'flex flex-wrap gap-[8px]';
+const CHIP =
+  'flex items-center gap-[6px] rounded-[50px]! border-[1.5px]! border-[rgba(10,22,40,.10)]! bg-white text-[12px]! font-bold text-[#3d4a5c] font-[Cairo,sans-serif] px-[13px]! py-[8px]! cursor-pointer whitespace-nowrap shadow-[0_1px_4px_rgba(10,22,40,.06)]!';
+const CICO = 'text-[16px]';
+
 export default function SAdd({ active }: { active?: boolean }) {
   /* ── منطق النموذج (منقول من selectProp/selectDeal/onRentTypeChange في app.js) ── */
   const { user, toast } = useApp();
@@ -254,25 +272,25 @@ export default function SAdd({ active }: { active?: boolean }) {
 
       <label id="prop-type-lbl">① نوع العقار</label>
       <div className="tog-row4 tog-row5">
-        <button className="tog-btn" id="btn-apt" onClick={(e) => act('selectProp(\'apt\')')(e)}><span className="ticon">🏠</span>شقة</button>
-        <button className="tog-btn" id="btn-house" onClick={(e) => act('selectProp(\'house\')')(e)}><span className="ticon">🏡</span>بيت</button>
-        <button className="tog-btn" id="btn-chalet" onClick={(e) => act('selectProp(\'chalet\')')(e)}><span className="ticon">🏖️</span>شاليه</button>
-        <button className="tog-btn" id="btn-land" onClick={(e) => act('selectProp(\'land\')')(e)}><span className="ticon">🌍</span>أرض</button>
-        <button className="tog-btn" id="btn-shop" onClick={(e) => act('selectProp(\'shop\')')(e)}><span className="ticon">🏪</span>محل</button>
+        <button className={'tog-btn ' + TOG_BTN} id="btn-apt" onClick={(e) => act('selectProp(\'apt\')')(e)}><span className={'ticon ' + TICON}>🏠</span>شقة</button>
+        <button className={'tog-btn ' + TOG_BTN} id="btn-house" onClick={(e) => act('selectProp(\'house\')')(e)}><span className={'ticon ' + TICON}>🏡</span>بيت</button>
+        <button className={'tog-btn ' + TOG_BTN} id="btn-chalet" onClick={(e) => act('selectProp(\'chalet\')')(e)}><span className={'ticon ' + TICON}>🏖️</span>شاليه</button>
+        <button className={'tog-btn ' + TOG_BTN} id="btn-land" onClick={(e) => act('selectProp(\'land\')')(e)}><span className={'ticon ' + TICON}>🌍</span>أرض</button>
+        <button className={'tog-btn ' + TOG_BTN} id="btn-shop" onClick={(e) => act('selectProp(\'shop\')')(e)}><span className={'ticon ' + TICON}>🏪</span>محل</button>
       </div>
       <div id="deal-sec" className={`${vis.dealSec ? "" : "hidden"}`}>
         <label id="deal-sec-lbl">② نوع المعاملة</label>
-        <div className="tog-grid2">
-          <button className="tog-btn2" id="btn-sale" onClick={(e) => act('selectDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
-          <button className="tog-btn2" id="btn-rent" onClick={(e) => act('selectDeal(\'rent\')')(e)}><span style={{fontSize: '18px'}}>🗓️</span>إيجار</button>
+        <div className={TOG_GRID2}>
+          <button className={'tog-btn2 ' + TOG_BTN2} id="btn-sale" onClick={(e) => act('selectDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
+          <button className={'tog-btn2 ' + TOG_BTN2} id="btn-rent" onClick={(e) => act('selectDeal(\'rent\')')(e)}><span style={{fontSize: '18px'}}>🗓️</span>إيجار</button>
         </div>
       </div>
       <div id="land-note" className={`info-box${vis.landNote ? "" : " hidden"}`}>🔑 الأراضي — تمليك فقط</div>
       <div id="shop-deal-sec" className={`${vis.shopDealSec ? "" : "hidden"}`}>
         <label id="shop-deal-sec-lbl">② نوع المعاملة</label>
-        <div className="tog-grid2">
-          <button className="tog-btn2" id="btn-shop-sale" onClick={(e) => act('selectShopDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
-          <button className="tog-btn2" id="btn-shop-rent" onClick={(e) => act('selectShopDeal(\'rent\')')(e)}><span style={{fontSize: '18px'}}>🗓️</span>إيجار سنوي</button>
+        <div className={TOG_GRID2}>
+          <button className={'tog-btn2 ' + TOG_BTN2} id="btn-shop-sale" onClick={(e) => act('selectShopDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
+          <button className={'tog-btn2 ' + TOG_BTN2} id="btn-shop-rent" onClick={(e) => act('selectShopDeal(\'rent\')')(e)}><span style={{fontSize: '18px'}}>🗓️</span>إيجار سنوي</button>
         </div>
       </div>
 
@@ -296,48 +314,48 @@ export default function SAdd({ active }: { active?: boolean }) {
 
       <div id="svc-box" className={`svc-box${vis.svcBox ? "" : " hidden"}`}>
         <label id="svc-lbl">③ الخدمات والمرافق المتاحة</label>
-        <div className="chips" id="svc-chips-rent">
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'water\')')(e)}><span className="cico">💧</span>مياه</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'gas\')')(e)}><span className="cico">🔥</span>غاز</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'elec\')')(e)}><span className="cico">⚡</span>كهرباء</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'sewage\')')(e)}><span className="cico">🚿</span>صرف صحي</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'elev\')')(e)}><span className="cico">🛗</span>أسانسير</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'park\')')(e)}><span className="cico">🚗</span>جراج</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'sec\')')(e)}><span className="cico">🔐</span>أمن وحراسة</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className="cico">🌊</span>إطلالة بحر</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'furn\')')(e)}><span className="cico">🛋️</span>مفروشة</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className="cico">❄️</span>تكييف</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'pool\')')(e)}><span className="cico">🏊</span>حمام سباحة</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className="cico">🏖️</span>شاطئ خاص</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'gym\')')(e)}><span className="cico">🏋️</span>جيم</button>
+        <div className={CHIPS} id="svc-chips-rent">
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'water\')')(e)}><span className={CICO}>💧</span>مياه</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'gas\')')(e)}><span className={CICO}>🔥</span>غاز</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'elec\')')(e)}><span className={CICO}>⚡</span>كهرباء</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'sewage\')')(e)}><span className={CICO}>🚿</span>صرف صحي</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'elev\')')(e)}><span className={CICO}>🛗</span>أسانسير</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'park\')')(e)}><span className={CICO}>🚗</span>جراج</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'sec\')')(e)}><span className={CICO}>🔐</span>أمن وحراسة</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className={CICO}>🌊</span>إطلالة بحر</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'furn\')')(e)}><span className={CICO}>🛋️</span>مفروشة</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className={CICO}>❄️</span>تكييف</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'pool\')')(e)}><span className={CICO}>🏊</span>حمام سباحة</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className={CICO}>🏖️</span>شاطئ خاص</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'gym\')')(e)}><span className={CICO}>🏋️</span>جيم</button>
         </div>
         
-        <div className="chips" id="svc-chips-sale" style={{display: 'none'}}>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'water\')')(e)}><span className="cico">💧</span>مياه</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'gas\')')(e)}><span className="cico">🔥</span>غاز</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'elec\')')(e)}><span className="cico">⚡</span>كهرباء</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'elev\')')(e)}><span className="cico">🛗</span>أسانسير</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className="cico">🌊</span>إطلالة بحر</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className="cico">❄️</span>تكييف</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className="cico">🏖️</span>شاطئ خاص</button>
+        <div className={CHIPS} id="svc-chips-sale" style={{display: 'none'}}>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'water\')')(e)}><span className={CICO}>💧</span>مياه</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'gas\')')(e)}><span className={CICO}>🔥</span>غاز</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'elec\')')(e)}><span className={CICO}>⚡</span>كهرباء</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'elev\')')(e)}><span className={CICO}>🛗</span>أسانسير</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className={CICO}>🌊</span>إطلالة بحر</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className={CICO}>❄️</span>تكييف</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className={CICO}>🏖️</span>شاطئ خاص</button>
         </div>
         
-        <div className="chips" id="svc-chips-chalet" style={{display: 'none'}}>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className="cico">🏖️</span>شاطئ خاص</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'pool\')')(e)}><span className="cico">🏊</span>حمام سباحة</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'compsec\')')(e)}><span className="cico">🔐</span>كومباوند أمن</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className="cico">🌊</span>إطلالة بحر</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'furn\')')(e)}><span className="cico">🛋️</span>مفروشة</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className="cico">❄️</span>تكييف</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'gym\')')(e)}><span className="cico">🏋️</span>جيم</button>
-          <button className="chip" onClick={(e) => act('toggleChip(this,\'park\')')(e)}><span className="cico">🚗</span>جراج</button>
+        <div className={CHIPS} id="svc-chips-chalet" style={{display: 'none'}}>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className={CICO}>🏖️</span>شاطئ خاص</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'pool\')')(e)}><span className={CICO}>🏊</span>حمام سباحة</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'compsec\')')(e)}><span className={CICO}>🔐</span>كومباوند أمن</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className={CICO}>🌊</span>إطلالة بحر</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'furn\')')(e)}><span className={CICO}>🛋️</span>مفروشة</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className={CICO}>❄️</span>تكييف</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'gym\')')(e)}><span className={CICO}>🏋️</span>جيم</button>
+          <button className={'chip ' + CHIP} onClick={(e) => act('toggleChip(this,\'park\')')(e)}><span className={CICO}>🚗</span>جراج</button>
         </div>
         <div id="svc-summary" className="svc-summary hidden"></div>
       </div>
 
       <div id="finish-box" className={`finish-box${vis.finishBox ? "" : " hidden"}`}>
         <label id="finish-lbl">🎨 التشطيب</label>
-        <div className="tog-grid4" style={{gap: '8px'}}>
+        <div className={TOG_GRID4} style={{gap: '8px'}}>
           <button className="finish-btn" id="fin-super" onClick={(e) => act('selectFinish(\'سوبر لوكس\')')(e)}><span className="fico">✨</span>سوبر لوكس</button>
           <button className="finish-btn" id="fin-lux" onClick={(e) => act('selectFinish(\'لوكس\')')(e)}><span className="fico">🏅</span>لوكس</button>
           <button className="finish-btn" id="fin-semi" onClick={(e) => act('selectFinish(\'نص تشطيب\')')(e)}><span className="fico">🔨</span>نص تشطيب</button>
@@ -350,16 +368,16 @@ export default function SAdd({ active }: { active?: boolean }) {
       <div id="apt-sale-extras" className={`${vis.aptSaleExtras ? "" : "hidden"}`}>
         <div style={{background: 'linear-gradient(135deg,#f0f7ff,#e8f4ff)', border: '1px solid #c8e6ff', borderRadius: '16px', padding: '16px', marginBottom: '16px'}}>
           <label style={{color: '#023e8a', marginBottom: '12px', display: 'block'}}>🛋️ الفرش</label>
-          <div className="tog-grid2">
-            <button className="tog-btn2" id="btn-furn-yes" onClick={(e) => act('selectFurnish(\'مفروشة\')')(e)}><span style={{fontSize: '18px'}}>🛋️</span>مفروشة</button>
-            <button className="tog-btn2" id="btn-furn-no" onClick={(e) => act('selectFurnish(\'غير مفروشة\')')(e)}><span style={{fontSize: '18px'}}>🏠</span>غير مفروشة</button>
+          <div className={TOG_GRID2}>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-furn-yes" onClick={(e) => act('selectFurnish(\'مفروشة\')')(e)}><span style={{fontSize: '18px'}}>🛋️</span>مفروشة</button>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-furn-no" onClick={(e) => act('selectFurnish(\'غير مفروشة\')')(e)}><span style={{fontSize: '18px'}}>🏠</span>غير مفروشة</button>
           </div>
         </div>
         <div style={{background: 'linear-gradient(135deg,#f0fff8,#e8fff2)', border: '1px solid #b8f0d8', borderRadius: '16px', padding: '16px', marginBottom: '16px'}}>
           <label style={{color: '#0a7a4a', marginBottom: '12px', display: 'block'}}>💳 طريقة الدفع</label>
-          <div className="tog-grid2">
-            <button className="tog-btn2" id="btn-apt-cash" onClick={(e) => act('selectAptPayment(\'كاش\')')(e)}><span style={{fontSize: '18px'}}>💵</span>كاش</button>
-            <button className="tog-btn2" id="btn-apt-install" onClick={(e) => act('selectAptPayment(\'أقساط\')')(e)}><span style={{fontSize: '18px'}}>📅</span>أقساط</button>
+          <div className={TOG_GRID2}>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-apt-cash" onClick={(e) => act('selectAptPayment(\'كاش\')')(e)}><span style={{fontSize: '18px'}}>💵</span>كاش</button>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-apt-install" onClick={(e) => act('selectAptPayment(\'أقساط\')')(e)}><span style={{fontSize: '18px'}}>📅</span>أقساط</button>
           </div>
         </div>
       </div>
@@ -417,7 +435,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
         <div id="sea-row" className={`f-group${vis.seaRow ? "" : " hidden"}`}>
           <label id="sea-lbl">🌊 المسافة عن البحر</label>
-          <div className="tog-grid4" id="sea-options-normal">
+          <div className={TOG_GRID4} id="sea-options-normal">
             <button className="sea-btn" onClick={(e) => act('selectSea(this,\'على البحر مباشرة\')')(e)}><span className="sico">🏖️</span>على البحر مباشرة</button>
             <button className="sea-btn" onClick={(e) => act('selectSea(this,\'أقل من 500م\')')(e)}><span className="sico">🚶</span>أقل من 500م</button>
             <button className="sea-btn" onClick={(e) => act('selectSea(this,\'500م - 1كم\')')(e)}><span className="sico">🛤️</span>500م - 1كم</button>
@@ -433,17 +451,17 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
         <div id="chalet-pool-row" className={`f-group${vis.chaletPoolRow ? "" : " hidden"}`}>
           <label>🏊 حمام سباحة</label>
-          <div className="tog-grid2">
-            <button className="tog-btn2" id="btn-pool-yes" onClick={(e) => act('selectChaletPool(\'حمام سباحة\')')(e)}><span style={{fontSize: '18px'}}>🏊</span>حمام سباحة</button>
-            <button className="tog-btn2" id="btn-pool-no" onClick={(e) => act('selectChaletPool(\'بدون\')')(e)}><span style={{fontSize: '18px'}}>🚫</span>بدون</button>
+          <div className={TOG_GRID2}>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-pool-yes" onClick={(e) => act('selectChaletPool(\'حمام سباحة\')')(e)}><span style={{fontSize: '18px'}}>🏊</span>حمام سباحة</button>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-pool-no" onClick={(e) => act('selectChaletPool(\'بدون\')')(e)}><span style={{fontSize: '18px'}}>🚫</span>بدون</button>
           </div>
         </div>
         <div id="shop-area-row" className="f-group hidden" style={{display: 'none!important'}}></div>
         <div id="shop-payment-row" className={`f-group${vis.shopPaymentRow ? "" : " hidden"}`}>
           <label>💳 طريقة الدفع</label>
-          <div className="tog-grid2">
-            <button className="tog-btn2" id="btn-pay-cash" onClick={(e) => act('selectShopPayment(\'كاش\')')(e)}><span style={{fontSize: '18px'}}>💵</span>كاش</button>
-            <button className="tog-btn2" id="btn-pay-install" onClick={(e) => act('selectShopPayment(\'أقساط\')')(e)}><span style={{fontSize: '18px'}}>📅</span>أقساط</button>
+          <div className={TOG_GRID2}>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-pay-cash" onClick={(e) => act('selectShopPayment(\'كاش\')')(e)}><span style={{fontSize: '18px'}}>💵</span>كاش</button>
+            <button className={'tog-btn2 ' + TOG_BTN2} id="btn-pay-install" onClick={(e) => act('selectShopPayment(\'أقساط\')')(e)}><span style={{fontSize: '18px'}}>📅</span>أقساط</button>
           </div>
         </div>
         <div className="f-group" id="add-phone-group">
