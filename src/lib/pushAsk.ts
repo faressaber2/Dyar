@@ -10,7 +10,7 @@ const PUSH_ASK_MAX_LATER = 3;                    /* وبعد 3 مرات "مش د
 let toastFn: (m: string) => void = () => {};
 export function configurePushAsk(deps: { toast: (m: string) => void }) { toastFn = deps.toast; }
 
-function canShow(): boolean {
+export function pushAskCanShow(): boolean {
   try {
     const n = +(localStorage.getItem(PUSH_ASK_N_LS) || 0);
     if (n >= PUSH_ASK_MAX_LATER) return false;
@@ -19,7 +19,7 @@ function canShow(): boolean {
   } catch (e) { return true; }
 }
 
-function injectCss() {
+export function injectPushAskCss() {
   if (document.getElementById('push-ask-css')) return;
   const st = document.createElement('style');
   st.id = 'push-ask-css';
@@ -53,9 +53,9 @@ function injectCss() {
   document.head.appendChild(st);
 }
 
-function showSheet() {
+export function showPushAskSheet() {
   if (document.getElementById('push-ask-overlay')) return;
-  injectCss();
+  injectPushAskCss();
   const ov = document.createElement('div');
   ov.id = 'push-ask-overlay';
   ov.onclick = (e: any) => { if (e.target === ov) pushAskLater(); };
@@ -78,7 +78,7 @@ function showSheet() {
   requestAnimationFrame(() => { requestAnimationFrame(() => { ov.classList.add('show'); }); });
 }
 
-function closeSheet() {
+export function closePushAskSheet() {
   const ov = document.getElementById('push-ask-overlay');
   if (!ov) return;
   ov.classList.remove('show');
@@ -90,11 +90,11 @@ export function pushAskLater() {
     localStorage.setItem(PUSH_ASK_TS_LS, String(Date.now()));
     localStorage.setItem(PUSH_ASK_N_LS, String((+(localStorage.getItem(PUSH_ASK_N_LS) || 0)) + 1));
   } catch (e) {}
-  closeSheet();
+  closePushAskSheet();
 }
 
 export function pushAskAccept() {
-  closeSheet();
+  closePushAskSheet();
   const w = window as any;
   w.OneSignalDeferred = w.OneSignalDeferred || [];
   w.OneSignalDeferred.push(async (OneSignal: any) => {
@@ -111,7 +111,7 @@ export function pushAskAccept() {
 
 export function maybeAskPushPermission() {
   if (document.getElementById('push-ask-overlay')) return;
-  if (!canShow()) return;
+  if (!pushAskCanShow()) return;
   const w = window as any;
   w.OneSignalDeferred = w.OneSignalDeferred || [];
   w.OneSignalDeferred.push(async (OneSignal: any) => {
@@ -122,7 +122,7 @@ export function maybeAskPushPermission() {
         return;
       }
       if (w.Notification && Notification.permission === 'denied') return; /* رافضها من إعدادات المتصفح */
-      showSheet();
+      showPushAskSheet();
     } catch (e) { console.warn('[Push] ask error:', e); }
   });
 }

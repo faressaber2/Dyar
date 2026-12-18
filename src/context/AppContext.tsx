@@ -32,7 +32,10 @@ import { configureAdminSettings, saveSettings, testDBConnection } from '../lib/a
 import { setStatsChartMode } from '../lib/adminStats';
 import { configureAdminNotify, renderNotifyPanel, sendAdminNotification, setPushSecretPrompt, ntState } from '../lib/adminNotify';
 import { configureAdminDummy, addDummyProperties, clearDummyProperties } from '../lib/adminDummy';
-import { configurePushAsk, maybeAskPushPermission, pushAskAccept, pushAskLater, schedulePushAsk } from '../lib/pushAsk';
+import {
+  configurePushAsk, maybeAskPushPermission, pushAskAccept, pushAskLater, schedulePushAsk,
+  showPushAskSheet, closePushAskSheet, injectPushAskCss, pushAskCanShow,
+} from '../lib/pushAsk';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -513,7 +516,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   /* شيت الإشعارات: نفس توقيت الأصل (7 ثواني بعد فتح التطبيق) + أزراره في الجسر */
   useEffect(() => {
     configurePushAsk({ toast: (m: string) => toast(m) });
-    registerGlobals({ pushAskAccept, pushAskLater, maybeAskPushPermission });
+    registerGlobals({
+      pushAskAccept, pushAskLater, maybeAskPushPermission,
+      /* نفس أسماء الأصل — كانت دوال عامة في app.js */
+      _showPushAskSheet: showPushAskSheet,
+      _closePushAskSheet: closePushAskSheet,
+      _injectPushAskCss: injectPushAskCss,
+      _pushAskCanShow: pushAskCanShow,
+    });
     schedulePushAsk();
   }, [toast]);
 
