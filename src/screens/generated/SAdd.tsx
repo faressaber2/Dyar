@@ -2,6 +2,7 @@
 /* Generated from legacy/index.html — markup parity with the original app. */
 import { useEffect, useState } from 'react';
 import { act, registerGlobals } from '../../legacy/bridge';
+import { addFlags, resetAddFlags } from '../addFlags';
 import { useApp } from '../../context/AppContext';
 import { useAddForm } from '../useAddForm';
 import { fillAddFormFromProfile } from '../../lib/profile';
@@ -43,6 +44,7 @@ export default function SAdd({ active }: { active?: boolean }) {
   };
 
   function selectProp(val: string) {
+    resetAddFlags();
     setPropType(val);
     setDealType(val === 'land' ? 'sale' : '');
     setShopDeal('');
@@ -62,6 +64,7 @@ export default function SAdd({ active }: { active?: boolean }) {
   }
 
   function selectDeal(val: string) {
+    resetAddFlags();
     setDealType(val);
     setChips({});
     ['btn-sale','btn-rent'].forEach((id) => {
@@ -92,9 +95,45 @@ export default function SAdd({ active }: { active?: boolean }) {
   }
 
   function toggleChip(val: string, el: HTMLElement | null) {
-    setChips((c) => ({ ...c, [val]: !c[val] }));
+    setChips((c) => {
+      const next = { ...c, [val]: !c[val] };
+      const picked = Object.keys(next).filter((k) => next[k]);
+      addFlags.services = picked;
+      const sum = document.getElementById('svc-summary');
+      if (sum) {
+        const labels = picked.map((k) => LMAP[k] || k);
+        if (labels.length) { sum.textContent = '✅ ' + labels.join(' · '); sum.classList.remove('hidden'); }
+        else sum.classList.add('hidden');
+      }
+      return next;
+    });
     if (el) el.classList.toggle('on');
   }
+
+
+  const LMAP: Record<string, string> = { water: 'مياه', gas: 'غاز', elec: 'كهرباء', sewage: 'صرف صحي', elev: 'أسانسير', park: 'جراج', sec: 'أمن وحراسة', seaview: 'إطلالة بحر', furn: 'مفروشة', ac: 'تكييف', pool: 'حمام سباحة', privatebeach: 'شاطئ خاص', gym: 'جيم', compsec: 'كومباوند أمن' };
+  const AR_D = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  const toEn = (s: string) => String(s || '').replace(/[٠-٩]/g, (d) => String(AR_D.indexOf(d)));
+  const toAr = (s: string) => String(s || '').replace(/\d/g, (d) => AR_D[Number(d)]);
+
+  function updatePriceHint() {
+    const priceEl = document.getElementById('price') as HTMLInputElement | null;
+    const raw = toEn(priceEl ? priceEl.value : '').replace(/[^\d]/g, '');
+    const hint = document.getElementById('price-hint');
+    if (!hint) return;
+    const num = parseInt(raw, 10);
+    hint.textContent = (raw && num > 0) ? '💰 ' + toAr(num.toLocaleString('ar-EG')) + ' ج.م' : '';
+  }
+
+  function formatPriceInput(node: any) {
+    if (!node) return;
+    const raw = toEn(node.value).replace(/[^\d]/g, '');
+    const num = parseInt(raw, 10);
+    node.value = (raw === '' || isNaN(num)) ? '' : toAr(num.toLocaleString('ar-EG'));
+    updatePriceHint();
+  }
+
+  useEffect(() => { resetAddFlags(); }, []);
 
   useEffect(() => {
     registerGlobals({
@@ -103,10 +142,51 @@ export default function SAdd({ active }: { active?: boolean }) {
       selectShopDeal,
       onRentTypeChange,
       onRegionChange,
-      toggleChip: (val: string) => toggleChip(val, null),
-      selectFurnish: () => {},
-      selectAptPayment: () => {},
-      selectShopPayment: () => {},
+      toggleChip: (el2: any, key: string) => toggleChip(key, el2 || null),
+      selectFurnish: (val: string) => {
+        addFlags.aptFurnish = val;
+        const y = document.getElementById('btn-furn-yes');
+        const n = document.getElementById('btn-furn-no');
+        if (y) y.classList.toggle('on', val === 'مفروشة');
+        if (n) n.classList.toggle('on', val === 'غير مفروشة');
+      },
+      selectAptPayment: (val: string) => {
+        addFlags.aptPayment = val;
+        const c = document.getElementById('btn-apt-cash');
+        const i = document.getElementById('btn-apt-install');
+        if (c) c.classList.toggle('on', val === 'كاش');
+        if (i) i.classList.toggle('on', val === 'أقساط');
+      },
+      selectShopPayment: (val: string) => {
+        addFlags.shopPayment = val;
+        const c = document.getElementById('btn-pay-cash');
+        const i = document.getElementById('btn-pay-install');
+        if (c) c.classList.toggle('on', val === 'كاش');
+        if (i) i.classList.toggle('on', val === 'أقساط');
+      },
+      selectSea: (el2: HTMLElement, val: string) => {
+        addFlags.nearSea = val;
+        document.querySelectorAll('.sea-btn').forEach((b) => b.classList.remove('on'));
+        if (el2 && el2.classList) el2.classList.add('on');
+      },
+      selectChaletPool: (val: string) => {
+        addFlags.chaletPool = val;
+        const y = document.getElementById('btn-pool-yes');
+        const n = document.getElementById('btn-pool-no');
+        if (y) y.classList.toggle('on', val === 'حمام سباحة');
+        if (n) n.classList.toggle('on', val === 'بدون');
+      },
+      selectFinish: (val: string) => {
+        addFlags.finishVal = val;
+        document.querySelectorAll('.finish-btn').forEach((b) => b.classList.remove('on'));
+        const id = ({ 'سوبر لوكس': 'fin-super', 'لوكس': 'fin-lux', 'نص تشطيب': 'fin-semi', 'عظم': 'fin-bare' } as any)[val];
+        const btn = id ? document.getElementById(id) : null;
+        if (btn) btn.classList.add('on');
+        const summary = document.getElementById('finish-summary');
+        if (summary) { summary.textContent = '🎨 التشطيب: ' + val; summary.classList.remove('hidden'); }
+      },
+      updatePriceHint: () => updatePriceHint(),
+      formatPriceInput: (el2: any) => formatPriceInput(el2),
     });
   });
 

@@ -7,6 +7,7 @@ import { notifyAdminNewAd } from '../services/telegram';
 import { normPhone } from '../lib/storage';
 import { MAX_IMAGES } from '../constants';
 import { getNextAdCode } from '../lib/adcode';
+import { addFlags, resetAddFlags } from './addFlags';
 
 const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | null)?.value || '').trim();
 
@@ -65,12 +66,13 @@ export function useAddForm() {
         size: String(size),
         aptArea: val('apt-area'),
         floor: val('floor'),
-        nearSea: val('nearSea'),
-        chaletPool: val('chaletPool'),
-        finishVal: val('finishVal'),
-        aptFurnish: val('aptFurnish'),
-        aptPayment: val('aptPayment'),
-        shopPayment: val('shopPayment'),
+        nearSea: addFlags.nearSea,
+        chaletPool: addFlags.chaletPool,
+        finishVal: addFlags.finishVal,
+        aptFurnish: addFlags.aptFurnish,
+        aptPayment: addFlags.aptPayment,
+        shopPayment: addFlags.shopPayment,
+        services: addFlags.services.slice(),
         desc: val('desc'),
         ownerName,
         phone,
@@ -134,8 +136,8 @@ export function useAddForm() {
       val('apt-area') ? 'مساحة الوحدة: ' + val('apt-area') + ' م²' : '',
       val('floor') ? 'الدور: ' + val('floor') : '',
       val('price') ? 'السعر: ' + val('price') + ' ج.م' : '',
-      val('finishVal') ? 'التشطيب: ' + val('finishVal') : '',
-      val('aptFurnish') ? 'الفرش: ' + val('aptFurnish') : '',
+      addFlags.finishVal ? 'التشطيب: ' + addFlags.finishVal : '',
+      addFlags.aptFurnish ? 'الفرش: ' + addFlags.aptFurnish : '',
     ].filter(Boolean).join('\n');
     setAiBusy(true);
     try {
