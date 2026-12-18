@@ -54,7 +54,12 @@ export default function SHome({ active }: { active?: boolean }) {
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fef3c7', color: '#92400e', padding: '4px 12px', borderRadius: '50px', fontSize: '11px', fontWeight: 800, border: '1px solid #fbbf24', marginBottom: '10px' }}>⏳ قيد المراجعة</div>
             <div style={{ fontSize: '15px', fontWeight: 800, color: '#1a2744', marginBottom: '3px' }}>{(PROP_LABEL[a.propType || ''] || 'عقار') + ' في ' + (a.region || '')}</div>
             {a.adCode ? <div style={{ fontSize: '11px', color: '#a0aec0', fontWeight: 700, marginBottom: '4px' }}>#{a.adCode}</div> : null}
-            <div style={{ fontSize: '13px', color: '#3d4a5c', marginBottom: '6px' }}>{'\u{1F4B0} ' + Number(a.price).toLocaleString('ar-EG') + ' ج.م · ' + (a.region || '')}</div>
+            {/* نفس سطر الأصل: السعر · عدد الغرف/المساحة · 📍 المنطقة */}
+            <div style={{ fontSize: '13px', color: '#3d4a5c', marginBottom: '6px' }}>
+              {'\u{1F4B0} ' + Number(a.price).toLocaleString('ar-EG') + ' ج.م'}
+              {a.size ? ' · ' + ((a.propType === 'apt' || a.propType === 'house' || a.propType === 'chalet') ? a.size + ' غرف' : a.size + ' م²') : ''}
+              {' · 📍 ' + (a.region || '')}
+            </div>
             <div style={{ fontSize: '11px', color: '#b45309', marginBottom: '12px' }}>{(a as any).submittedAt || ''}</div>
             <button onClick={(e) => { e.stopPropagation(); go('myads'); }} style={{ background: '#fee2e2', color: '#dc2626', border: '2px solid #fecaca', padding: '10px', width: '100%', borderRadius: '12px', fontFamily: 'Cairo,sans-serif', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>حذف الإعلان</button>
           </div>

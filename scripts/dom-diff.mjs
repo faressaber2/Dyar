@@ -1,12 +1,16 @@
 /* ════════════════════════════════════════════════════════════════
    مقارنة DOM: النسخة الجديدة (preview محلي) مقابل الأصل الحقيقي (dyarapp.vercel.app)
-   نفس البيانات (نفس مشروع Firestore) ونفس المقاس، وبعد كل خطوة تفاعل.
+
+   خطوات كل شاشة:
+     1) نفتح الأصل ونسجّل دخول وهمي (01012345678 / 1234) — قراءة فقط.
+     2) ننسخ جلسة الأصل بالحرف (localStorage) للنسخة الجديدة، فالحالتين متطابقتين.
+     3) نضغط زر التاب زي المستخدم، ونستنى لحد ما الشاشة النشطة تبقى هي المتوقعة في الاتنين.
+     4) لو الشاشتين مختلفتين → HARNESS (مش فرق منتج)، مش بنحسبها اختلاف.
+     5) لو نفس الشاشة → نطبّع الـ DOM ونقارن سطر بسطر.
 
    التشغيل:
      npx vite build && npx vite preview --port 4180 &
      node scripts/dom-diff.mjs
-
-   الناتج: سطر لكل شاشة (متطابقة / عدد الاختلافات + أول فروق)، وبيلحق قسم في COVERAGE.md
    ════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,15 +19,20 @@ import puppeteer from 'puppeteer-core';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ORIGINAL = process.env.ORIGINAL_URL || 'https://dyarapp.vercel.app/';
 const PORT = process.env.PORT_URL || 'http://localhost:4180/';
+const FAKE_PHONE = '01012345678';
+const FAKE_PASS = '1234';
 
-/* مستخدم وهمي — قراءة فقط، مش بنلمس قاعدة بياناته */
-const FAKE_USER = { phone: '01012345678', name: 'فارس صابر', accountType: 'مالك' };
-const FAKE_PROFILE = { name: 'فارس صابر', phone: '01012345678', linkedPhone: '01012345678', accountType: 'مالك', photo: '' };
+const SCREENS = [
+  { key: 'home', tab: ['الرئيسية', 'home'], expect: 's-home' },
+  { key: 'listings', tab: ['تصفح', 'listings'], expect: 's-listings' },
+  { key: 'add', tab: ['أضف عقار', 'أضف', 'add'], expect: 's-add' },
+  { key: 'myads', tab: ['إعلاناتي', 'myads'], expect: 's-myads' },
+  { key: 'account', tab: ['حسابي', 'account'], expect: 's-account' },
+];
 
-/* ── تطبيع DOM: تاج + خصائص مرتبة + نص مضغوط، بدون أشياء متغيّرة ── */
 const canonScript = () => {
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'LINK', 'META']);
-  const SKIP_ATTR = /^(style|src|srcset|href|nonce|integrity|aria-owns|aria-activedescendant)$/i;
+  const SKIP_ATTR = /^(style|src|srcset|href|nonce|integrity)$/i;
   const volatileId = /(^|[-_])(\d{6,})($|[-_])/;
   const out = [];
   const walk = (el, depth) => {
@@ -48,15 +57,11 @@ const canonScript = () => {
     out.push(depth + ' <' + el.tagName.toLowerCase() + (attrs.length ? ' ' + attrs.join(' ') : '') + '>');
     for (const ch of Array.from(el.childNodes)) walk(ch, depth + 1);
   };
-  const root = document.querySelector('.screen.active')
-    || document.querySelector('.screen')
-    || document.querySelector('#app')
-    || document.body;
+  const root = document.querySelector('.screen.active') || document.querySelector('.screen') || document.body;
   walk(root, 0);
-  return out;
+  return { id: (document.querySelector('.screen.active') || {}).id || 'none', lines: out };
 };
 
-/* ── فرق سطر بسطر: نرجّع أول الفروق وعددها ── */
 function diffLines(a, b, limit = 6) {
   const diffs = [];
   const max = Math.max(a.length, b.length);
@@ -75,74 +80,96 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 });
 
-async function openApp(url) {
-  const page = await browser.newPage();
-  await page.setViewport({ width: 420, height: 900, deviceScaleFactor: 1 });
-  await page.evaluateOnNewDocument((u, p) => {
-    try {
-      localStorage.setItem('fares_current_user', JSON.stringify(u));
-      localStorage.setItem('fares_broker_profile', JSON.stringify(p));
-    } catch (e) {}
-  }, FAKE_USER, FAKE_PROFILE);
-  await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
-  await new Promise((r) => setTimeout(r, 2500));
-  return page;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ── الأصل: دخول وهمي ونسخ الجلسة ── */
+const orig = await browser.newPage();
+await orig.setViewport({ width: 420, height: 900, deviceScaleFactor: 1 });
+await orig.goto(ORIGINAL, { waitUntil: 'networkidle2', timeout: 60000 });
+await sleep(2500);
+await orig.evaluate((ph, pw) => {
+  const p = document.getElementById('otp-phone');
+  const w = document.getElementById('otp-password');
+  if (p && w) { p.value = ph; w.value = pw; }
+  try { if (window.loginWithPhone) window.loginWithPhone(); } catch (e) {}
+}, FAKE_PHONE, FAKE_PASS);
+await sleep(4500);
+const session = await orig.evaluate(() => {
+  const out = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    out[k] = localStorage.getItem(k);
+  }
+  return out;
+});
+const sessionUser = (() => { try { return JSON.parse(session['fares_current_user'] || 'null'); } catch (e) { return null; } })();
+
+/* ── الضغط على التاب زي المستخدم + انتظار الشاشة ── */
+async function tapTab(page, labels, expect) {
+  const clicked = await page.evaluate((labs) => {
+    const btns = Array.from(document.querySelectorAll('.bottom-nav button, .nav-btn, .bottom-nav .nav-item, .nav-item'));
+    for (const lab of labs) {
+      const b = btns.find((x) => (x.textContent || '').includes(lab) || (x.getAttribute('data-screen') || '') === lab);
+      if (b) { b.click(); return (b.textContent || '').trim().slice(0, 20); }
+    }
+    return null;
+  }, labels);
+  for (let i = 0; i < 20; i++) {
+    const id = await page.evaluate(() => (document.querySelector('.screen.active') || {}).id || 'none');
+    if (id === expect) return { ok: true, clicked };
+    await sleep(250);
+  }
+  const id = await page.evaluate(() => (document.querySelector('.screen.active') || {}).id || 'none');
+  return { ok: false, clicked, got: id };
 }
-
-/* نفس التنقل في النسختين: دالة go العامة (موجودة في الأصل وفي الجسر) */
-const goScreen = async (page, id) => {
-  await page.evaluate((s) => {
-    try { if (typeof window.go === 'function') { window.go(s); return; } } catch (e) {}
-    const nav = Array.from(document.querySelectorAll('.nav-btn, .bottom-nav button'))
-      .find((b) => (b.getAttribute('data-screen') || '') === s);
-    if (nav) nav.click();
-  }, id);
-  await new Promise((r) => setTimeout(r, 1400));
-};
-
-const SCREENS = [
-  { key: 'home', id: 'home' },
-  { key: 'listings', id: 'listings' },
-  { key: 'add', id: 'add' },
-  { key: 'myads', id: 'myads' },
-  { key: 'account', id: 'account' },
-];
 
 const results = [];
 for (const s of SCREENS) {
-  let row = { screen: s.key, status: 'ERROR', diffs: 0, sample: [] };
-  try {
-    const [a, b] = await Promise.all([openApp(ORIGINAL), openApp(PORT)]);
-    await goScreen(a, s.id);
-    await goScreen(b, s.id);
-    const [da, db] = await Promise.all([
-      a.evaluate(canonScript),
-      b.evaluate(canonScript),
-    ]);
-    const d = diffLines(da, db);
-    const identical = da.length === db.length && d.length === 0;
-    row = { screen: s.key, status: identical ? 'IDENTICAL' : 'DIFFERENT', linesOriginal: da.length, linesPort: db.length, diffs: d.length, sample: d };
-    await a.close(); await b.close();
-  } catch (e) {
-    row = { screen: s.key, status: 'ERROR', why: String(e && e.message || e).slice(0, 120), diffs: 0, sample: [] };
+  const page = await browser.newPage();
+  await page.setViewport({ width: 420, height: 900, deviceScaleFactor: 1 });
+  /* نفس جلسة الأصل بالحرف */
+  await page.evaluateOnNewDocument((sess) => {
+    try { localStorage.clear(); for (const k of Object.keys(sess)) localStorage.setItem(k, sess[k]); } catch (e) {}
+  }, session);
+  await page.goto(PORT, { waitUntil: 'networkidle2', timeout: 60000 });
+  await sleep(2500);
+
+  const a = await tapTab(orig, s.tab, s.expect);
+  const b = await tapTab(page, s.tab, s.expect);
+  await sleep(800);
+
+  if (!a.ok || !b.ok) {
+    results.push({ screen: s.key, status: 'HARNESS', why: `تنقل: الأصل ${a.got || 'فشل'} / الجديد ${b.got || 'فشل'}` });
+    await page.close();
+    continue;
   }
-  results.push(row);
-  console.log(s.key, row.status, row.diffs || 0);
+
+  const [da, db] = await Promise.all([orig.evaluate(canonScript), page.evaluate(canonScript)]);
+  if (da.id !== db.id) {
+    results.push({ screen: s.key, status: 'HARNESS', why: `شاشتين مختلفتين: ${da.id} مقابل ${db.id}` });
+    await page.close();
+    continue;
+  }
+  const d = diffLines(da.lines, db.lines);
+  const identical = da.lines.length === db.lines.length && d.length === 0;
+  results.push({ screen: s.key, status: identical ? 'IDENTICAL' : 'DIFFERENT', linesOriginal: da.lines.length, linesPort: db.lines.length, diffs: d.length, sample: d });
+  await page.close();
+  console.log(s.key, identical ? 'IDENTICAL' : 'DIFFERENT', d.length);
 }
 
 const identical = results.filter((r) => r.status === 'IDENTICAL').length;
+const compared = results.filter((r) => r.status !== 'HARNESS').length;
+
 const md = [];
 md.push('## مقارنة DOM: النسخة الجديدة مقابل الأصل الحقيقي');
 md.push('');
-md.push(`> كل شاشة بتتفتح في نفس المتصفح ونفس المقاس (420×900) على الأصل \`${ORIGINAL}\` وعلى النسخة الجديدة، بنفس المستخدم الوهمي (قراءة فقط)، والـ DOM بيتطبّع (خصائص مرتبة، بدون style/src، نص مضغوط) وبعدين بيتقارن سطر بسطر.`);
+md.push(`> الأصل \`${ORIGINAL}\` والنسخة الجديدة على نفس المتصفح ونفس المقاس (420×900)، بنفس جلسة الدخول الوهمية (${FAKE_PHONE}) المنسوخة حرفيًا من الأصل، والتنقل بالضغط على التاب زي المستخدم مع انتظار الشاشة المتوقعة. الـ DOM بيتطبّع (خصائص مرتبة، بدون style/src، نص مضغوط) وبيتقارن سطر بسطر.`);
 md.push('');
-md.push(`**${identical} من ${results.length}** شاشة متطابقة.`);
+md.push(`**${identical} من ${results.length}** شاشة متطابقة (اتقارن منها فعليًا ${compared}).`);
 md.push('');
-md.push('| الشاشة | الحالة | سطور الأصل | سطور النسخة | أول الفروق |');
+md.push('| الشاشة | الحالة | سطور الأصل | سطور الجديد | أول الفروق |');
 md.push('|---|---|---|---|---|');
-for (const r of results) {
-  md.push(`| ${r.screen} | ${r.status}${r.why ? ' — ' + r.why : ''} | ${r.linesOriginal ?? '-'} | ${r.linesPort ?? '-'} | ${r.diffs} |`);
-}
+for (const r of results) md.push(`| ${r.screen} | ${r.status}${r.why ? ' — ' + r.why : ''} | ${r.linesOriginal ?? '-'} | ${r.linesPort ?? '-'} | ${r.diffs ?? '-'} |`);
 md.push('');
 for (const r of results.filter((x) => x.status === 'DIFFERENT')) {
   md.push(`### ${r.screen}`);
@@ -162,5 +189,5 @@ const prev = fs.existsSync(cov) ? fs.readFileSync(cov, 'utf8') : '';
 const marker = '## مقارنة DOM: النسخة الجديدة مقابل الأصل الحقيقي';
 const base = prev.includes(marker) ? prev.slice(0, prev.indexOf(marker)) : prev;
 fs.writeFileSync(cov, base + md.join('\n'));
-console.log(JSON.stringify({ identical, total: results.length, screens: results.map((r) => r.screen + ':' + r.status) }, null, 1));
+console.log(JSON.stringify({ identical, compared, total: results.length, sessionUser, rows: results.map((r) => r.screen + ':' + r.status) }, null, 1));
 await browser.close();
