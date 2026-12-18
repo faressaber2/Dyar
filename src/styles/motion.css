@@ -1,0 +1,85 @@
+/* ════════════════════════════════════════════════════════════════
+   الحركة والانتقالات — طبقة إضافية فقط.
+   مفيش أي تغيير في المقاسات أو المسافات أو الألوان أو السلوك.
+   كل حاجة بتتقفل لو المستخدم طالب تقليل الحركة (prefers-reduced-motion).
+   المدد ≤ 250ms، ما عدا الشيت.
+   ════════════════════════════════════════════════════════════════ */
+
+/* 1) انتقال الشاشة عند تبديل التاب */
+.screen.active {
+  animation: dy-screen-in 200ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes dy-screen-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 2) دخول الكروت متتابع — 24ms بين كل كارت، ومحدود بأول 12 كارت */
+.nc-card, .my-ad-card, .hf-card {
+  animation: dy-card-in 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.nc-card:nth-child(1), .my-ad-card:nth-child(1) { animation-delay: 0ms; }
+.nc-card:nth-child(2), .my-ad-card:nth-child(2) { animation-delay: 24ms; }
+.nc-card:nth-child(3), .my-ad-card:nth-child(3) { animation-delay: 48ms; }
+.nc-card:nth-child(4), .my-ad-card:nth-child(4) { animation-delay: 72ms; }
+.nc-card:nth-child(5), .my-ad-card:nth-child(5) { animation-delay: 96ms; }
+.nc-card:nth-child(6), .my-ad-card:nth-child(6) { animation-delay: 120ms; }
+.nc-card:nth-child(7), .my-ad-card:nth-child(7) { animation-delay: 144ms; }
+.nc-card:nth-child(8), .my-ad-card:nth-child(8) { animation-delay: 168ms; }
+.nc-card:nth-child(9), .my-ad-card:nth-child(9) { animation-delay: 192ms; }
+.nc-card:nth-child(10), .my-ad-card:nth-child(10) { animation-delay: 216ms; }
+.nc-card:nth-child(11), .my-ad-card:nth-child(11) { animation-delay: 240ms; }
+.nc-card:nth-child(12), .my-ad-card:nth-child(12) { animation-delay: 264ms; }
+.nc-card:nth-child(n+13), .my-ad-card:nth-child(n+13) { animation-delay: 264ms; }
+@keyframes dy-card-in {
+  from { opacity: 0; transform: translateY(8px) scale(.995); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 3) إحساس الضغط على أي زرار أو كارت */
+button, .nc-card, .my-ad-card, .filter-btn, .sort-btn, .nav-item, .cat-chip {
+  transition: transform 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
+}
+button:active, .nc-card:active, .my-ad-card:active, .filter-btn:active, .sort-btn:active, .nav-item:active {
+  transform: scale(.97);
+  opacity: .92;
+}
+.nav-item { transition: transform 120ms ease, opacity 120ms ease, color 120ms ease; }
+
+/* 4) الشيت السفلي والـ backdrop (الحركة كانت موجودة — بنضمن المدة والانسيابية) */
+#diyar-sheet { transition: transform 260ms cubic-bezier(.22, 1, .36, 1); }
+#diyar-sheet-overlay { transition: opacity 220ms ease; }
+
+/* 5) التوست الذكي بينزلق من اليمين */
+.st-item { transition: transform 220ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease; }
+
+/* 6) اهتزاز خفيف للحقل الغلط */
+.dy-shake { animation: dy-shake 260ms cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes dy-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-3px); }
+  40%, 60% { transform: translateX(3px); }
+}
+
+/* 7) كروت التحميل: اللمعة موجودة في الأصل، بنضمن إنها شغالة ومش تقيلة */
+.skeleton { animation-duration: 1.4s; }
+
+/* 8) احترام تقليل الحركة: كل حاجة بتتقفل */
+@media (prefers-reduced-motion: reduce) {
+  .screen.active,
+  .nc-card, .my-ad-card, .hf-card,
+  .dy-shake,
+  .st-item,
+  #diyar-sheet,
+  #diyar-sheet-overlay,
+  .skeleton,
+  button, .filter-btn, .sort-btn, .nav-item {
+    animation: none !important;
+    transition: none !important;
+  }
+  button:active, .nc-card:active, .my-ad-card:active,
+  .filter-btn:active, .sort-btn:active, .nav-item:active {
+    transform: none !important;
+  }
+}

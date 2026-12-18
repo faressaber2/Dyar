@@ -12,6 +12,16 @@ import { addFlags, resetAddFlags } from './addFlags';
 
 const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | null)?.value || '').trim();
 
+/* اهتزاز خفيف للحقل الغلط — بيحترم prefers-reduced-motion من الـ CSS */
+const shakeField = (id: string) => {
+  const el = document.getElementById(id) as HTMLElement | null;
+  if (!el) return;
+  el.classList.remove('dy-shake');
+  void el.offsetWidth;
+  el.classList.add('dy-shake');
+  setTimeout(() => el.classList.remove('dy-shake'), 320);
+};
+
 /* منطق نموذج إضافة العقار — منقول من validateForm/openPreview/confirmSend/cancelAdSubmit في app.js */
 export function useAddForm() {
   const { user, toast, go, refreshDB, settings, setLastAd } = useApp();
@@ -71,17 +81,17 @@ export function useAddForm() {
     const size = Number(val('size'));
 
     /* نفس ترتيب ونصوص validateForm في الأصل بالحرف */
-    if (!ownerName) { toast('❌ الاسم مطلوب — من فضلك أدخل اسمك الكامل'); return null; }
-    if (!val('propType')) { toast('❌ اختر نوع العقار أولاً (شقة / بيت / شاليه / أرض / محل)'); return null; }
-    if (!val('dealType')) { toast('❌ اختر نوع المعاملة (بيع / إيجار)'); return null; }
-    if (!region) { toast('❌ اختر المنطقة من القائمة'); return null; }
+    if (!ownerName) { toast('❌ الاسم مطلوب — من فضلك أدخل اسمك الكامل'); shakeField('owner-name'); return null; }
+    if (!val('propType')) { toast('❌ اختر نوع العقار أولاً (شقة / بيت / شاليه / أرض / محل)'); shakeField('btn-apt'); return null; }
+    if (!val('dealType')) { toast('❌ اختر نوع المعاملة (بيع / إيجار)'); shakeField('btn-sale'); return null; }
+    if (!region) { toast('❌ اختر المنطقة من القائمة'); shakeField('region-display'); return null; }
     if (region === 'مدينة مطروح' && val('propType') !== 'chalet' && !val('subregion')) {
-      toast('❌ اكتب اسم الحي أو المنطقة في مدينة مطروح'); return null;
+      toast('❌ اكتب اسم الحي أو المنطقة في مدينة مطروح'); shakeField('subregion'); return null;
     }
-    if (!price || isNaN(Number(price)) || Number(price) <= 0) { toast('❌ السعر مطلوب ويجب أن يكون رقمًا أكبر من الصفر'); return null; }
-    if (!phone) { toast('❌ رقم الواتساب مطلوب — من فضلك أدخله'); return null; }
-    if (!/^(010|011|012|015)\d{8}$/.test(phone)) { toast('⚠️ رقم الواتساب غير صحيح — من فضلك تأكد منه'); return null; }
-    if (!size || size <= 0) { toast('⚠️ اكتب ' + (['apt', 'house', 'chalet'].includes(val('propType') || '') ? 'عدد الغرف' : 'المساحة')); return null; }
+    if (!price || isNaN(Number(price)) || Number(price) <= 0) { toast('❌ السعر مطلوب ويجب أن يكون رقمًا أكبر من الصفر'); shakeField('price'); return null; }
+    if (!phone) { toast('❌ رقم الواتساب مطلوب — من فضلك أدخله'); shakeField('phone'); return null; }
+    if (!/^(010|011|012|015)\d{8}$/.test(phone)) { toast('⚠️ رقم الواتساب غير صحيح — من فضلك تأكد منه'); shakeField('phone'); return null; }
+    if (!size || size <= 0) { toast('⚠️ اكتب ' + (['apt', 'house', 'chalet'].includes(val('propType') || '') ? 'عدد الغرف' : 'المساحة')); shakeField('size'); return null; }
 
     const id = 'ad_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     /* نفس شروط validateForm في الأصل: كل حقل بيتقرأ بس في الحالة اللي بيظهر فيها */
