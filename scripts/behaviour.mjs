@@ -51,7 +51,7 @@ function arityOf(src) {
 async function loadPort() {
   const mods = [
     'src/lib/pure/price.ts', 'src/lib/pure/labels.ts', 'src/lib/pure/adDoc.ts', 'src/lib/pure/adMsg.ts',
-    'src/utils/arabic.ts', 'src/utils/crypto.ts', 'src/lib/ads.ts',
+    'src/utils/arabic.ts', 'src/utils/crypto.ts', 'src/lib/ads.ts', 'src/lib/pure/listing.ts', 'src/lib/pure/stats.ts', 'src/lib/pure/phone.ts',
   ].filter((f) => fs.existsSync(path.join(ROOT, f)));
   const entry = path.join(ROOT, 'scripts/.port-all.ts');
   fs.writeFileSync(entry, mods.map((m) => `export * from '../${m.replace(/\.tsx?$/, '')}';`).join('\n'));
@@ -170,6 +170,12 @@ for (const name of names) {
   }
   const orig = loaded.fn;
 
+  /* لو التوقيع مختلف (المنقول بياخد وسائط أقل) المقارنة مش عادلة — نسجّلها UNTESTED بسبب التوقيع */
+  if (arity > 0 && typeof pf.length === 'number' && pf.length > 0 && pf.length < arity) {
+    rows.push({ name, status: 'UNTESTED', why: 'توقيع مختلف: الأصل ' + arity + ' وسائط والمنقول ' + pf.length });
+    continue;
+  }
+
   let tested = 0, firstBad = null;
   for (const args of casesFor(arity)) {
     const a = outcome(orig, args);
@@ -222,6 +228,11 @@ for (const r of rows.filter((x) => x.status === 'UNTESTED')) {
   why[k] = (why[k] || 0) + 1;
 }
 for (const [k, v] of Object.entries(why).sort((a, b) => b[1] - a[1])) md.push(`- ${k}: **${v}**`);
+md.push('');
+md.push('### دوال نقية مالهاش نظير مُصدَّر (مرشحة للاستخراج)');
+md.push('');
+const noExport = rows.filter((r) => r.status === 'UNTESTED' && r.why.includes('نظير'));
+md.push(noExport.length ? noExport.map((r) => '`' + r.name + '`').join(' · ') : '—');
 md.push('');
 md.push('### الدوال المُثبَتة');
 md.push('');

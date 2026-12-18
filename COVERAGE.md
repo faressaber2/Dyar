@@ -741,17 +741,19 @@
 | التصنيف | العدد |
 |---|---|
 | إجمالي الدوال في الأصل | 403 |
-| **مُثبَتة سلوكيًا (TESTED-MATCHING)** | **8** |
-| مختلفة (TESTED-DIFFERENT) | 7 |
-| مش قابلة للعزل (UNTESTED) | 388 |
+| **مُثبَتة سلوكيًا (TESTED-MATCHING)** | **14** |
+| مختلفة (TESTED-DIFFERENT) | 9 |
+| مش قابلة للعزل (UNTESTED) | 380 |
 
 ### دوال مختلفة
 
 | الدالة | أول مدخل فاشل | الأصل | المنقول |
 |---|---|---|---|
 | `_areAreasSimilar` | [0,5] | false | true |
+| `_isImage` | [""] | THROW:Cannot read properties of undefined (reading 'startsWith') | false |
 | `_levenshtein` | [0,5] | undefined | 1 |
 | `_rvTimeLabel` | [""] | "منذ 20805 يوم" | "" |
+| `_shopDealOf` | [null] | "rent" | THROW:Cannot read properties of null (reading 'dealType') |
 | `_toAr` | [null] | "null" | "" |
 | `_toEn` | [null] | "null" | "" |
 | `buildAdMsg` | [""] | THROW:Cannot read properties of undefined (reading 'replace') | "🔔 *إعلان جديد ينتظر مراجعتك*\n━━━━━━━━━━━━━━━━━\n👤 *المعلن:* undefined\n📌 *ا |
@@ -760,9 +762,13 @@
 ### أسباب عدم القدرة على العزل
 
 - DOM/شبكة/مؤقتات: **306**
-- مالهاش نظير مُصدَّر بنفس الاسم: **73**
+- مالهاش نظير مُصدَّر بنفس الاسم: **65**
 - وسائط أكتر من 3: **9**
+
+### دوال نقية مالهاش نظير مُصدَّر (مرشحة للاستخراج)
+
+`_buildCard` · `_buildDummyAd` · `_buildRatingSummaryHtml` · `_buildReviewsListHtml` · `_calcUploadTimeout` · `_dummyPhotos` · `_dummyRand` · `_dummyRandInt` · `_favsDocRef` · `_getAdaptiveConcurrency` · `_getFirstAllowedTab` · `_levenshteinDistance` · `_match` · `_normalizeArabic` · `_normalizeAreaName` · `_pwB64` · `_pwFromB64` · `_pwHex` · `_pwSafeEqual` · `_pwaStepRow` · `_ratingStats` · `_refreshListingsView` · `_renderTabContent` · `_report` · `_resetSubmitBtnUI` · `_rvDocRef` · `_trackRecentlyViewed` · `_updateSpeedEstimate` · `_upsertUserCache` · `_userDocId` · `abortActiveUploads` · `adminHasPerm` · `adminViewUserAds` · `buildSkeletonCards` · `clearRecentlyViewed` · `clearUploadedMedia` · `deleteAllStorageAssets` · `digitBack` · `digitInput` · `dragMove` · `dragStart` · `fbCol` · `formatAdNumber` · `formatPriceInput` · `getMyPhone` · `getViews` · `groupSimilarAreaNames` · `hasMultiplePhotos` · `isFav` · `modalImgGo` · `modalImgNav` · `removePhoto` · `renderLineChart` · `sbFetch` · `sendOTP` · `setStatsChartMode` · `showIOSInstructions` · `showInstallSuccessScreen` · `showLoginAfterPWA` · `showNextFakeToast` · `showSuccessScreen` · `submitForm` · `totalSlides` · `updateUserBadge` · `verifyOTP`
 
 ### الدوال المُثبَتة
 
-`_arDigits` · `_fmtJoinDate` · `_fuzzyMatchPropType` · `_matchListingSearch` · `_matchMyAdSearch` · `_waClean` · `getCatLabel` · `isPbkdf2Hash`
+`_arDigits` · `_bucketByDay` · `_bucketByMonth` · `_cumulative` · `_fmtJoinDate` · `_fuzzyMatchPropType` · `_matchListingSearch` · `_matchMyAdSearch` · `_myAdsRecentSearchesKey` · `_normPhone` · `_parseAnyDate` · `_waClean` · `getCatLabel` · `isPbkdf2Hash`

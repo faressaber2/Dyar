@@ -4,6 +4,7 @@ import { db, fbGetDoc, fbSet, fbDelete } from '../services/firebase';
 import { LS } from '../constants';
 import type { Ad } from '../types';
 
+import { normPhone as normPhonePure } from './pure/phone';
 export function normPhone(v: unknown): string {
   let s = String(v == null ? '' : v);
   s = s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));

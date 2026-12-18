@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import ListingCard from '../components/ListingCard';
 import SkeletonCards from '../components/SkeletonCards';
 import { areAreasSimilar, arDigits, contactOwner, getCatLabel, matchListingSearch, shareAd } from '../lib/ads';
+import { applyListingFilters, groupSubregions, sortListings } from '../lib/pure/listing';
 import { loadDB } from '../lib/storage';
 
 /* شاشة الإعلانات — نفس markup وأصناف index.html الأصلي، والفلترة منقولة من renderListings/renderCards */
@@ -48,34 +49,8 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
 
   const regions = useMemo(() => ['الكل', ...Array.from(new Set(catFiltered.map((a) => a.region).filter(Boolean) as string[]))], [catFiltered]);
 
-  /* نفس renderSubregionFilters في الأصل: تظهر لمدينة مطروح بس، الاسم الكانوني هو الأطول،
-     والأول "كل الأحياء"، وكل حي جنبه عدّاد إعلاناته، والترتيب أبجدي عربي ثابت. */
-  const subregions = useMemo(() => {
-    if (region !== 'مدينة مطروح') return [] as { name: string; count: number }[];
-    const inRegion = catFiltered.filter((a) => a.region === 'مدينة مطروح' && a.subRegion);
-    if (!inRegion.length) return [] as { name: string; count: number }[];
-    const groups: string[] = [];
-    inRegion.forEach((a) => {
-      const n = String(a.subRegion);
-      const found = groups.find((g) => areAreasSimilar(g, n));
-      if (found) { if (n.length > found.length) { groups[groups.indexOf(found)] = n; } }
-      else groups.push(n);
-    });
-    const canonical: Record<string, string> = {};
-    inRegion.forEach((a) => {
-      const n = String(a.subRegion);
-      const g = groups.find((x) => areAreasSimilar(x, n));
-      if (g) canonical[n] = g;
-    });
-    const counts: Record<string, number> = {};
-    inRegion.forEach((a) => {
-      const canon = canonical[String(a.subRegion)] || String(a.subRegion);
-      counts[canon] = (counts[canon] || 0) + 1;
-    });
-    return Object.keys(counts)
-      .sort((a, b) => String(a).localeCompare(String(b), 'ar'))
-      .map((name) => ({ name, count: counts[name] }));
-  }, [catFiltered, region]);
+  /* نفس renderSubregionFilters: أحياء مدينة مطروح بس، بالاسم الكانوني وعدّاد كل حي */
+  const subregions = useMemo(() => groupSubregions(catFiltered, region), [catFiltered, region]);
 
   const presentTypes = useMemo(() => ['apt', 'house', 'chalet']
     .filter((t) => catFiltered.some((a) => a.propType === t)), [catFiltered]);
@@ -83,28 +58,10 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
   const isMixedCat = !cat || cat === 'all' || cat === 'تمليك'
     || ['يومي', 'أسبوعي', 'شهري (صيفي)', 'شهري (شتوي)', 'سنوي'].indexOf(cat) !== -1;
 
-  const shown = useMemo(() => {
-    let list = catFiltered;
-    if (propType !== 'الكل') list = list.filter((a) => a.propType === propType);
-    if (cat === 'محل' && shopType !== 'الكل') {
-      list = list.filter((a) => (a.dealType === 'sale' ? 'sale' : 'rent') === shopType);
-    }
-    if (region !== 'الكل') list = list.filter((a) => a.region === region);
-    if (subregion !== 'الكل') list = list.filter((a) => a.subRegion && areAreasSimilar(a.subRegion, subregion));
-    if (debouncedQuery) list = list.filter((a) => matchListingSearch(a, debouncedQuery));
-    if (appliedPrice) {
-      list = list.filter((a) => {
-        const p = Number(a.price) || 0;
-        return (!appliedPrice.min || p >= appliedPrice.min) && (!appliedPrice.max || p <= appliedPrice.max);
-      });
-    }
-    const out = list.slice();
-    if (sort === 'default') out.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-    else if (sort === 'new') out.sort((a, b) => new Date((b as any).submitted_ts || 0).getTime() - new Date((a as any).submitted_ts || 0).getTime());
-    else if (sort === 'cheap') out.sort((a, b) => Number(a.price) - Number(b.price));
-    else if (sort === 'expensive') out.sort((a, b) => Number(b.price) - Number(a.price));
-    return out;
-  }, [catFiltered, propType, shopType, cat, region, subregion, debouncedQuery, appliedPrice, sort]);
+  /* نفس renderCards: كل الفلاتر والترتيب في دالة نقية قابلة للاختبار */
+  const shown = useMemo(() => applyListingFilters(catFiltered, {
+    cat, propType, shopType, region, subregion, query: debouncedQuery, price: appliedPrice, sort,
+  }), [catFiltered, cat, propType, shopType, region, subregion, debouncedQuery, appliedPrice, sort]);
 
   const srcLabels: Record<string, string> = { tourist: 'المصيف ⛱️', resident: 'الإقامة 🏡', home: 'الرئيسية 🏠' };
 
