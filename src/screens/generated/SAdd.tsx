@@ -1,0 +1,281 @@
+/* eslint-disable */
+/* Generated from legacy/index.html — markup parity with the original app. */
+import { act } from '../../legacy/bridge';
+
+export default function SAdd({ active }: { active?: boolean }) {
+  return (
+<div id="s-add" className={'screen' + (active ? ' active' : '')}>
+    <button className="back-btn" onClick={(e) => act('go(\'home\')')(e)}>← رجوع</button>
+    <div className="form-card">
+      <div className="form-title">📝 أضف إعلانك مجاناً</div>
+
+      
+      <div className="broker-info-bar" id="add-broker-bar" style={{display: 'none'}}>
+        <div className="broker-bar-avatar" id="add-broker-avatar">👤<img id="add-broker-avatar-img" src="" style={{display: 'none', width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: '0', left: '0'}} /></div>
+        <div style={{flex: '1'}}>
+          <div style={{fontSize: '13px', fontWeight: '800', color: '#023e8a'}} id="add-broker-name-lbl">—</div>
+          <div style={{fontSize: '11px', color: '#3d4a5c', marginTop: '2px'}} id="add-broker-phone-lbl">—</div>
+          <div style={{fontSize: '10px', fontWeight: '700', padding: '2px 8px', borderRadius: '50px', background: '#e0f0ff', color: '#023e8a', display: 'inline-block', marginTop: '3px'}} id="add-broker-type-lbl"></div>
+        </div>
+        <button onClick={(e) => act('go(\'register\')')(e)} style={{background: '#f0f7ff', border: '1px solid #d0e8ff', color: '#0077b6', borderRadius: '10px', padding: '7px 12px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '700', fontSize: '11px', cursor: 'pointer'}}>✏️ تعديل</button>
+      </div>
+
+      <div className="f-group" id="add-name-group">
+        <label>اسمك (صاحب الإعلان)</label>
+        <input type="text" id="owner-name" placeholder="مثلاً: أحمد محمد" />
+      </div>
+
+      <label id="prop-type-lbl">① نوع العقار</label>
+      <div className="tog-row4 tog-row5">
+        <button className="tog-btn" id="btn-apt" onClick={(e) => act('selectProp(\'apt\')')(e)}><span className="ticon">🏠</span>شقة</button>
+        <button className="tog-btn" id="btn-house" onClick={(e) => act('selectProp(\'house\')')(e)}><span className="ticon">🏡</span>بيت</button>
+        <button className="tog-btn" id="btn-chalet" onClick={(e) => act('selectProp(\'chalet\')')(e)}><span className="ticon">🏖️</span>شاليه</button>
+        <button className="tog-btn" id="btn-land" onClick={(e) => act('selectProp(\'land\')')(e)}><span className="ticon">🌍</span>أرض</button>
+        <button className="tog-btn" id="btn-shop" onClick={(e) => act('selectProp(\'shop\')')(e)}><span className="ticon">🏪</span>محل</button>
+      </div>
+      <div id="deal-sec" className="hidden">
+        <label id="deal-sec-lbl">② نوع المعاملة</label>
+        <div className="tog-grid2">
+          <button className="tog-btn2" id="btn-sale" onClick={(e) => act('selectDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
+          <button className="tog-btn2" id="btn-rent" onClick={(e) => act('selectDeal(\'rent\')')(e)}><span style={{fontSize: '18px'}}>🗓️</span>إيجار</button>
+        </div>
+      </div>
+      <div id="land-note" className="info-box hidden">🔑 الأراضي — تمليك فقط</div>
+      <div id="shop-deal-sec" className="hidden">
+        <label id="shop-deal-sec-lbl">② نوع المعاملة</label>
+        <div className="tog-grid2">
+          <button className="tog-btn2" id="btn-shop-sale" onClick={(e) => act('selectShopDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
+          <button className="tog-btn2" id="btn-shop-rent" onClick={(e) => act('selectShopDeal(\'rent\')')(e)}><span style={{fontSize: '18px'}}>🗓️</span>إيجار سنوي</button>
+        </div>
+      </div>
+
+      <div id="rent-box" className="rent-box hidden">
+        <label id="rent-box-lbl">نوع الإيجار</label>
+        <select id="rentType" style={{display: 'none'}}>
+          <option defaultValue="يومي">يومي</option>
+          <option defaultValue="أسبوعي">أسبوعي</option>
+          <option defaultValue="شهري (صيفي)">شهري (صيفي)</option>
+          <option defaultValue="شهري (شتوي)">شهري (شتوي)</option>
+          <option defaultValue="سنوي">سنوي</option>
+        </select>
+        <div className="diyar-select-trigger" onClick={(e) => act('_openSheet(\'rentType\')')(e)}>
+          <span id="rentType-display" className="diyar-select-placeholder">اختر نوع الإيجار...</span>
+          <span className="diyar-select-arrow">▾</span>
+        </div>
+      </div>
+
+      <div id="svc-box" className="svc-box hidden">
+        <label id="svc-lbl">③ الخدمات والمرافق المتاحة</label>
+        <div className="chips" id="svc-chips-rent">
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'water\')')(e)}><span className="cico">💧</span>مياه</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'gas\')')(e)}><span className="cico">🔥</span>غاز</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'elec\')')(e)}><span className="cico">⚡</span>كهرباء</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'sewage\')')(e)}><span className="cico">🚿</span>صرف صحي</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'elev\')')(e)}><span className="cico">🛗</span>أسانسير</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'park\')')(e)}><span className="cico">🚗</span>جراج</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'sec\')')(e)}><span className="cico">🔐</span>أمن وحراسة</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className="cico">🌊</span>إطلالة بحر</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'furn\')')(e)}><span className="cico">🛋️</span>مفروشة</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className="cico">❄️</span>تكييف</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'pool\')')(e)}><span className="cico">🏊</span>حمام سباحة</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className="cico">🏖️</span>شاطئ خاص</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'gym\')')(e)}><span className="cico">🏋️</span>جيم</button>
+        </div>
+        
+        <div className="chips" id="svc-chips-sale" style={{display: 'none'}}>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'water\')')(e)}><span className="cico">💧</span>مياه</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'gas\')')(e)}><span className="cico">🔥</span>غاز</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'elec\')')(e)}><span className="cico">⚡</span>كهرباء</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'elev\')')(e)}><span className="cico">🛗</span>أسانسير</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className="cico">🌊</span>إطلالة بحر</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className="cico">❄️</span>تكييف</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className="cico">🏖️</span>شاطئ خاص</button>
+        </div>
+        
+        <div className="chips" id="svc-chips-chalet" style={{display: 'none'}}>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'privatebeach\')')(e)}><span className="cico">🏖️</span>شاطئ خاص</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'pool\')')(e)}><span className="cico">🏊</span>حمام سباحة</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'compsec\')')(e)}><span className="cico">🔐</span>كومباوند أمن</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'seaview\')')(e)}><span className="cico">🌊</span>إطلالة بحر</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'furn\')')(e)}><span className="cico">🛋️</span>مفروشة</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'ac\')')(e)}><span className="cico">❄️</span>تكييف</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'gym\')')(e)}><span className="cico">🏋️</span>جيم</button>
+          <button className="chip" onClick={(e) => act('toggleChip(this,\'park\')')(e)}><span className="cico">🚗</span>جراج</button>
+        </div>
+        <div id="svc-summary" className="svc-summary hidden"></div>
+      </div>
+
+      <div id="finish-box" className="finish-box hidden">
+        <label id="finish-lbl">🎨 التشطيب</label>
+        <div className="tog-grid4" style={{gap: '8px'}}>
+          <button className="finish-btn" id="fin-super" onClick={(e) => act('selectFinish(\'سوبر لوكس\')')(e)}><span className="fico">✨</span>سوبر لوكس</button>
+          <button className="finish-btn" id="fin-lux" onClick={(e) => act('selectFinish(\'لوكس\')')(e)}><span className="fico">🏅</span>لوكس</button>
+          <button className="finish-btn" id="fin-semi" onClick={(e) => act('selectFinish(\'نص تشطيب\')')(e)}><span className="fico">🔨</span>نص تشطيب</button>
+          <button className="finish-btn" id="fin-bare" onClick={(e) => act('selectFinish(\'عظم\')')(e)}><span className="fico">🧱</span>عظم</button>
+        </div>
+        <div id="finish-summary" className="finish-summary hidden"></div>
+      </div>
+
+      
+      <div id="apt-sale-extras" className="hidden">
+        <div style={{background: 'linear-gradient(135deg,#f0f7ff,#e8f4ff)', border: '1px solid #c8e6ff', borderRadius: '16px', padding: '16px', marginBottom: '16px'}}>
+          <label style={{color: '#023e8a', marginBottom: '12px', display: 'block'}}>🛋️ الفرش</label>
+          <div className="tog-grid2">
+            <button className="tog-btn2" id="btn-furn-yes" onClick={(e) => act('selectFurnish(\'مفروشة\')')(e)}><span style={{fontSize: '18px'}}>🛋️</span>مفروشة</button>
+            <button className="tog-btn2" id="btn-furn-no" onClick={(e) => act('selectFurnish(\'غير مفروشة\')')(e)}><span style={{fontSize: '18px'}}>🏠</span>غير مفروشة</button>
+          </div>
+        </div>
+        <div style={{background: 'linear-gradient(135deg,#f0fff8,#e8fff2)', border: '1px solid #b8f0d8', borderRadius: '16px', padding: '16px', marginBottom: '16px'}}>
+          <label style={{color: '#0a7a4a', marginBottom: '12px', display: 'block'}}>💳 طريقة الدفع</label>
+          <div className="tog-grid2">
+            <button className="tog-btn2" id="btn-apt-cash" onClick={(e) => act('selectAptPayment(\'كاش\')')(e)}><span style={{fontSize: '18px'}}>💵</span>كاش</button>
+            <button className="tog-btn2" id="btn-apt-install" onClick={(e) => act('selectAptPayment(\'أقساط\')')(e)}><span style={{fontSize: '18px'}}>📅</span>أقساط</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rest-form" className="hidden">
+        <div className="f-group">
+          <label id="region-lbl">المنطقة في مطروح</label>
+          <select id="region" style={{display: 'none'}}>
+            <option defaultValue="">اختر المنطقة...</option>
+            <option>مدينة مطروح</option><option>علم الروم</option>
+            <option>الساحل الشمالي</option><option>سيدي عبد الرحمن</option>
+            <option>مارينا</option><option>الضبعة</option>
+            <option>النجيلة</option><option>أخرى</option>
+          </select>
+          <div className="diyar-select-trigger" onClick={(e) => act('_openSheet(\'region\')')(e)}>
+            <span id="region-display" className="diyar-select-placeholder">اختر المنطقة...</span>
+            <span className="diyar-select-arrow">▾</span>
+          </div>
+        </div>
+        <div id="compound-row" className="f-group hidden">
+          <label>اسم الكومباوند أو البحر</label>
+          <input type="text" id="compound-name" placeholder="مثلاً: مراسي، هاسيندا، تلال الساحل..." />
+        </div>
+        <div id="subregion-row" className="f-group hidden">
+          <label>الحي / المنطقة في مرسى مطروح</label>
+          <input type="text" id="subregion" placeholder="اكتب اسم الحي أو المنطقة..." />
+        </div>
+        <div className="row2">
+          <div>
+            <label id="price-lbl">السعر (ج.م)</label>
+            <input type="number" id="price" placeholder="0" onInput={(e) => act('updatePriceHint()')(e)} />
+            <div className="price-hint" id="price-hint"></div>
+          </div>
+          <div>
+            <label id="size-lbl">عدد الغرف</label>
+            <input type="number" id="size" placeholder="3" />
+            <div id="apt-area-wrap" className="hidden" style={{marginTop: '8px'}}>
+              <label style={{fontSize: '12px', color: '#3d4a5c', fontWeight: '700', marginBottom: '4px', display: 'block'}}>المساحة (م²)</label>
+              <input type="number" id="apt-area" placeholder="120" />
+            </div>
+          </div>
+        </div>
+        <div id="floor-row" className="f-group hidden">
+          <label id="floor-lbl">الدور</label>
+          <select id="floor" style={{display: 'none'}}>
+            <option defaultValue="">اختر الدور...</option>
+            <option>أرضي</option><option>أول</option><option>ثاني</option>
+            <option>ثالث</option><option>رابع</option><option>خامس</option>
+            <option>سادس فأعلى</option><option>روف</option>
+          </select>
+          <div className="diyar-select-trigger" onClick={(e) => act('_openSheet(\'floor\')')(e)}>
+            <span id="floor-display" className="diyar-select-placeholder">اختر الدور...</span>
+            <span className="diyar-select-arrow">▾</span>
+          </div>
+        </div>
+        <div id="sea-row" className="f-group hidden">
+          <label id="sea-lbl">🌊 المسافة عن البحر</label>
+          <div className="tog-grid4" id="sea-options-normal">
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'على البحر مباشرة\')')(e)}><span className="sico">🏖️</span>على البحر مباشرة</button>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'أقل من 500م\')')(e)}><span className="sico">🚶</span>أقل من 500م</button>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'500م - 1كم\')')(e)}><span className="sico">🛤️</span>500م - 1كم</button>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'أكثر من 1كم\')')(e)}><span className="sico">📍</span>أكثر من 1كم</button>
+          </div>
+          <div className="tog-row4 tog-row5" id="sea-options-chalet" style={{display: 'none'}}>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'صف أول\')')(e)}><span className="sico">🥇</span>صف أول</button>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'صف تاني\')')(e)}><span className="sico">🥈</span>صف تاني</button>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'صف تالت\')')(e)}><span className="sico">🥉</span>صف تالت</button>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'صف رابع\')')(e)}><span className="sico">🏘️</span>صف رابع</button>
+            <button className="sea-btn" onClick={(e) => act('selectSea(this,\'أكثر من 500 متر\')')(e)}><span className="sico">📍</span>أكثر من 500م</button>
+          </div>
+        </div>
+        <div id="chalet-pool-row" className="f-group hidden">
+          <label>🏊 حمام سباحة</label>
+          <div className="tog-grid2">
+            <button className="tog-btn2" id="btn-pool-yes" onClick={(e) => act('selectChaletPool(\'حمام سباحة\')')(e)}><span style={{fontSize: '18px'}}>🏊</span>حمام سباحة</button>
+            <button className="tog-btn2" id="btn-pool-no" onClick={(e) => act('selectChaletPool(\'بدون\')')(e)}><span style={{fontSize: '18px'}}>🚫</span>بدون</button>
+          </div>
+        </div>
+        <div id="shop-area-row" className="f-group hidden" style={{display: 'none!important'}}></div>
+        <div id="shop-payment-row" className="f-group hidden">
+          <label>💳 طريقة الدفع</label>
+          <div className="tog-grid2">
+            <button className="tog-btn2" id="btn-pay-cash" onClick={(e) => act('selectShopPayment(\'كاش\')')(e)}><span style={{fontSize: '18px'}}>💵</span>كاش</button>
+            <button className="tog-btn2" id="btn-pay-install" onClick={(e) => act('selectShopPayment(\'أقساط\')')(e)}><span style={{fontSize: '18px'}}>📅</span>أقساط</button>
+          </div>
+        </div>
+        <div className="f-group" id="add-phone-group">
+          <label>رقم واتساب الخاص بك</label>
+          <input type="tel" id="phone" placeholder="010xxxxxxxx" />
+        </div>
+        <div className="f-group">
+          <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px'}}>
+            <label style={{marginBottom: '0'}}>وصف مختصر (اختياري)</label>
+            <button type="button" id="ai-desc-btn" onClick={(e) => act('aiGenerateDesc()')(e)} style={{background: 'linear-gradient(135deg,#5b21b6,#7c3aed)', color: 'white', border: 'none', padding: '7px 13px', borderRadius: '50px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '800', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', boxShadow: '0 3px 10px rgba(124,58,237,.35)', transition: 'all .2s', whiteSpace: 'nowrap'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; }}>
+              <span id="ai-desc-btn-icon">✨</span>
+              <span id="ai-desc-btn-text">اكتب بالذكاء الاصطناعي</span>
+            </button>
+          </div>
+          <textarea id="desc" placeholder="سيُكتب تلقائياً بالذكاء الاصطناعي عند الضغط على الزر أعلاه، أو اكتب وصفك يدوياً..."></textarea>
+        </div>
+        <div className="f-group">
+          <label id="photo-area-label">📸 صور العقار — اختياري (حتى 5 صور) · 0/5 صور</label>
+          <div className="photo-upload-area" id="photo-area" onClick={(e) => act('document.getElementById(\'photo-input\').click()')(e)}>
+            <div className="photo-placeholder" id="photo-placeholder">
+              <span style={{fontSize: '36px'}}>📷</span>
+              <div style={{fontWeight: '700', color: '#0077b6', marginTop: '6px'}}>اضغط لإضافة صور</div>
+              <div style={{fontSize: '12px', color: '#3d4a5c', marginTop: '3px'}}>JPG, PNG</div>
+            </div>
+            <div className="photo-previews" id="photo-previews" style={{display: 'none'}}></div>
+          </div>
+          <input type="file" id="photo-input" accept="image/*" multiple style={{display: 'none'}} onChange={(e) => act('handlePhotos(this)')(e)} />
+        </div>
+        
+        <div className="featured-toggle-row" onClick={(e) => act('toggleFeaturedOption()')(e)} id="featured-toggle-row">
+          <div>
+            <div style={{fontSize: '15px', fontWeight: '800', color: '#92400e'}}>⭐ مَيِّز إعلانك</div>
+            <div style={{fontSize: '12px', color: '#b45309', marginTop: '3px'}}>يظهر في الأعلى بإطار ذهبي · <span id="form-feat-price-hint">50</span> ج.م فقط</div>
+          </div>
+          <div className="toggle-switch" id="featured-toggle-sw"><div className="toggle-knob"></div></div>
+        </div>
+
+        
+        <div className="featured-payment-box" id="featured-payment-box">
+          <div className="payment-title">⭐ تفاصيل التمييز</div>
+          <div className="payment-sub">حوّل <strong id="form-feat-price-sub">50</strong> ج.م فودافون كاش إلى الرقم أدناه، ثم اضغط زر الواتساب وسيُرسل تفاصيل إعلانك تلقائياً</div>
+          <div className="payment-wallet">
+            <div className="payment-wallet-label">رقم فودافون كاش</div>
+            <div className="payment-wallet-num" id="form-feat-wallet">01005581620</div>
+          </div>
+          <div style={{textAlign: 'center', marginBottom: '16px'}}><span className="payment-amount">💰 <span id="form-feat-price-pill">50</span> ج.م</span></div>
+          <button className="btn-wa-confirm" onClick={(e) => act('sendFeaturedRequest()')(e)}>
+            <svg width={18} height={18} viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" /><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.543 4.063 1.494 5.771L0 24l6.381-1.474A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.65-.51-5.17-1.4l-.37-.22-3.79.875.944-3.686-.241-.381A9.964 9.964 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" /></svg>
+            تواصل واتساب لتمييز إعلانك
+          </button>
+        </div>
+
+        <div className="submit-btn-wrap" id="submit-btn-wrap">
+          <button className="submit-btn" id="submit-ad-btn" onClick={(e) => act('submitAdDirect()')(e)}>
+            <svg width={20} height={20} viewBox="0 0 24 24" fill="white" style={{flexShrink: '0'}}><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
+            إرسال الإعلان
+          </button>
+          <button className="submit-cancel-btn hidden" id="submit-cancel-btn" onClick={(e) => act('cancelAdSubmit()')(e)} title="إلغاء الإرسال">✕</button>
+        </div>
+        <p style={{textAlign: 'center', fontSize: '12px', color: '#3d4a5c', marginTop: '10px'}}>⏳ سيصلك رد خلال دقائق بعد المراجعة</p>
+      </div>
+    </div>
+  </div>
+  );
+}

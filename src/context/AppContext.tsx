@@ -1,0 +1,365 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { Ad, AppUser, ConfirmOptions, ScreenId } from '../types';
+import { ADMIN_NUMBER, ADMIN_PHONE, LS } from '../constants';
+import {
+  loadDBAsync, loadDB, loadUsers, fetchUserByPhone, saveUserToSB, upsertUserCache,
+  savePhone, getSavedPhones, loadSettings, loadSettingsAsync, loadSubAdminsAsync, saveSubAdmins,
+  serverAdminCheck, setAdminToken, loadBrokerProfile, saveBrokerProfileLocal,
+  loadFavs, saveFavs, loadFavsFromDB, resetFavsCache, loadRecentlyViewedFromDB, resetRVCache,
+} from '../lib/storage';
+import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/crypto';
+import { normPhone } from '../lib/storage';
+import { osIdentifyUser, osLogoutUser } from '../services/onesignal';
+import { registerGlobals, setToast as setBridgeToast } from '../legacy/bridge';
+
+type Screen = ScreenId | 'admin-panel';
+
+interface AppCtx {
+  screen: Screen;
+  go: (id: string) => void;
+  setScreen: (s: Screen) => void;
+
+  user: AppUser | null;
+  isAdmin: boolean;
+  isBroker: boolean;
+  brokerProfile: any;
+  saveBrokerProfile: (p: any) => void;
+
+  loginOpen: boolean;
+  setLoginOpen: (v: boolean) => void;
+  savedPhones: string[];
+  login: (phoneRaw: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  guestBrowse: () => void;
+
+  toast: (msg: string) => void;
+  toastText: string;
+  toastShow: boolean;
+
+  confirm: (opts: ConfirmOptions) => Promise<boolean>;
+  confirmState: { open: boolean; opts: ConfirmOptions };
+  resolveConfirm: (v: boolean) => void;
+
+  favs: string[];
+  toggleFav: (id: string) => void;
+
+  db: { pending: Ad[]; approved: Ad[] };
+  refreshDB: (force?: boolean) => Promise<void>;
+  settings: any;
+
+  adminOpen: boolean;
+  setAdminOpen: (v: boolean) => void;
+  propModalId: string | null;
+  openPropModal: (id: string) => void;
+  closePropModal: () => void;
+}
+
+const Ctx = createContext<AppCtx | null>(null);
+export function useApp(): AppCtx {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('useApp must be used inside AppProvider');
+  return c;
+}
+
+function readCurrentUser(): AppUser | null {
+  try {
+    const raw = localStorage.getItem(LS.currentUser);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [screen, setScreenState] = useState<Screen>('home');
+  const [user, setUser] = useState<AppUser | null>(readCurrentUser);
+  const [brokerProfile, setBrokerProfile] = useState<any>(loadBrokerProfile);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [savedPhones, setSavedPhones] = useState<string[]>(getSavedPhones);
+  const [toastText, setToastText] = useState('');
+  const [toastShow, setToastShow] = useState(false);
+  const [confirmState, setConfirmState] = useState<{ open: boolean; opts: ConfirmOptions }>({ open: false, opts: {} });
+  const [favs, setFavs] = useState<string[]>(loadFavs);
+  const [db, setDb] = useState<{ pending: Ad[]; approved: Ad[] }>(loadDB);
+  const [settings, setSettings] = useState<any>(loadSettings);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [propModalId, setPropModalId] = useState<string | null>(null);
+
+  const confirmResolver = useRef<((v: boolean) => void) | null>(null);
+  const toastTimer = useRef<any>(null);
+
+  /* ── toast ── */
+  const toast = useCallback((msg: string) => {
+    setToastText(msg);
+    setToastShow(true);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastShow(false), 3200);
+  }, []);
+
+  useEffect(() => { setBridgeToast(toast); }, [toast]);
+
+  /* ── confirm modal ── */
+  const confirm = useCallback((opts: ConfirmOptions) => {
+    return new Promise<boolean>((resolve) => {
+      confirmResolver.current = resolve;
+      setConfirmState({ open: true, opts });
+    });
+  }, []);
+  const resolveConfirm = useCallback((v: boolean) => {
+    setConfirmState((s) => ({ ...s, open: false }));
+    const r = confirmResolver.current;
+    confirmResolver.current = null;
+    if (r) setTimeout(() => r(v), 380); // نفس تأخير انزلاق المودال في الأصلي
+  }, []);
+
+  /* ── navigation ── */
+  const isAdmin = !!(user && user.isAdmin);
+  const isBroker = !!(user && brokerProfile && (brokerProfile.linkedPhone === user.phone || brokerProfile.phone === user.phone));
+
+  const go = useCallback((id: string) => {
+    if (id === 'home' && user && user.isAdmin) { setAdminOpen(true); return; }
+    const authRequired = ['add', 'myads', 'favs', 'register', 'account'];
+    if (authRequired.indexOf(id) !== -1 && !user) {
+      setLoginOpen(true);
+      setSavedPhones(getSavedPhones());
+      return;
+    }
+    let resolved: Screen = id as Screen;
+    if (id === 'account') {
+      const bp = loadBrokerProfile();
+      if (bp && user && (bp.linkedPhone === user.phone || bp.phone === user.phone)) resolved = 'broker-account';
+    }
+    setScreenState(resolved);
+    try { sessionStorage.setItem('_diyar_last_screen', resolved); } catch (e) {}
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [user]);
+
+  /* ── data ── */
+  const refreshDB = useCallback(async (force?: boolean) => {
+    const next = await loadDBAsync(force);
+    setDb({ pending: next.pending || [], approved: next.approved || [] });
+  }, []);
+
+  /* ── favourites ── */
+  const toggleFav = useCallback((id: string) => {
+    const cur = loadFavs();
+    const idx = cur.indexOf(id);
+    let next: string[];
+    if (idx === -1) { next = [...cur, id]; toast('❤️ أُضيف للمفضلة'); }
+    else { next = cur.filter((x) => x !== id); toast('💔 أُزيل من المفضلة'); }
+    saveFavs(next, user?.phone);
+    setFavs(next);
+  }, [toast, user]);
+
+  const saveBrokerProfile = useCallback((p: any) => {
+    saveBrokerProfileLocal(p);
+    setBrokerProfile(p);
+  }, []);
+
+  /* ── login (منقولة من loginWithPhone في app.js) ── */
+  const login = useCallback(async (phoneRaw: string, password: string) => {
+    const phone = normPhone(phoneRaw);
+    if (!phone) { toast('⚠️ اكتب رقم الموبايل الأول'); return; }
+    if (!/^(010|011|012|015)\d{8}$/.test(phone)) {
+      toast('⚠️ رقم غير صحيح: لازم يبدأ بـ 010 أو 011 أو 012 أو 015 ويكون 11 رقم (مثال: 01012345678)');
+      return;
+    }
+    if (!password || password.length < 4) { toast('⚠️ أدخل كلمة مرور (4 أحرف على الأقل)'); return; }
+
+    const adminAccount = phone === ADMIN_NUMBER;
+    if (adminAccount) {
+      const s = loadSettings();
+      const storedAdminPass = s.adminPass || '';
+      const srvOk = await serverAdminCheck(password);
+      let adminOk: boolean;
+      if (srvOk === null) {
+        if (!storedAdminPass) { toast('⚠️ مفيش باسورد أدمن متسجل — ادخل من لوحة الأدمن وحدده'); return; }
+        adminOk = await verifyPassword(password, storedAdminPass);
+      } else adminOk = srvOk;
+      if (!adminOk) { toast('⚠️ كلمة السر غير صحيحة'); return; }
+    }
+
+    // حساب أدمن فرعي؟
+    if (!adminAccount) {
+      const subList = await loadSubAdminsAsync();
+      const sa = subList.find((x: any) => x.phone === phone);
+      if (sa) {
+        const res = await verifyPasswordDetailed(password, sa.password);
+        if (!res.ok) { toast('❌ كلمة المرور غير صحيحة لهذا الرقم'); return; }
+        if (res.needsUpgrade) {
+          try {
+            sa.password = await hashPassword(password);
+            saveSubAdmins(subList.map((x: any) => (x.phone === sa.phone ? sa : x)));
+          } catch (e) { console.error('sub-admin password upgrade failed:', e); }
+        }
+        const nextUser: AppUser = { phone, isAdmin: true, isSubAdmin: true, adminPermissions: sa.permissions || [] };
+        localStorage.setItem(LS.currentUser, JSON.stringify(nextUser));
+        setUser(nextUser);
+        savePhone(phone); setSavedPhones(getSavedPhones());
+        setLoginOpen(false);
+        setAdminOpen(true);
+        toast('👑 مرحباً ' + phone + ' — دخول كأدمن فرعي');
+        return;
+      }
+    }
+
+    // مستخدم عادي
+    let existingUser: any = null;
+    if (!adminAccount) { try { existingUser = await fetchUserByPhone(phone); } catch (e) {} }
+    if (existingUser && existingUser.blocked && !adminAccount) { toast('🚫 حسابك محظور — تواصل مع الإدارة'); return; }
+
+    if (existingUser && !adminAccount) {
+      const pwRes = await verifyPasswordDetailed(password, existingUser.password);
+      if (existingUser.password && !pwRes.ok) { toast('❌ كلمة المرور غير صحيحة لهذا الرقم'); return; }
+      if (!existingUser.password || (pwRes.ok && pwRes.needsUpgrade)) {
+        try {
+          existingUser.password = await hashPassword(password);
+          upsertUserCache(existingUser);
+          saveUserToSB(existingUser);
+        } catch (e) { console.error('password upgrade failed:', e); }
+      }
+    } else if (!existingUser && !adminAccount) {
+      const hashedPw = await hashPassword(password);
+      const newUser = { phone, password: hashedPw, blocked: false, joinedAt: new Date().toISOString() };
+      upsertUserCache(newUser);
+      saveUserToSB(newUser);
+    }
+
+    savePhone(phone); setSavedPhones(getSavedPhones());
+    const nextUser: AppUser = { phone, isAdmin: adminAccount };
+    setUser(nextUser);
+    localStorage.setItem(LS.currentUser, JSON.stringify(nextUser));
+    osIdentifyUser(phone, (loadBrokerProfile() || {}).accountType);
+
+    const oldProfile = loadBrokerProfile();
+    if (oldProfile && oldProfile.linkedPhone && oldProfile.linkedPhone !== phone) {
+      localStorage.removeItem('fares_broker_profile');
+      setBrokerProfile(null);
+    }
+    setLoginOpen(false);
+
+    if (adminAccount) {
+      toast('🎉 مرحباً بك يا أدمن!');
+      setTimeout(() => setAdminOpen(true), 600);
+    } else {
+      toast('🎉 تم الدخول بنجاح');
+    }
+
+    // استعادة الملف الشخصي والمفضلة والإعلانات
+    try {
+      const row: any = await fetchUserByPhone(phone);
+      if (row && row.profile_name) {
+        const profile = {
+          name: row.profile_name, phone: row.profile_phone || phone,
+          accountType: row.profile_type || '', photo: row.profile_photo || '',
+          linkedPhone: phone, verified: row.verified || false,
+        };
+        saveBrokerProfileLocal(profile);
+        setBrokerProfile(profile);
+        toast('👋 مرحباً ' + profile.name + '!');
+      }
+    } catch (e) {}
+    resetFavsCache(); resetRVCache();
+    try {
+      const dbFavs = await loadFavsFromDB(phone);
+      if (dbFavs) setFavs(dbFavs);
+      await loadRecentlyViewedFromDB(phone);
+    } catch (e) {}
+    try { await refreshDB(true); } catch (e) {}
+  }, [refreshDB, toast]);
+
+  const logout = useCallback(async () => {
+    const ok = await confirm({
+      icon: '🚪', title: 'تسجيل الخروج', msg: 'هل تريد الخروج من حسابك الحالي؟',
+      okText: 'خروج', cancelText: 'إلغاء', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
+    });
+    if (!ok) return;
+    const keep: Record<string, string | null> = {
+      'fares_saved_phones': localStorage.getItem('fares_saved_phones'),
+      'fares_db_cache': localStorage.getItem('fares_db_cache'),
+      'fares_views': localStorage.getItem('fares_views'),
+      'fares_settings_cache': localStorage.getItem('fares_settings_cache'),
+      'fares_users_cache': localStorage.getItem('fares_users_cache'),
+    };
+    localStorage.clear();
+    Object.entries(keep).forEach(([k, v]) => { if (v) localStorage.setItem(k, v); });
+    setUser(null);
+    setBrokerProfile(null);
+    osLogoutUser();
+    resetFavsCache(); resetRVCache();
+    setFavs([]);
+    setLoginOpen(true);
+    toast('👋 تم تسجيل الخروج بأمان');
+    go('home');
+  }, [confirm, go, toast]);
+
+  const guestBrowse = useCallback(() => {
+    setLoginOpen(false);
+    document.body.classList.add('guest-mode');
+  }, []);
+
+  const openPropModal = useCallback((id: string) => setPropModalId(id), []);
+  const closePropModal = useCallback(() => setPropModalId(null), []);
+
+  /* ── تسجيل الدوال في الجسر (للـ markup المولّد) ── */
+  useEffect(() => {
+    registerGlobals({
+      go: (id: string) => go(id),
+      toast: (m: string) => toast(m),
+      openAdmin: () => setAdminOpen(true),
+      _guestBrowseStart: () => guestBrowse(),
+      loginWithPhone: () => {
+        const p = (document.getElementById('otp-phone') as HTMLInputElement)?.value || '';
+        const pw = (document.getElementById('otp-password') as HTMLInputElement)?.value || '';
+        login(p, pw);
+      },
+      selectSavedPhone: (phone: string) => {
+        const el = document.getElementById('otp-phone') as HTMLInputElement;
+        if (el) { el.value = phone; }
+        const pw = document.getElementById('otp-password') as HTMLInputElement;
+        if (pw) { pw.value = ''; pw.focus(); }
+      },
+      forgotPasswordWhatsApp: () => {
+        const phone = ((document.getElementById('otp-phone') as HTMLInputElement)?.value || '').trim();
+        const msg = phone
+          ? 'مرحباً، نسيت كلمة المرور الخاصة بحسابي على منصة ديار. رقمي: ' + phone
+          : 'مرحباً، نسيت كلمة المرور الخاصة بحسابي على منصة ديار.';
+        window.open('https://wa.me/' + ADMIN_PHONE + '?text=' + encodeURIComponent(msg), '_blank');
+      },
+      logoutBroker: () => logout(),
+      showUserMenu: () => logout(),
+      closePropModal: () => closePropModal(),
+      toggleFav: (id: string) => toggleFav(id),
+      _confirmOverlayClick: (e: any) => { if (e?.target === e?.currentTarget) resolveConfirm(false); },
+      _confirmResolve: (v: boolean) => resolveConfirm(!!v),
+    });
+  }, [go, toast, guestBrowse, login, logout, toggleFav, resolveConfirm, closePropModal]);
+
+  /* ── تحميل أولي ── */
+  useEffect(() => {
+    (async () => {
+      try { setSettings(await loadSettingsAsync()); } catch (e) {}
+      await refreshDB();
+      if (user?.phone) {
+        try {
+          const dbFavs = await loadFavsFromDB(user.phone);
+          if (dbFavs) setFavs(dbFavs);
+        } catch (e) {}
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const value = useMemo<AppCtx>(() => ({
+    screen, go, setScreen: setScreenState,
+    user, isAdmin, isBroker, brokerProfile, saveBrokerProfile,
+    loginOpen, setLoginOpen, savedPhones, login, logout, guestBrowse,
+    toast, toastText, toastShow,
+    confirm, confirmState, resolveConfirm,
+    favs, toggleFav,
+    db, refreshDB, settings,
+    adminOpen, setAdminOpen, propModalId, openPropModal, closePropModal,
+  }), [screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
+    login, logout, guestBrowse, toast, toastText, toastShow, confirm, confirmState, resolveConfirm,
+    favs, toggleFav, db, refreshDB, settings, adminOpen, propModalId, openPropModal, closePropModal]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
