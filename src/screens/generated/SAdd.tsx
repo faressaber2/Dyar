@@ -2,6 +2,8 @@
 /* Generated from legacy/index.html — markup parity with the original app. */
 import { useEffect, useState } from 'react';
 import { act, registerGlobals } from '../../legacy/bridge';
+import { LMAP } from '../../lib/pure/labels';
+import { toEn, toAr, priceHint as purePriceHint, formatPriceValue } from '../../lib/pure/price';
 import { addFlags, resetAddFlags } from '../addFlags';
 import { useApp } from '../../context/AppContext';
 import { useAddForm } from '../useAddForm';
@@ -111,25 +113,17 @@ export default function SAdd({ active }: { active?: boolean }) {
   }
 
 
-  const LMAP: Record<string, string> = { water: 'مياه', gas: 'غاز', elec: 'كهرباء', sewage: 'صرف صحي', elev: 'أسانسير', park: 'جراج', sec: 'أمن وحراسة', seaview: 'إطلالة بحر', furn: 'مفروشة', ac: 'تكييف', pool: 'حمام سباحة', privatebeach: 'شاطئ خاص', gym: 'جيم', compsec: 'كومباوند أمن' };
-  const AR_D = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  const toEn = (s: string) => String(s || '').replace(/[٠-٩]/g, (d) => String(AR_D.indexOf(d)));
-  const toAr = (s: string) => String(s || '').replace(/\d/g, (d) => AR_D[Number(d)]);
 
   function updatePriceHint() {
     const priceEl = document.getElementById('price') as HTMLInputElement | null;
-    const raw = toEn(priceEl ? priceEl.value : '').replace(/[^\d]/g, '');
     const hint = document.getElementById('price-hint');
     if (!hint) return;
-    const num = parseInt(raw, 10);
-    hint.textContent = (raw && num > 0) ? '💰 ' + toAr(num.toLocaleString('ar-EG')) + ' ج.م' : '';
+    hint.textContent = purePriceHint(priceEl ? priceEl.value : '');
   }
 
   function formatPriceInput(node: any) {
     if (!node) return;
-    const raw = toEn(node.value).replace(/[^\d]/g, '');
-    const num = parseInt(raw, 10);
-    node.value = (raw === '' || isNaN(num)) ? '' : toAr(num.toLocaleString('ar-EG'));
+    node.value = formatPriceValue(node.value);
     updatePriceHint();
   }
 

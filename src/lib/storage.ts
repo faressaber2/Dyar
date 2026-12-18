@@ -1,4 +1,5 @@
 /* ════════ STORAGE — Firestore + localStorage fallback (منقول من app.js) ════════ */
+import { adDoc } from './pure/adDoc';
 import { db, fbGetDoc, fbSet, fbDelete } from '../services/firebase';
 import { LS } from '../constants';
 import type { Ad } from '../types';
@@ -79,12 +80,7 @@ async function upsertAdSB(ad: Ad, status = 'pending') {
   delete payload._sbStatus;
   /* ⚠️ القواعد المنشورة بترفض أي كتابة من غير المفاتيح الأربعة دي على المستوى الأعلى:
      id + data (map) + status (pending|approved) + updated_at — نفس شكل _upsertAdSB في الأصل */
-  await fbSet('ads', id, {
-    id,
-    data: payload,
-    status,
-    updated_at: new Date().toISOString(),
-  });
+  await fbSet('ads', id, adDoc(id, payload, status));
   return id;
 }
 
