@@ -290,6 +290,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setUser(nextUser);
     localStorage.setItem(LS.currentUser, JSON.stringify(nextUser));
     osIdentifyUser(phone, (loadBrokerProfile() || {}).accountType);
+    /* نفس الأصل: نطلب إذن الإشعارات أول ما يدخل (لو لسه مش متقرر) */
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
 
     const oldProfile = loadBrokerProfile();
     if (oldProfile && oldProfile.linkedPhone && oldProfile.linkedPhone !== phone) {

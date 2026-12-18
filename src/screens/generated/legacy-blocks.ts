@@ -460,3 +460,5 @@ export const AI_WELCOME_HTML = `<div id="ai-welcome-bubble" style="display:none"
 export const IAB_BANNER_HTML = `<div id="iab-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#0a1628;color:#fff;padding:12px 16px;text-align:center;font-family:'Cairo',sans-serif;font-size:13px;line-height:1.6;box-shadow:0 2px 10px rgba(0,0,0,.3)">
   ⚠️ لتجربة أفضل، افتح هذا الرابط من متصفحك (Chrome / Safari) بدل متصفح التطبيق.
 </div>`;
+
+export const PWA_OVERLAY_HTML = `<div id="pwa-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;overflow-y:auto"></div>`;

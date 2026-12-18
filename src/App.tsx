@@ -21,6 +21,7 @@ import BrokerAdsMarkup from './screens/generated/BrokerAdsMarkup';
 import RateBrokerMarkup from './screens/generated/RateBrokerMarkup';
 import LegacyBlock from './components/LegacyBlock';
 import Assistant from './components/Assistant';
+import PwaOverlay from './components/PwaOverlay';
 import { VERIFY_CARD_HTML, EDIT_OVERLAY_HTML, PAY_OVERLAY_HTML, PREVIEW_OVERLAY_HTML, BROKER_ADS_ADMIN_HTML, ADMIN_OVERLAY_HTML } from './screens/generated/legacy-blocks';
 
 export default function App() {
@@ -63,6 +64,7 @@ export default function App() {
 
       {/* المساعد الذكي */}
       <Assistant />
+      <PwaOverlay />
     </>
   );
 }

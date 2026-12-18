@@ -7,3 +7,5 @@ dist
 .adm*.mjs
 .ai*.mjs
 .gaps*.mjs
+.aai*.mjs
+.pwa*.mjs

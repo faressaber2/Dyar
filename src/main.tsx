@@ -3,11 +3,15 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import { AppProvider } from './context/AppContext';
 import App from './App';
+import { bootPWA } from './lib/pwaBoot';
 
 /* إظهار التطبيق — الأصل بيضيف app-ready في حدث load؛ من غيره الـ CSS بيخفي
    .wrap و #s-register و #s-favs لحد ٤ ثواني (fallback) */
 if (document.readyState === 'complete') document.body.classList.add('app-ready');
 else window.addEventListener('load', () => document.body.classList.add('app-ready'));
+
+/* تسجيل Service Worker + OneSignal + مراقبة الاتصال (نفس legacy/index.html) */
+bootPWA();
 
 // منع النسخ — نفس سلوك التطبيق الأصلي
 document.addEventListener('contextmenu', (e) => e.preventDefault());
