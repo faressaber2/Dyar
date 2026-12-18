@@ -323,3 +323,21 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 **ملاحظة عن بيئة الاختبار:** اتصال Firestore SDK (WebChannel) في الساندبوكس بيتأخر/بيقطع، فالكتابة بتوصل بعد ~15 ثانية؛ القياسات فوق كلها من REST على نفس المشروع (نفس الـAPI key اللي التطبيق بيستخدمه) ومن نفس المستند اللي النموذج كتبه.
 
 **تبويب المستخدمين في الأدمن ضد القواعد دي:** القواعد بتسمح بـ`list` على `users` لما `request.query.limit <= 1` بس — يعني قراءة قائمة كل المستخدمين من المتصفح **مرفوضة بالتصميم**. المسار الصح (زي الأصل بالحرف) هو `/api/admin-users` بتوكن الأدمن: `loadUsersAsync({isAdmin:true})` بقى بيجرّبه الأول، ولو الدالة مش متظبطة (`configured:false`) بيرجع للكاش المحلي. ما اتغيّرش أي حاجة في القواعد.
+
+## تحويل Tailwind — الأساسيات (ديسمبر 2026)
+
+**مقارنة البكسلات:** `node tests/pixel-diff.mjs <screen...>` مع `npx vite preview` شغّال على 4186.
+بيصوّر الشاشة على النسخة الحيّة (dyarapp.vercel.app) وعلى نسختنا بنفس المقاس
+(390×844 @2x، نفس الـ localStorage، حركة مجمّدة، والمساعد العائم مخفي على الجهتين لأنه عنصر عام)،
+وبعدها `python3` بيقارن البكسل. الأساس الحالي: tourist / resident / favs = **صفر فرق**.
+
+**`node tests/styles-dump.mjs <screen> [url]`** بيطبع الـ computed styles لكل عنصر في الشاشة —
+ده مصدر القيم اللي بتتكتب كـ Tailwind (مش من style.css، لأن الـ cascade فيه تجاوزات !important).
+
+**قاعدة الـ cascade المهمة:** style.css الأصلي فيه `*{margin:0;padding:0}` غير مطويّة في طبقة،
+وأي أداة Tailwind جوّه `@layer utilities` بتتغلب عليها. عشان كده في `src/index.css`:
+`diyar.css` مستورد **قبل** `tailwindcss/utilities.css` والاتنين بدون طبقة — فالـ utilities بتكسب.
+
+**اللي لسه مفتوح:** تحويل tourist اتعمل والتخطيط طلع مطابق بالظبط (x/y/w/h/line-height كلها متساوية)،
+بس فيه فرق في رسم الحروف (تقريبًا 1% من البكسلات، مش باين للعين). لسه مش متأكد من سببه — مرشّح:
+`text-rendering`/`font-smoothing` أو تحميل خط Cairo. لازم يتصفّر قبل ما الشاشة تتعلّم كمحوّلة.

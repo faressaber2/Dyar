@@ -2,7 +2,11 @@
    هنا بناخد الثيم والـ utilities بس، والتصميم كله جاي من diyar.css (نفس style.css الأصلي). */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+/* diyar.css أولًا وبدون طبقة، والـ utilities بعده برضه بدون طبقة:
+   عشان أدوات Tailwind تكسب في الـ cascade قدام قاعدة *{margin:0;padding:0}
+   الأصلية (لو الـ utilities جوّه @layer، القاعدة العامة غير المطويّة بتغلبها دايمًا). */
+@import "./styles/diyar.css";
+@import "tailwindcss/utilities.css";
 
 /* ════════════════════════════════════════════════════════════════
    Design tokens — نفس قيم style.css الأصلي بالحرف، مفيش أي قيمة جديدة.
@@ -68,6 +72,3 @@
   /* الانتقال */
   --ease-diyar: cubic-bezier(.22, 1, .36, 1);
 }
-
-
-@import "./styles/diyar.css";
