@@ -13,6 +13,7 @@ import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/c
 import { sendPushToUser } from '../services/onesignal';
 import { renderUsersPanel } from './adminUsers';
 import { renderSettingsPanel } from './adminSettings';
+import { renderStatsPanel } from './adminStats';
 import { PROP_LABEL, PROP_ICON } from './ads';
 import type { Ad, AppUser } from '../types';
 
@@ -236,6 +237,7 @@ function renderTabContent(tab: string) {
   if (tab === 'users') { renderUsersPanel(); return; }
   if (tab === 'settings') { renderSettingsPanel(); return; }
   if (tab === 'featured') { renderFeaturedTab(); return; }
+  if (tab === 'stats') { renderStatsPanel(); return; }
   const tabEl = el('atab-' + tab);
   if (!tabEl) return;
   const names: Record<string, string> = {
