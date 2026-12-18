@@ -1,0 +1,92 @@
+/* مقارنة مقاييس الشاشة: الأصل الحيّ × نسختنا — كل عنصر بمقاساته وألوانه ونصه.
+   node tests/metrics-diff.mjs tourist resident ...
+   القبول: صفر فروق في المقاييس/الألوان/الترتيب/النص. فرق البكسل المتبقي = anti-aliasing بس. */
+import puppeteer from 'puppeteer-core';
+
+const screens = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+const PORT = process.env.PORT || '4186';
+const LIVE = "https://dyarapp.vercel.app/";
+const LOCAL = `http://localhost:${PORT}/`;
+const FREEZE = `*,*::before,*::after{animation-duration:0s !important;animation-delay:0s !important;transition:none !important;caret-color:transparent !important}`;
+
+const browser = await puppeteer.launch({
+  executablePath: '/usr/bin/google-chrome',
+  headless: 'new',
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-device-scale-factor=2', '--font-render-hinting=none'],
+});
+
+async function grab(url, screen, tag) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+  await page.evaluateOnNewDocument(() => {
+    try {
+      localStorage.clear();
+      localStorage.setItem('fares_current_user', JSON.stringify({ phone: '01012345678', isAdmin: false }));
+      localStorage.setItem('fares_broker_profile', JSON.stringify({ name: 'فارس', phone: '01012345678', linkedPhone: '01012345678', accountType: 'مالك', photo: '' }));
+      localStorage.setItem('diar_push_ask_n', '3');
+      localStorage.setItem('diar_push_ask_ts', String(Date.now()));
+    } catch (e) {}
+  });
+  await page.goto(url, { waitUntil: 'networkidle2', timeout: 90000 });
+  await new Promise((r) => setTimeout(r, 3000));
+  await page.addStyleTag({ content: FREEZE });
+  await page.evaluate((s) => { try { window.go(s); } catch (e) {} }, screen);
+  await new Promise((r) => setTimeout(r, 2500));
+  await page.addStyleTag({ content: FREEZE });
+  await page.addStyleTag({ content: '#ai-fab,#ai-welcome-bubble,#ai-chat-panel{display:none !important}' });
+  await page.evaluate(() => (document.fonts ? document.fonts.ready : null));
+  await new Promise((r) => setTimeout(r, 500));
+
+  const items = await page.evaluate((s) => {
+    const root = document.getElementById('s-' + s) || document.querySelector('.screen.active');
+    if (!root) return null;
+    const out = [];
+    const walk = (el, path) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      out.push({
+        path,
+        tag: el.tagName.toLowerCase(),
+        x: +r.x.toFixed(2), y: +r.y.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2),
+        fs: cs.fontSize, fw: cs.fontWeight, lh: cs.lineHeight, ls: cs.letterSpacing,
+        color: cs.color, bg: cs.backgroundColor, bgi: cs.backgroundImage.slice(0, 60),
+        br: cs.borderRadius, bd: cs.borderTopWidth + ' ' + cs.borderTopColor,
+        disp: cs.display, ta: cs.textAlign,
+        text: el.children.length === 0 ? (el.textContent || '').trim() : undefined,
+      });
+      [...el.children].forEach((c, i) => walk(c, path + '/' + i));
+    };
+    walk(root, '0');
+    return out;
+  }, screen);
+
+  await page.screenshot({ path: `/tmp/px-${tag}-${screen}.png` });
+  await page.close();
+  return items;
+}
+
+const report = {};
+for (const s of screens) {
+  try {
+    const L = await grab(LIVE, s, 'live');
+    const P = await grab(LOCAL, s, 'port');
+    if (!L || !P) { report[s] = { error: 'screen missing', live: !!L, port: !!P }; continue; }
+    const diffs = [];
+    const n = Math.max(L.length, P.length);
+    for (let i = 0; i < n; i++) {
+      const a = L[i], b = P[i];
+      if (!a) { diffs.push({ i, kind: 'extra-in-port', tag: b.tag, path: b.path }); continue; }
+      if (!b) { diffs.push({ i, kind: 'missing-in-port', tag: a.tag, path: a.path }); continue; }
+      if (a.tag !== b.tag) { diffs.push({ i, kind: 'tag-order', live: a.tag, port: b.tag, path: a.path }); continue; }
+      for (const k of ['x', 'y', 'w', 'h', 'fs', 'fw', 'lh', 'ls', 'color', 'bg', 'bgi', 'br', 'bd', 'disp', 'ta']) {
+        if (String(a[k]) !== String(b[k])) diffs.push({ i, kind: 'metric', tag: a.tag, path: a.path, prop: k, live: a[k], port: b[k] });
+      }
+      if ((a.text || '') !== (b.text || '')) diffs.push({ i, kind: 'text', tag: a.tag, path: a.path, live: a.text, port: b.text });
+    }
+    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, detail: diffs.slice(0, 12) };
+  } catch (e) {
+    report[s] = { error: String(e).slice(0, 200) };
+  }
+}
+console.log(JSON.stringify(report, null, 1));
+await browser.close();
