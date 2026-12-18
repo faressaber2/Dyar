@@ -174,6 +174,51 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     registerGlobals({ deletePendingFromSuccess: (id: string) => deletePendingFromSuccess(id) });
   }, [toast, confirm]);
 
+  /* ── استعادة الجلسة عند التشغيل ──
+     نفس restoreUserSession/restoreUserProfile في الأصل (app.js ~1681 و~1708):
+     لما يكون فيه مستخدم محفوظ، الأصل بيرجع يجيب البروفايل من الـ backend، وبعدين
+     المفضلة والمشاهدات، وبعدين يعمل refresh للإعلانات. قبل كده النسخة كانت بتعمل ده
+     وقت تسجيل الدخول بس، فالجلسة المسترجعة من localStorage كانت بتفضل من غير بروفايل
+     (يعني كارت المعلن مش بيظهر والنوع فاضي). */
+  useEffect(() => {
+    const phone = user && (user as any).phone ? String((user as any).phone) : '';
+    if (!phone || (user as any).isAdmin) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const row: any = await fetchUserByPhone(phone);
+        if (cancelled) return;
+        if (row && row.profile_name) {
+          const profile = {
+            name: row.profile_name,
+            phone: row.profile_phone || phone,
+            accountType: row.profile_type || '',
+            photo: row.profile_photo || '',
+            linkedPhone: phone,
+            verified: row.verified || false,
+          };
+          saveBrokerProfileLocal(profile);
+          setBrokerProfile(profile);
+        } else if (row) {
+          const existing = loadBrokerProfile();
+          if (existing && existing.linkedPhone === phone) {
+            const updated = { ...existing, verified: row.verified || false };
+            saveBrokerProfileLocal(updated);
+            setBrokerProfile(updated);
+          }
+        }
+      } catch (e) {}
+      try {
+        const dbFavs = await loadFavsFromDB(phone);
+        if (!cancelled && dbFavs) setFavs(dbFavs);
+        await loadRecentlyViewedFromDB(phone);
+      } catch (e) {}
+      try { if (!cancelled) await refreshDB(true); } catch (e) {}
+    })();
+    return () => { cancelled = true; };
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [user && (user as any).phone]);
+
   /* ── navigation ── */
   const isAdmin = !!(user && user.isAdmin);
   const isBroker = !!(user && brokerProfile && (brokerProfile.linkedPhone === user.phone || brokerProfile.phone === user.phone));
