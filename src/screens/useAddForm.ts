@@ -6,12 +6,13 @@ import { loadDB, saveAdToSB, saveDB } from '../lib/storage';
 import { notifyAdminNewAd } from '../services/telegram';
 import { normPhone } from '../lib/storage';
 import { MAX_IMAGES } from '../constants';
+import { getNextAdCode } from '../lib/adcode';
 
 const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | null)?.value || '').trim();
 
 /* منطق نموذج إضافة العقار — منقول من handlePhotos/submitAdDirect في app.js */
 export function useAddForm() {
-  const { user, toast, go, refreshDB, settings } = useApp();
+  const { user, toast, go, refreshDB, settings, setLastAd } = useApp();
   const [photos, setPhotos] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -79,33 +80,46 @@ export function useAddForm() {
         updated_at: new Date().toISOString(),
         submitterPhone: user?.phone || phone,
         adCode: 'MT-' + id.slice(-6).toUpperCase(),
+        _codeIsTemp: true,
         photos: [] as string[],
       };
 
-      // نضيفه محليًا فورًا (زي الأصل: المستخدم يشوف نجاح قبل ما الرفع يخلص)
       const dbNow = loadDB();
       saveDB({ pending: [ad, ...(dbNow.pending || [])], approved: dbNow.approved || [] });
-
-      // رفع الصور
-      const urls: string[] = [];
-      for (let i = 0; i < photos.length; i++) {
-        const u = await uploadFile(photos[i], (p) => setPct(Math.round(((i + p / 100) / photos.length) * 100)));
-        urls.push(u);
-      }
-      ad.photos = urls;
-
-      await saveAdToSB(ad, 'pending');
-      notifyAdminNewAd(ad).catch(() => {});
-      await refreshDB(true);
-
+      setLastAd(ad);
       setPhotos([]); setPreviews([]); setBusy(false); setPct(0); setFeatured(false);
       toast('✅ تم إرسال إعلانك بنجاح!');
       go('success');
+
+      const photoFiles = photos.slice();
+      (async () => {
+        try {
+          const code = await getNextAdCode();
+          if (code) { ad.adCode = code; ad._codeIsTemp = false; }
+        } catch (e) { }
+        try {
+          const urls: string[] = [];
+          for (let i = 0; i < photoFiles.length; i++) {
+            const u = await uploadFile(photoFiles[i], (p) => setPct(Math.round(((i + p / 100) / photoFiles.length) * 100)));
+            urls.push(u);
+          }
+          ad.photos = urls;
+        } catch (e: any) {
+          console.warn('[submit-bg] فشل رفع الصور:', e?.message);
+        }
+        const db2 = loadDB();
+        db2.pending = (db2.pending || []).map((x) => (x.id === ad.id ? ad : x));
+        saveDB(db2);
+        setLastAd((prev) => (prev && prev.id === ad.id ? { ...ad } : prev));
+        try { await saveAdToSB(ad, 'pending'); } catch (e: any) { console.error('[submit-bg] حفظ Firebase:', e?.message); }
+        notifyAdminNewAd(ad).catch(() => {});
+        try { await refreshDB(true); } catch (e) {}
+      })();
     } catch (e: any) {
       setBusy(false);
       toast('❌ ' + (e?.message || 'حدث خطأ'));
     }
-  }, [busy, featured, go, photos, refreshDB, toast, user]);
+  }, [busy, featured, go, photos, refreshDB, setLastAd, toast, user]);
 
   /* توليد الوصف بالـ AI — نفس الطلب اللي بيتبعت من ai-assistant.js */
   const [aiBusy, setAiBusy] = useState(false);

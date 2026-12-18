@@ -244,7 +244,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         <div className="f-group">
           <label id="region-lbl">المنطقة في مطروح</label>
           <select id="region" style={{display: 'none'}}>
-            <option defaultValue="">اختر المنطقة...</option>
+            <option value="">اختر المنطقة...</option>
             <option>مدينة مطروح</option><option>علم الروم</option>
             <option>الساحل الشمالي</option><option>سيدي عبد الرحمن</option>
             <option>مارينا</option><option>الضبعة</option>

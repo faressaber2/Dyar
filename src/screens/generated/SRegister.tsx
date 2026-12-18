@@ -4,7 +4,7 @@ import { act } from '../../legacy/bridge';
 
 export default function SRegister({ active }: { active?: boolean }) {
   return (
-<div id="s-register" className="screen reg-screen">
+<div id="s-register" className={"screen reg-screen" + (active ? " active" : "")}>
     <button className="back-btn" onClick={(e) => act('go(\'account\')')(e)}>← رجوع</button>
 
     <div className="reg-hero">

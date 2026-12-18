@@ -11,6 +11,7 @@ import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/c
 import { normPhone } from '../lib/storage';
 import { osIdentifyUser, osLogoutUser } from '../services/onesignal';
 import { registerGlobals, setToast as setBridgeToast } from '../legacy/bridge';
+import { configureSuccess, deletePendingFromSuccess } from '../lib/success';
 
 type Screen = ScreenId | 'admin-panel';
 
@@ -51,6 +52,9 @@ interface AppCtx {
   listingsSource: string;
   showListings: (cat: string, source?: string) => void;
 
+  lastAd: Ad | null;
+  setLastAd: React.Dispatch<React.SetStateAction<Ad | null>>;
+
   adminOpen: boolean;
   setAdminOpen: (v: boolean) => void;
   propModalId: string | null;
@@ -88,6 +92,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [listingsCat, setListingsCat] = useState('');
   const [listingsSource, setListingsSource] = useState('home');
   const [propModalId, setPropModalId] = useState<string | null>(null);
+  const [lastAd, setLastAd] = useState<Ad | null>(null);
 
   const confirmResolver = useRef<((v: boolean) => void) | null>(null);
   const toastTimer = useRef<any>(null);
@@ -102,6 +107,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setBridgeToast(toast); }, [toast]);
 
+
   /* ── confirm modal ── */
   const confirm = useCallback((opts: ConfirmOptions) => {
     return new Promise<boolean>((resolve) => {
@@ -115,6 +121,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     confirmResolver.current = null;
     if (r) setTimeout(() => r(v), 380); // نفس تأخير انزلاق المودال في الأصلي
   }, []);
+
+  /* ── شاشة النجاح: حذف الإعلان من الشاشة ── */
+  useEffect(() => {
+    configureSuccess({ toast, confirm, onDeleted: (id: string) => setLastAd((prev) => (prev && prev.id === id ? null : prev)) });
+    registerGlobals({ deletePendingFromSuccess: (id: string) => deletePendingFromSuccess(id) });
+  }, [toast, confirm]);
 
   /* ── navigation ── */
   const isAdmin = !!(user && user.isAdmin);
@@ -371,8 +383,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     favs, toggleFav,
     db, refreshDB, settings,
     listingsCat, listingsSource, showListings,
+    lastAd, setLastAd,
     adminOpen, setAdminOpen, propModalId, openPropModal, closePropModal,
-  }), [listingsCat, listingsSource, showListings,screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
+  }), [lastAd, listingsCat, listingsSource, showListings,screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
     login, logout, guestBrowse, toast, toastText, toastShow, confirm, confirmState, resolveConfirm,
     favs, toggleFav, db, refreshDB, settings, adminOpen, propModalId, openPropModal, closePropModal]);
 

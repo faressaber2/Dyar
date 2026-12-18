@@ -1,8 +1,18 @@
 /* eslint-disable */
 /* Generated from legacy/index.html — markup parity with the original app. */
+import { useEffect } from 'react';
 import { act } from '../../legacy/bridge';
+import { useApp } from '../../context/AppContext';
+import { renderSuccessAdPreview } from '../../lib/success';
 
 export default function SSuccess({ active }: { active?: boolean }) {
+  const { lastAd } = useApp();
+
+  /* معاينة الإعلان في كعب البطاقة — نفس renderSuccessAdPreview في الأصل */
+  useEffect(() => {
+    if (active && lastAd) renderSuccessAdPreview(lastAd);
+  }, [active, lastAd]);
+
   return (
 <div id="s-success" className={'screen' + (active ? ' active' : '')} style={{padding: '0'}}>
     <div className="bp-wrap">
