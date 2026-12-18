@@ -11,7 +11,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, msg: string): Promise<T> {
   });
 }
 
-function formatAdNumber(n: number) { n = parseInt(String(n), 10) || 0; return String(n); }
+export function formatAdNumber(n: number) { n = parseInt(String(n), 10) || 0; return String(n); }
 
 function localNext() {
   const n = (parseInt(localStorage.getItem('fares_ad_counter') || '0', 10) || 0) + 1;

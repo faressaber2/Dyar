@@ -31,6 +31,7 @@ import {
 import { configureAdminSettings, saveSettings, testDBConnection } from '../lib/adminSettings';
 import { setStatsChartMode } from '../lib/adminStats';
 import { configureAdminNotify, renderNotifyPanel, sendAdminNotification, setPushSecretPrompt, ntState } from '../lib/adminNotify';
+import { configureAdminDummy, addDummyProperties, clearDummyProperties } from '../lib/adminDummy';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -423,6 +424,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     configureAdminNotify({ toast });
     (window as any)._ntState = ntState();
+    configureAdminDummy({ toast, confirm });
+    registerGlobals({ addDummyProperties, clearDummyProperties });
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
     });
