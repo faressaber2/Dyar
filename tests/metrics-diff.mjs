@@ -18,7 +18,7 @@ const browser = await puppeteer.launch({
 async function grab(url, screen, tag) {
   const page = await browser.newPage();
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
-  await page.evaluateOnNewDocument(() => {
+  await page.evaluateOnNewDocument((seedDb) => {
     try {
       localStorage.clear();
       localStorage.setItem('fares_current_user', JSON.stringify({ phone: '01012345678', isAdmin: false }));
@@ -26,8 +26,13 @@ async function grab(url, screen, tag) {
       /* نفس قايمة المفضلة على الطرفين — عشان المقارنة تبقى على نفس البيانات */
       localStorage.setItem('fares_favs', JSON.stringify(['dummy_1793777101496_196']));
       localStorage.setItem('diar_push_ask_ts', String(Date.now()));
+      if (seedDb) {
+        localStorage.setItem('fares_db_cache', JSON.stringify(seedDb));
+        localStorage.setItem('fares_users_cache', JSON.stringify([{ phone: '01012345678', name: 'فارس', isAdmin: true, verified: true }]));
+        localStorage.setItem('fares_settings_cache', JSON.stringify({ adminPass: '1234', featuredPrice: 50, verifyPrice: 100 }));
+      }
     } catch (e) {}
-  });
+  }, process.env.SEED_DB ? JSON.parse(process.env.SEED_DB) : null);
   await page.goto(url, { waitUntil: 'networkidle2', timeout: 90000 });
   await new Promise((r) => setTimeout(r, 3000));
   await page.addStyleTag({ content: FREEZE });

@@ -536,3 +536,25 @@ ROOT="#admin-overlay" REF_URL="http://localhost:4300/index.html" PORT=4266 node 
 ويحط سكريم غامق فوق الشاشة، فالصور بتطلع سودة والمقارنة تبقى غلط. الحل: أي سكربت قياس لازم
 يبذر نفس localStorage بتاع metrics-diff: `diar_push_ask_n=3` و`diar_push_ask_ts`. اتضاف في
 shot.mjs وprobe-tabstate.mjs.
+
+**مرجع ثانٍ للتوبويبات المليانة بيانات (ref2) — أهم خطوة للجزء الجاي:**
+المرجع الثابت `ref/` (من غير JS) مش بيقدر يرسم كروت الإعلانات، فمقارنة الحالات المليانة كانت مستحيلة.
+عملت `ref2/` = `legacy/index.html` + `app.js` + `ai-assistant.js` + `style.css` + `fonts.css` (الأصل كامل
+بس محلي)، وبيتخدم بـ `python3 -m http.server 4301 --directory ref2`. السكربت `tests/probe-ref2.mjs`
+بيمنع الشبكة (Firestore / OneSignal / open-meteo) ويسمح بس لملفات localhost والخطوط، وبعدها بينادي
+`window.renderAdminPanel()` — يعني الأصل بيرسم الكروت من نفس بيانات localStorage بتاعتنا.
+**مهم:** المنع ده هو اللي بيخلي الأصل مايكتبش في Firestore الحقيقي، وميتشالش.
+طريقة القياس:
+```
+SEED_DB='{"pending":[{...}],"approved":[{...}]}' \
+NAV_EXPR="$(cat /tmp/nav2.txt)" ROOT="#admin-overlay" \
+REF_URL="http://localhost:4301/index.html" PORT=4271 node tests/metrics-diff.mjs admin
+```
+`SEED_DB` اتضاف كخيار في `tests/metrics-diff.mjs` وبيكتب `fares_db_cache` + `fares_users_cache` +
+`fares_settings_cache` على الطرفين.
+**النتيجة على تبويب الإعلانات ببيانات مزروعة:** صفر فروق في الكروت — ماركب الكارت اللي بيولّده
+`renderAdminPanel` مطابق للأصل (نفس الكود المتنقول)، فالتحويل المطلوب هناك هو استبدال أصناف الكارت
+بـ Tailwind مش إصلاح شكل.
+**فخ:** الأصل لما Firestore مقطوع بيكتب `fares_users_cache=[]`، فعدّاد المستخدمين في المرجع بينقلب
+0 بعد ثانية أو اتنين (سباق). أي قياس على تبويب المستخدمين/الإحصائيات لازم ياخد ده في الحسبان
+ومايعتبرهوش فرق حقيقي.
