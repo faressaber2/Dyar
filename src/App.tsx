@@ -15,7 +15,7 @@ import SRegister from './screens/generated/SRegister';
 import SBrokerAccount from './screens/generated/SBrokerAccount';
 import SAccount from './screens/generated/SAccount';
 import FavsScreen from './screens/FavsScreen';
-import PropModalMarkup from './screens/generated/PropModalMarkup';
+import PropModal from './components/PropModal';
 import SheetMarkup from './screens/generated/SheetMarkup';
 import BrokerAdsMarkup from './screens/generated/BrokerAdsMarkup';
 import RateBrokerMarkup from './screens/generated/RateBrokerMarkup';
@@ -45,7 +45,7 @@ export default function App() {
       <Toast text={toastText} show={toastShow} />
       <OtpOverlay visible={loginOpen} />
       <ConfirmModal />
-      <PropModalMarkup />
+      <PropModal />
       <SheetMarkup />
       <BrokerAdsMarkup />
       <RateBrokerMarkup />
