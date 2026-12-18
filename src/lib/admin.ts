@@ -573,6 +573,8 @@ export function saOpenTab(tabKey: string) {
   hide('subadmin-home');
   const tabsBar = el('admin-tabs-bar');
   if (tabsBar) tabsBar.style.display = '';
+  const u = d.user();
+  if (u) applySubAdminTabVisibility(u);
   document.querySelectorAll('.atab').forEach((b) => {
     b.classList.remove('on');
     const m = (b.getAttribute('onclick') || '').match(/switchAdminTab\('([^']+)'/);
