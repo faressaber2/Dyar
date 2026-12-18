@@ -115,12 +115,13 @@ export function rvTimeLabel(ts: number): string {
   if (!ts) return '';
   const diff = Date.now() - ts;
   const mins = Math.floor(diff / 60000);
+  /* نفس صيغ _rvTimeLabel في الأصل (قصيرة: د / س / يوم) */
   if (mins < 1) return 'الآن';
-  if (mins < 60) return 'من ' + arDigits(mins) + ' دقيقة';
+  if (mins < 60) return 'منذ ' + mins + ' د';
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return 'من ' + arDigits(hours) + ' ساعة';
+  if (hours < 24) return 'منذ ' + hours + ' س';
   const days = Math.floor(hours / 24);
-  return 'من ' + arDigits(days) + ' يوم';
+  return 'منذ ' + days + ' يوم';
 }
 
 export function contactOwner(ad: Ad | undefined, toast: (m: string) => void) {

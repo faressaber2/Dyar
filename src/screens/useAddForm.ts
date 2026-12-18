@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { compressImageFile } from '../lib/photos';
+import { compressImageFile, IMAGE_TARGET_SIZE } from '../lib/photos';
 import { abortActiveUploads, uploadFile } from '../services/cloudinary';
 import { loadDB, saveAdToSB, saveDB } from '../lib/storage';
 import { notifyAdminNewAd } from '../services/telegram';
@@ -23,13 +23,36 @@ export function useAddForm() {
   const pendingAd = useRef<any>(null);
   const inProgress = useRef(false);
 
+  /* نفس handlePhotos في الأصل: فحص النوع (بما فيه HEIC)، حد أقصى للصور، 50MB لكل صورة،
+     تصغير قبل الرفع، ونفس رسائل التنبيه بالحرف */
   const addPhotos = useCallback(async (files: FileList | null) => {
     if (!files || !files.length) return;
-    const room = MAX_IMAGES - photos.length;
-    const picked = Array.from(files).slice(0, Math.max(0, room));
-    if (!picked.length) { toast('⚠️ الحد الأقصى ' + MAX_IMAGES + ' صور'); return; }
+    const list = Array.from(files);
+    const isImage = (f: File) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name);
+    const incoming = list.filter(isImage);
+    const unknown = list.filter((f) => !isImage(f));
+    if (unknown.length) toast('⚠️ تم تجاهل ' + unknown.length + ' ملف غير مدعوم (فقط صور)');
+
+    const remain = Math.max(0, MAX_IMAGES - photos.length);
+    let accepted = incoming;
+    if (accepted.length > remain) {
+      toast('⚠️ يمكن إضافة ' + remain + ' صورة فقط (وصلت الحد الأقصى ' + MAX_IMAGES + ')');
+      accepted = accepted.slice(0, remain);
+    }
+
+    const MAX_IMAGE_SIZE = 50 * 1024 * 1024;
     const out: File[] = [];
-    for (const f of picked) out.push(await compressImageFile(f));
+    for (const f of accepted) {
+      if (f.size > MAX_IMAGE_SIZE) { toast('❌ الصورة كبيرة جداً (الحد 50MB): ' + (f.name || '')); continue; }
+      let finalFile = f;
+      if (f.size > IMAGE_TARGET_SIZE) {
+        toast('⏳ جاري تصغير الصورة...');
+        const compressed = await compressImageFile(f, IMAGE_TARGET_SIZE);
+        finalFile = new File([compressed], f.name || 'image.jpg', { type: compressed.type || 'image/jpeg' });
+      }
+      out.push(finalFile);
+    }
+    if (!out.length) return;
     setPhotos((p) => [...p, ...out]);
     setPreviews((p) => [...p, ...out.map((f) => URL.createObjectURL(f))]);
   }, [photos.length, toast]);

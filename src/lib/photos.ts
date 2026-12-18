@@ -1,5 +1,5 @@
 /* ضغط الصور — منقول من compressImageFile في app.js */
-const IMAGE_TARGET_SIZE = 10 * 1024 * 1024;
+export const IMAGE_TARGET_SIZE = 10 * 1024 * 1024;
 
 function loadImageEl(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

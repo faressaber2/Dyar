@@ -19,7 +19,7 @@ export default function ConfirmModal() {
         <div className={'cm-icon-wrap' + (isDanger ? ' danger' : '')}>
           <span id="confirm-modal-icon">{opts.icon || '⚠️'}</span>
         </div>
-        <div id="confirm-modal-title">{opts.title || 'تأكيد'}</div>
+        <div id="confirm-modal-title">{opts.title || 'تأكيد؟'}</div>
         <div id="confirm-modal-msg">{opts.msg || ''}</div>
         <div className="cm-divider"></div>
         <div className="cm-btns">
