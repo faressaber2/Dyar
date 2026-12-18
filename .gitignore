@@ -16,3 +16,5 @@ dist
 .icons*.mjs
 .nav*.mjs
 .pos*.mjs
+.e2e*.mjs
+.diag*.mjs
