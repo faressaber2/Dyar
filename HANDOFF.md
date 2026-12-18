@@ -598,3 +598,14 @@ bk-block/bk-del + verified-badge بـ before:content-['✓']). اتوصل في r
 النتيجة مقابل الأصل ببيانات حقيقية: 13 عنصر، 1469px، نص متطابق، صفر فروق في المقاييس.
 ملاحظة: الدوال اللي بينادي عليها الماركب (adminVerifyBroker/adminDeleteBroker/toggleBlockUser/
 adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمحتاجناش نضيف غير الريندرر.
+
+**تبويب الحسابات الفرعية — خريطة النقل للجلسة الجاية (مش اتعمل):**
+الريندرر في app.js من 8705 لـ ~8930 (226 سطر): `renderSubAdminsPanel` (بترسم المحلي فورًا ثم
+تحدّث من Firebase بـ timeout 4 ثواني) + `_doRenderSubAdmins(list)` اللي بتبني الفورم والقائمة.
+**مش ناقص ريندرر بس — ناقص كمان:**
+`_ALL_PERMISSIONS` (مصفوفة الصلاحيات: key/label)، `createSubAdmin`، `_saToggleAll`،
+`_saTogglePerm`، `deleteSubAdmin`. كلهم مش موجودين في src.
+الموجود عندنا: `loadSubAdmins` / `saveSubAdmins` / `loadSubAdminsAsync` في storage.ts،
+و`renderSubAdminHome` + `applySubAdminTabVisibility` + `saOpenTab` في admin.ts.
+الفورم معظمه inline styles (خلفية ذهبية شفافة، حقول غامقة، مربعات اختيار للصلاحيات)، فالنقل
+محتاج تحويل الـ inline styles لأدوات Tailwind بنفس القيم — مش مجرد تبديل أصناف.
