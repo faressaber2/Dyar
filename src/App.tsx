@@ -16,7 +16,7 @@ import SBrokerAccount from './screens/generated/SBrokerAccount';
 import SAccount from './screens/generated/SAccount';
 import FavsScreen from './screens/FavsScreen';
 import PropModal from './components/PropModal';
-import SheetMarkup from './screens/generated/SheetMarkup';
+import DiyarSheet from './components/DiyarSheet';
 import BrokerAdsMarkup from './screens/generated/BrokerAdsMarkup';
 import RateBrokerMarkup from './screens/generated/RateBrokerMarkup';
 
@@ -46,7 +46,7 @@ export default function App() {
       <OtpOverlay visible={loginOpen} />
       <ConfirmModal />
       <PropModal />
-      <SheetMarkup />
+      <DiyarSheet />
       <BrokerAdsMarkup />
       <RateBrokerMarkup />
     </>

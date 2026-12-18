@@ -7,6 +7,8 @@ export type Handler = (e?: any) => any;
 
 const registry: Record<string, Handler> = {};
 const globals: Record<string, (...a: any[]) => any> = {};
+let openSheetHook: ((id: string, current: string) => void) | null = null;
+export function setOpenSheetHook(fn: ((id: string, current: string) => void) | null) { openSheetHook = fn; }
 const pending: Record<string, true> = {};
 let toastFn: (msg: string) => void = () => {};
 
@@ -33,6 +35,7 @@ function splitArgs(src: string): string[] {
 
 function parseLiteral(tok: string, e: any): { ok: boolean; value?: any } {
   if (tok === 'event') return { ok: true, value: e };
+  if (tok === 'this') return { ok: true, value: e && e.currentTarget };
   const str = tok.match(/^'([\s\S]*)'$/) || tok.match(/^"([\s\S]*)"$/);
   if (str) return { ok: true, value: str[1].replace(/\\(['"\\])/g, '$1') };
   if (/^-?\d+(\.\d+)?$/.test(tok)) return { ok: true, value: Number(tok) };
@@ -46,6 +49,12 @@ export function act(src: string): Handler {
   return (e?: any) => {
     const exact = registry[src];
     if (exact) return exact(e);
+    const sheet = src.match(/^_openSheet\('([^']+)'\)$/);
+    if (sheet && openSheetHook) {
+      const id = sheet[1];
+      const cur = (document.getElementById(id) as HTMLInputElement | null)?.value || '';
+      return openSheetHook(id, cur);
+    }
     const m = src.match(/^([A-Za-z_$][\w$]*)\(([\s\S]*)\)$/);
     if (m) {
       const fn = globals[m[1]];

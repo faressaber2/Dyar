@@ -1,8 +1,109 @@
 /* eslint-disable */
 /* Generated from legacy/index.html — markup parity with the original app. */
-import { act } from '../../legacy/bridge';
+import { useEffect, useState } from 'react';
+import { act, registerGlobals } from '../../legacy/bridge';
+import { useApp } from '../../context/AppContext';
 
 export default function SAdd({ active }: { active?: boolean }) {
+  /* ── منطق النموذج (منقول من selectProp/selectDeal/onRentTypeChange في app.js) ── */
+  const { user, toast } = useApp();
+  const [propType, setPropType] = useState('');
+  const [dealType, setDealType] = useState('');
+  const [shopDeal, setShopDeal] = useState('');
+  const [rentType, setRentType] = useState('يومي');
+  const [region, setRegion] = useState('');
+  const [chips, setChips] = useState<Record<string, boolean>>({});
+
+  const isAptHouse = propType === 'apt' || propType === 'house';
+  const isSaleable = isAptHouse || propType === 'chalet';
+  const isWinterish = rentType === 'شهري (شتوي)' || rentType === 'سنوي';
+
+  const vis: Record<string, boolean> = {
+    dealSec: isSaleable,
+    shopDealSec: propType === 'shop',
+    landNote: propType === 'land',
+    compoundRow: propType === 'chalet',
+    subregionRow: region === 'مدينة مطروح' && propType !== 'chalet',
+    rentBox: dealType === 'rent' && isSaleable,
+    svcBox: propType === 'chalet' ? !!dealType : (isAptHouse && (dealType === 'sale' || (dealType === 'rent' && isWinterish))),
+    finishBox: isSaleable && dealType === 'sale',
+    aptSaleExtras: isSaleable && dealType === 'sale',
+    aptAreaWrap: isSaleable && dealType === 'sale',
+    floorRow: !!propType && propType !== 'land' && propType !== 'shop',
+    seaRow: propType === 'chalet' || ['يومي', 'أسبوعي', 'شهري (صيفي)'].includes(rentType),
+    chaletPoolRow: propType === 'chalet',
+    shopPaymentRow: propType === 'shop' && shopDeal === 'sale',
+    restForm: propType === 'land' || (propType === 'shop' && !!shopDeal) || (isSaleable && !!dealType),
+  };
+
+  function selectProp(val: string) {
+    setPropType(val);
+    setDealType(val === 'land' ? 'sale' : '');
+    setShopDeal('');
+    setChips({});
+    setRentType('يومي');
+    const sel = document.getElementById('rentType') as HTMLInputElement | null;
+    if (sel) sel.value = 'يومي';
+    const disp = document.getElementById('rentType-display');
+    if (disp) { disp.textContent = 'يومي'; disp.classList.add('diyar-select-chosen'); disp.classList.remove('diyar-select-placeholder'); }
+    document.querySelectorAll('.chip,.sea-btn,.finish-btn').forEach((b) => b.classList.remove('on'));
+    ['btn-apt','btn-house','btn-chalet','btn-land','btn-shop'].forEach((id) => {
+      const b = document.getElementById(id); if (b) b.classList.toggle('on', id === 'btn-' + val);
+    });
+    ['btn-sale','btn-rent','btn-shop-sale','btn-shop-rent'].forEach((id) => {
+      const b = document.getElementById(id); if (b) b.classList.remove('on');
+    });
+  }
+
+  function selectDeal(val: string) {
+    setDealType(val);
+    setChips({});
+    ['btn-sale','btn-rent'].forEach((id) => {
+      const b = document.getElementById(id); if (b) b.classList.toggle('on', id === 'btn-' + val);
+    });
+    document.querySelectorAll('.chip,.finish-btn').forEach((b) => b.classList.remove('on'));
+  }
+
+  function selectShopDeal(val: string) {
+    setShopDeal(val);
+    ['btn-shop-sale','btn-shop-rent'].forEach((id) => {
+      const b = document.getElementById(id); if (b) b.classList.toggle('on', id === 'btn-shop-' + val);
+    });
+  }
+
+  function onRentTypeChange() {
+    const el = document.getElementById('rentType') as HTMLInputElement | null;
+    const v = el?.value || 'يومي';
+    setRentType(v);
+    if (!isWinterish && v !== 'شهري (شتوي)' && v !== 'سنوي') {
+      document.querySelectorAll('.chip,.finish-btn').forEach((b) => b.classList.remove('on'));
+    }
+  }
+
+  function onRegionChange() {
+    const el = document.getElementById('region') as HTMLInputElement | null;
+    setRegion(el?.value || '');
+  }
+
+  function toggleChip(val: string, el: HTMLElement | null) {
+    setChips((c) => ({ ...c, [val]: !c[val] }));
+    if (el) el.classList.toggle('on');
+  }
+
+  useEffect(() => {
+    registerGlobals({
+      selectProp,
+      selectDeal,
+      selectShopDeal,
+      onRentTypeChange,
+      onRegionChange,
+      toggleChip: (val: string) => toggleChip(val, null),
+      selectFurnish: () => {},
+      selectAptPayment: () => {},
+      selectShopPayment: () => {},
+    });
+  });
+
   return (
 <div id="s-add" className={'screen' + (active ? ' active' : '')}>
     <button className="back-btn" onClick={(e) => act('go(\'home\')')(e)}>← رجوع</button>
@@ -33,15 +134,15 @@ export default function SAdd({ active }: { active?: boolean }) {
         <button className="tog-btn" id="btn-land" onClick={(e) => act('selectProp(\'land\')')(e)}><span className="ticon">🌍</span>أرض</button>
         <button className="tog-btn" id="btn-shop" onClick={(e) => act('selectProp(\'shop\')')(e)}><span className="ticon">🏪</span>محل</button>
       </div>
-      <div id="deal-sec" className="hidden">
+      <div id="deal-sec" className={`hidden${vis.dealSec ? "" : " hidden"}`}>
         <label id="deal-sec-lbl">② نوع المعاملة</label>
         <div className="tog-grid2">
           <button className="tog-btn2" id="btn-sale" onClick={(e) => act('selectDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
           <button className="tog-btn2" id="btn-rent" onClick={(e) => act('selectDeal(\'rent\')')(e)}><span style={{fontSize: '18px'}}>🗓️</span>إيجار</button>
         </div>
       </div>
-      <div id="land-note" className="info-box hidden">🔑 الأراضي — تمليك فقط</div>
-      <div id="shop-deal-sec" className="hidden">
+      <div id="land-note" className={`info-box${vis.landNote ? "" : " hidden"}`}>🔑 الأراضي — تمليك فقط</div>
+      <div id="shop-deal-sec" className={`hidden${vis.shopDealSec ? "" : " hidden"}`}>
         <label id="shop-deal-sec-lbl">② نوع المعاملة</label>
         <div className="tog-grid2">
           <button className="tog-btn2" id="btn-shop-sale" onClick={(e) => act('selectShopDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
@@ -49,7 +150,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
       </div>
 
-      <div id="rent-box" className="rent-box hidden">
+      <div id="rent-box" className={`rent-box${vis.rentBox ? "" : " hidden"}`}>
         <label id="rent-box-lbl">نوع الإيجار</label>
         <select id="rentType" style={{display: 'none'}}>
           <option defaultValue="يومي">يومي</option>
@@ -64,7 +165,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
       </div>
 
-      <div id="svc-box" className="svc-box hidden">
+      <div id="svc-box" className={`svc-box${vis.svcBox ? "" : " hidden"}`}>
         <label id="svc-lbl">③ الخدمات والمرافق المتاحة</label>
         <div className="chips" id="svc-chips-rent">
           <button className="chip" onClick={(e) => act('toggleChip(this,\'water\')')(e)}><span className="cico">💧</span>مياه</button>
@@ -105,7 +206,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         <div id="svc-summary" className="svc-summary hidden"></div>
       </div>
 
-      <div id="finish-box" className="finish-box hidden">
+      <div id="finish-box" className={`finish-box${vis.finishBox ? "" : " hidden"}`}>
         <label id="finish-lbl">🎨 التشطيب</label>
         <div className="tog-grid4" style={{gap: '8px'}}>
           <button className="finish-btn" id="fin-super" onClick={(e) => act('selectFinish(\'سوبر لوكس\')')(e)}><span className="fico">✨</span>سوبر لوكس</button>
@@ -117,7 +218,7 @@ export default function SAdd({ active }: { active?: boolean }) {
       </div>
 
       
-      <div id="apt-sale-extras" className="hidden">
+      <div id="apt-sale-extras" className={`hidden${vis.aptSaleExtras ? "" : " hidden"}`}>
         <div style={{background: 'linear-gradient(135deg,#f0f7ff,#e8f4ff)', border: '1px solid #c8e6ff', borderRadius: '16px', padding: '16px', marginBottom: '16px'}}>
           <label style={{color: '#023e8a', marginBottom: '12px', display: 'block'}}>🛋️ الفرش</label>
           <div className="tog-grid2">
@@ -134,7 +235,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
       </div>
 
-      <div id="rest-form" className="hidden">
+      <div id="rest-form" className={`hidden${vis.restForm ? "" : " hidden"}`}>
         <div className="f-group">
           <label id="region-lbl">المنطقة في مطروح</label>
           <select id="region" style={{display: 'none'}}>
@@ -149,11 +250,11 @@ export default function SAdd({ active }: { active?: boolean }) {
             <span className="diyar-select-arrow">▾</span>
           </div>
         </div>
-        <div id="compound-row" className="f-group hidden">
+        <div id="compound-row" className={`f-group${vis.compoundRow ? "" : " hidden"}`}>
           <label>اسم الكومباوند أو البحر</label>
           <input type="text" id="compound-name" placeholder="مثلاً: مراسي، هاسيندا، تلال الساحل..." />
         </div>
-        <div id="subregion-row" className="f-group hidden">
+        <div id="subregion-row" className={`f-group${vis.subregionRow ? "" : " hidden"}`}>
           <label>الحي / المنطقة في مرسى مطروح</label>
           <input type="text" id="subregion" placeholder="اكتب اسم الحي أو المنطقة..." />
         </div>
@@ -166,13 +267,13 @@ export default function SAdd({ active }: { active?: boolean }) {
           <div>
             <label id="size-lbl">عدد الغرف</label>
             <input type="number" id="size" placeholder="3" />
-            <div id="apt-area-wrap" className="hidden" style={{marginTop: '8px'}}>
+            <div id="apt-area-wrap" className={`${vis.aptAreaWrap ? '' : 'hidden'}`} style={{marginTop: '8px'}}>
               <label style={{fontSize: '12px', color: '#3d4a5c', fontWeight: '700', marginBottom: '4px', display: 'block'}}>المساحة (م²)</label>
               <input type="number" id="apt-area" placeholder="120" />
             </div>
           </div>
         </div>
-        <div id="floor-row" className="f-group hidden">
+        <div id="floor-row" className={`f-group${vis.floorRow ? "" : " hidden"}`}>
           <label id="floor-lbl">الدور</label>
           <select id="floor" style={{display: 'none'}}>
             <option defaultValue="">اختر الدور...</option>
@@ -185,7 +286,7 @@ export default function SAdd({ active }: { active?: boolean }) {
             <span className="diyar-select-arrow">▾</span>
           </div>
         </div>
-        <div id="sea-row" className="f-group hidden">
+        <div id="sea-row" className={`f-group${vis.seaRow ? "" : " hidden"}`}>
           <label id="sea-lbl">🌊 المسافة عن البحر</label>
           <div className="tog-grid4" id="sea-options-normal">
             <button className="sea-btn" onClick={(e) => act('selectSea(this,\'على البحر مباشرة\')')(e)}><span className="sico">🏖️</span>على البحر مباشرة</button>
@@ -201,7 +302,7 @@ export default function SAdd({ active }: { active?: boolean }) {
             <button className="sea-btn" onClick={(e) => act('selectSea(this,\'أكثر من 500 متر\')')(e)}><span className="sico">📍</span>أكثر من 500م</button>
           </div>
         </div>
-        <div id="chalet-pool-row" className="f-group hidden">
+        <div id="chalet-pool-row" className={`f-group${vis.chaletPoolRow ? "" : " hidden"}`}>
           <label>🏊 حمام سباحة</label>
           <div className="tog-grid2">
             <button className="tog-btn2" id="btn-pool-yes" onClick={(e) => act('selectChaletPool(\'حمام سباحة\')')(e)}><span style={{fontSize: '18px'}}>🏊</span>حمام سباحة</button>
@@ -209,7 +310,7 @@ export default function SAdd({ active }: { active?: boolean }) {
           </div>
         </div>
         <div id="shop-area-row" className="f-group hidden" style={{display: 'none!important'}}></div>
-        <div id="shop-payment-row" className="f-group hidden">
+        <div id="shop-payment-row" className={`f-group${vis.shopPaymentRow ? "" : " hidden"}`}>
           <label>💳 طريقة الدفع</label>
           <div className="tog-grid2">
             <button className="tog-btn2" id="btn-pay-cash" onClick={(e) => act('selectShopPayment(\'كاش\')')(e)}><span style={{fontSize: '18px'}}>💵</span>كاش</button>
