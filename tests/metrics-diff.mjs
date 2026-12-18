@@ -29,7 +29,8 @@ async function grab(url, screen, tag) {
   await page.goto(url, { waitUntil: 'networkidle2', timeout: 90000 });
   await new Promise((r) => setTimeout(r, 3000));
   await page.addStyleTag({ content: FREEZE });
-  await page.evaluate((s) => { try { window.go(s); } catch (e) {} }, screen);
+  const NAV = process.env.NAV_EXPR;
+  await page.evaluate(([s, expr]) => { try { if (expr) (0, eval)(expr); else window.go(s); } catch (e) {} }, [screen, NAV || '']);
   await new Promise((r) => setTimeout(r, 2500));
   await page.addStyleTag({ content: FREEZE });
   await page.addStyleTag({ content: '#ai-fab,#ai-welcome-bubble,#ai-chat-panel{display:none !important}' });

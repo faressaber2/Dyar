@@ -6,6 +6,43 @@ import { areAreasSimilar, arDigits, contactOwner, getCatLabel, matchListingSearc
 import { applyListingFilters, groupSubregions, sortListings } from '../lib/pure/listing';
 import { loadDB } from '../lib/storage';
 
+/* شاشة الإعلانات — الهيكل محوّل إلى Tailwind. القيم من قواعد style.css بعد ترتيب الـ cascade.
+   أصناف الحالة (filter-btn / sort-btn / on) سايبها زي ما هي لأن JS بيقلّب عليها. */
+
+const BACK =
+  'inline-flex items-center gap-[8px] bg-white text-[#0a1628] font-bold font-[Cairo,sans-serif] cursor-pointer text-[13px] px-[18px] py-[10px] rounded-[50px] border-[1.5px] border-[rgba(10,22,40,.1)] shadow-[0_1px_4px_rgba(10,22,40,.06)] mb-[24px] hover:bg-[#0d1f38] hover:text-white hover:border-[#0d1f38]';
+const TITLE = 'sec-title text-center text-[22px] font-black [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]';
+const SUB = 'text-[13px] text-[#3d4a5c] text-center mt-[5px]';
+
+const CAT_SEARCH = 'relative flex items-center mb-[12px]';
+const CAT_ICO = 'absolute right-[14px] text-[16px] leading-none pointer-events-none';
+/* الحقول: القاعدة العامة input,select,textarea بـ !important في style.css، فبناخد الحشو والعرض بس */
+const CAT_INPUT = 'w-full px-[44px] py-[12px] pl-[40px] font-semibold placeholder:text-[#94a3b8] placeholder:font-semibold';
+const CAT_CLEAR =
+  'absolute left-[10px] w-[26px] h-[26px] border-none rounded-[50%] bg-[#eef1f6] text-[#3d4a5c] items-center justify-center text-[12px] cursor-pointer p-0';
+
+const PF_TOGGLE =
+  'w-full flex items-center justify-center gap-[6px] bg-white border-[1.5px] border-[#e2dccb] text-[#0a1628] font-[Cairo,sans-serif] font-extrabold text-[13px] px-[14px] py-[11px] rounded-[14px] cursor-pointer mb-[10px]';
+const PF_BAR =
+  'bg-white rounded-[16px]! px-[16px] py-[14px] mb-[16px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border border-[rgba(10,22,40,.08)]!';
+const PF_ROW = 'grid grid-cols-[1fr_auto_1fr_auto] gap-[8px] items-center';
+const PF_INPUT = 'px-[12px] py-[10px] text-center w-full';
+const PF_SEP = 'text-[16px] text-[#3d4a5c] font-bold px-[2px]';
+const PF_BTN =
+  'bg-transparent bg-[linear-gradient(135deg,#0a2455,#0077b6)] text-white border-0 border-white px-[16px] py-[10px] rounded-[10px]! font-[Cairo,sans-serif] font-bold text-[13px] cursor-pointer whitespace-nowrap';
+const PF_CLEAR =
+  'bg-[#f0f7ff] text-[#0077b6] border-2 border-[#e8f0f8] px-[12px] py-[10px] rounded-[12px] font-[Cairo,sans-serif] font-bold text-[12px] cursor-pointer';
+
+/* الأزرار: القواعد القديمة بـ !important، فالأدوات لازم تكون ! كمان — والصنف سايب للحالة .on */
+const FILTER_BTN =
+  'rounded-[50px]! border-[1.5px]! border-[rgba(10,22,40,.10)]! bg-white! text-[12px]! font-bold! text-[#3d4a5c]! px-[15px]! py-[7px]! shadow-[0_1px_4px_rgba(10,22,40,.06)]! cursor-pointer whitespace-nowrap shrink-0';
+const SORT_BTN =
+  'border-[1.5px]! border-[rgba(10,22,40,.10)]! bg-white! text-[12px]! font-bold! text-[#3d4a5c]! shadow-[0_1px_4px_rgba(10,22,40,.06)]! rounded-[50px] px-[14px] py-[7px] cursor-pointer whitespace-nowrap shrink-0';
+const GRID = 'flex flex-col gap-[12px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-[18px] min-[1280px]:grid-cols-3';
+const NO_LISTINGS =
+  'text-center px-[20px] py-[48px]! text-[#3d4a5c] bg-white! rounded-[22px]! border border-dashed border-[rgba(10,22,40,.12)]!';
+const NL_ICO = 'text-[52px]! mb-[16px] opacity-60';
+
 /* شاشة الإعلانات — نفس markup وأصناف index.html الأصلي، والفلترة منقولة من renderListings/renderCards */
 export default function ListingsScreen({ active }: { active?: boolean }) {
   const { listingsCat, listingsSource, db, dbLoading, favs, toggleFav, openPropModal, go, toast } = useApp();
@@ -67,100 +104,100 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
 
   return (
     <div id="s-listings" className={'screen' + (active ? ' active' : '')}>
-      <button className="back-btn" onClick={() => go(listingsSource || 'home')}>← {(srcLabels[listingsSource] || 'رجوع')}</button>
-      <div className="sec-title" id="listings-title">{getCatLabel(cat)}</div>
-      <div className="sec-sub" id="listings-count" style={{ marginBottom: '16px' }}>{shown.length ? shown.length + ' إعلان متاح' : ''}</div>
+      <button className={BACK} onClick={() => go(listingsSource || 'home')}>← {(srcLabels[listingsSource] || 'رجوع')}</button>
+      <div className={TITLE} id="listings-title">{getCatLabel(cat)}</div>
+      <div className={SUB + ' mb-[16px]'} id="listings-count">{shown.length ? shown.length + ' إعلان متاح' : ''}</div>
 
-      <div className="cat-search" id="cat-search">
-        <span className="cat-search-ico" aria-hidden="true">🔍</span>
+      <div className={CAT_SEARCH} id="cat-search">
+        <span className={CAT_ICO} aria-hidden="true">🔍</span>
         <input
-          type="search" id="listings-search-input" className="cat-search-input"
+          type="search" id="listings-search-input" className={CAT_INPUT}
           placeholder="ابحث في الفئة: منطقة، نوع، كود الإعلان..." autoComplete="off"
           value={query} onChange={(e) => setQuery(e.target.value)}
         />
-        <button type="button" className="cat-search-clear" id="listings-search-clear"
+        <button type="button" className={CAT_CLEAR} id="listings-search-clear"
           onClick={() => setQuery('')} aria-label="مسح البحث"
           style={{ display: query ? 'flex' : 'none' }}>✕</button>
       </div>
 
-      <button type="button" className="price-filter-toggle" id="price-filter-toggle"
+      <button type="button" className={PF_TOGGLE + (priceOpen ? ' open' : '')} id="price-filter-toggle"
         aria-expanded={priceOpen ? 'true' : 'false'} onClick={() => setPriceOpen((v) => !v)}>💰 فلتر السعر</button>
-      <div className="price-filter-bar" id="price-filter-bar" style={{ display: priceOpen ? 'block' : 'none' }}>
-        <div style={{ fontSize: '12px', fontWeight: 700, color: '#3d4a5c', marginBottom: '8px' }}>💰 فلتر السعر (ج.م)</div>
-        <div className="price-filter-row">
-          <input className="price-filter-input" type="number" id="price-min" placeholder="من" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} />
-          <span className="price-filter-sep">—</span>
-          <input className="price-filter-input" type="number" id="price-max" placeholder="إلى" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} />
-          <button className="price-filter-btn" onClick={() => {
+      <div className={PF_BAR} id="price-filter-bar" style={{ display: priceOpen ? 'block' : 'none' }}>
+        <div className="text-[12px] font-bold text-[#3d4a5c] mb-[8px]">💰 فلتر السعر (ج.م)</div>
+        <div className={PF_ROW}>
+          <input className={PF_INPUT} type="number" id="price-min" placeholder="من" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} />
+          <span className={PF_SEP}>—</span>
+          <input className={PF_INPUT} type="number" id="price-max" placeholder="إلى" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} />
+          <button className={PF_BTN} onClick={() => {
             const mn = parseFloat(priceMin) || 0;
             const mx = parseFloat(priceMax) || 0;
             if (mx && mn > mx) { toast('⚠️ السعر الأدنى أكبر من الأقصى'); return; }
             setAppliedPrice({ min: mn, max: mx });
           }}>فلتر</button>
         </div>
-        <button className="price-filter-clear" id="price-filter-clear" style={{ display: appliedPrice ? 'block' : 'none' }}
+        <button className={PF_CLEAR} id="price-filter-clear" style={{ display: appliedPrice ? 'block' : 'none' }}
           onClick={() => { setAppliedPrice(null); setPriceMin(''); setPriceMax(''); }}>✕ مسح الفلتر</button>
       </div>
 
       {cat === 'محل' && (
         <>
-          <button type="button" className="price-filter-toggle" id="shop-type-toggle"
+          <button type="button" className={PF_TOGGLE + (shopOpen ? ' open' : '')} id="shop-type-toggle"
             aria-expanded={shopOpen ? 'true' : 'false'} onClick={() => setShopOpen((v) => !v)}>🏪 نوع المحل</button>
-          <div className="price-filter-bar" id="shop-type-bar" style={{ display: shopOpen ? 'block' : 'none' }}>
-            <div className="shop-type-row" id="shop-type-chips">
+          <div className={PF_BAR} id="shop-type-bar" style={{ display: shopOpen ? 'block' : 'none' }}>
+            <div className="flex gap-[8px] flex-wrap justify-center py-[2px]" id="shop-type-chips">
               {[{ v: 'الكل', l: 'الكل' }, { v: 'sale', l: 'تمليك' }, { v: 'rent', l: 'إيجار سنوي' }].map((o) => (
-                <button key={o.v} className={'filter-btn' + (shopType === o.v ? ' on' : '')} onClick={() => setShopType(o.v)}>{o.l}</button>
+                <button key={o.v} className={'filter-btn ' + FILTER_BTN + (shopType === o.v ? ' on' : '')} onClick={() => setShopType(o.v)}>{o.l}</button>
               ))}
             </div>
           </div>
         </>
       )}
 
-      <div className="filters" id="listings-type-filters" style={{ marginBottom: '8px' }}>
+      <div className="flex flex-wrap gap-[8px] mb-[8px]" id="listings-type-filters">
         {isMixedCat && presentTypes.length > 1 && (
           [{ val: 'الكل', label: 'الكل' }, { val: 'apt', label: '🏠 شقة' }, { val: 'house', label: '🏡 بيت' }, { val: 'chalet', label: '🏖️ شاليه' }]
             .filter((t) => t.val === 'الكل' || presentTypes.includes(t.val))
             .map((t) => (
-              <button key={t.val} className={'filter-btn type-filter-btn' + (propType === t.val ? ' on' : '')}
+              <button key={t.val} className={'filter-btn type-filter-btn ' + FILTER_BTN + (propType === t.val ? ' on' : '')}
                 onClick={() => setPropType(t.val)}>{t.label}</button>
             ))
         )}
       </div>
 
-      <div className="filters" id="listings-filters">
+      <div className="flex flex-wrap gap-[8px]" id="listings-filters">
         {regions.map((r) => (
-          <button key={r} className={'filter-btn' + (region === r ? ' on' : '')}
+          <button key={r} className={'filter-btn ' + FILTER_BTN + (region === r ? ' on' : '')}
             onClick={() => { setRegion(r); setSubregion('الكل'); }}>{r}</button>
         ))}
       </div>
 
-      <div className="filters" id="listings-subregion-filters" style={{ marginTop: '6px' }}>
+      <div className="flex flex-wrap gap-[8px] mt-[6px]" id="listings-subregion-filters">
         {subregions.length ? (
-          <button className={'filter-btn' + (subregion === 'الكل' ? ' on' : '')} onClick={() => setSubregion('الكل')}>كل الأحياء</button>
+          <button className={'filter-btn ' + FILTER_BTN + (subregion === 'الكل' ? ' on' : '')} onClick={() => setSubregion('الكل')}>كل الأحياء</button>
         ) : null}
         {subregions.map((s) => (
-          <button key={s.name} className={'filter-btn' + (subregion === s.name ? ' on' : '')}
+          <button key={s.name} className={'filter-btn ' + FILTER_BTN + (subregion === s.name ? ' on' : '')}
             onClick={() => setSubregion(s.name)}>{'📍 ' + s.name + ' (' + s.count + ')'}</button>
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', overflowX: 'auto', paddingBottom: '2px' }}>
-        <button className={'sort-btn' + (sort === 'default' ? ' on' : '')} id="sort-default" onClick={() => setSort('default')}>⭐ افتراضي</button>
-        <button className={'sort-btn' + (sort === 'new' ? ' on' : '')} id="sort-new" onClick={() => setSort('new')}>🕐 الأحدث</button>
-        <button className={'sort-btn' + (sort === 'cheap' ? ' on' : '')} id="sort-cheap" onClick={() => setSort('cheap')}>💰 الأرخص</button>
-        <button className={'sort-btn' + (sort === 'expensive' ? ' on' : '')} id="sort-expensive" onClick={() => setSort('expensive')}>💎 الأغلى</button>
+      <div className="flex gap-[8px] mb-[14px] overflow-x-auto pb-[2px]">
+        <button className={'sort-btn ' + SORT_BTN + (sort === 'default' ? ' on' : '')} id="sort-default" onClick={() => setSort('default')}>⭐ افتراضي</button>
+        <button className={'sort-btn ' + SORT_BTN + (sort === 'new' ? ' on' : '')} id="sort-new" onClick={() => setSort('new')}>🕐 الأحدث</button>
+        <button className={'sort-btn ' + SORT_BTN + (sort === 'cheap' ? ' on' : '')} id="sort-cheap" onClick={() => setSort('cheap')}>💰 الأرخص</button>
+        <button className={'sort-btn ' + SORT_BTN + (sort === 'expensive' ? ' on' : '')} id="sort-expensive" onClick={() => setSort('expensive')}>💎 الأغلى</button>
       </div>
 
-      <div className="listing-grid" id="listings-grid">
+      <div className={GRID} id="listings-grid">
         {dbLoading && !shown.length ? (
           <SkeletonCards count={5} />
         ) : !shown.length ? (
-          <div className="no-listings">
-            <div className="nl-ico">🔍</div>
-            <div style={{ fontWeight: 700, fontSize: '16px', color: '#1a2744', marginBottom: '8px' }}>
+          <div className={NO_LISTINGS}>
+            <div className={NL_ICO}>🔍</div>
+            <div className="font-bold text-[16px] text-[#1a2744] mb-[8px]">
               {debouncedQuery ? 'لا توجد نتائج مطابقة لبحثك' : 'لا توجد إعلانات في هذه الفئة حالياً'}
             </div>
-            <div style={{ fontSize: '13px', color: '#3d4a5c' }}>كن أول من يضيف إعلان!</div>
+            <div className="text-[13px] text-[#3d4a5c]">كن أول من يضيف إعلان!</div>
           </div>
         ) : shown.map((ad) => (
           <ListingCard
