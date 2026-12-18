@@ -11,13 +11,13 @@ export default function FavsScreen({ active }: { active?: boolean }) {
     <div id="s-favs" className={'screen' + (active ? ' active' : '')}>
       <button className="back-btn" onClick={() => go('home')}>← رجوع</button>
       <div className="sec-title">❤️ المفضلة</div>
-      <div className="sec-sub" id="favs-sub">{ads.length ? ads.length + ' عقار محفوظ' : 'العقارات التي حفظتها'}</div>
+      <div className="sec-sub" id="favs-sub">{ads.length ? ads.length + ' عقار محفوظ' : ''}</div>
       <div className="listing-grid" id="favs-grid">
         {!ads.length ? (
-          <div className="no-listings">
-            <div className="nl-ico">💔</div>
-            <div style={{ fontWeight: 700, fontSize: '16px', color: '#1a2744', marginBottom: '8px' }}>لا توجد عقارات محفوظة</div>
-            <div style={{ fontSize: '13px', color: '#3d4a5c' }}>اضغط على القلب في أي إعلان لحفظه هنا</div>
+          <div className="favs-empty">
+            <div className="eico">🤍</div>
+            <div style={{ fontWeight: 700, fontSize: '16px', color: '#1a2744', marginBottom: '6px' }}>لا توجد مفضلات بعد</div>
+            <div style={{ fontSize: '13px' }}>اضغط ❤️ على أي إعلان لحفظه</div>
           </div>
         ) : ads.map((ad) => (
           <ListingCard

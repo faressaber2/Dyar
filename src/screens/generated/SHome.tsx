@@ -5,6 +5,9 @@ import { useApp } from '../../context/AppContext';
 import { arDigits, getMyAds, PROP_BG, PROP_ICON, PROP_LABEL, priceUnit, rvTimeLabel } from '../../lib/ads';
 import { loadRecentlyViewed } from '../../lib/storage';
 
+/* أيقونات شريط "أحدث الإعلانات" — نفس خريطة renderFeaturedAds (الأرض 🌿 هنا، 🌍 في البطاقة) */
+const HF_ICON: Record<string, string> = { apt: '🏠', house: '🏡', chalet: '🏖️', land: '🌿', shop: '🏪' };
+
 export default function SHome({ active }: { active?: boolean }) {
 
   const { user, brokerProfile, db, favs, go, toast, openPropModal, toggleFav } = useApp();
@@ -332,7 +335,7 @@ export default function SHome({ active }: { active?: boolean }) {
               <div className="hf-img" style={{ background: st.bg }}>
                 {ad.photos && ad.photos.length
                   ? <img src={ad.photos[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : <div className="hf-img-icon" style={{ background: st.iconBg }}>{PROP_ICON[ad.propType] || '🏠'}</div>}
+                  : <div className="hf-img-icon" style={{ background: st.iconBg }}>{HF_ICON[ad.propType] || '🏠'}</div>}
                 <div className="hf-deal-badge" style={{ background: dealColor }}>{dealLabel}</div>
                 {badge ? <div className="hf-time-badge">{badge}</div> : null}
                 {ad.adCode ? <div className="hf-code-badge">#{arDigits(ad.adCode)}</div> : null}
