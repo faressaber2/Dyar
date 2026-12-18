@@ -5,3 +5,5 @@ dist
 .dbg*.mjs
 .live.mjs
 .adm*.mjs
+.ai*.mjs
+.gaps*.mjs
