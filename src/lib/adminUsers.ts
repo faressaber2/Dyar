@@ -82,6 +82,60 @@ export function renderUsersPanel() {
     }).join('');
 }
 
+
+/* ── توثيق/إلغاء توثيق حساب — نفس adminVerifyBroker في app.js ── */
+export async function adminVerifyBroker(phone: string) {
+  if (!phone || typeof phone !== 'string') { deps.toast('⚠️ خطأ في بيانات المستخدم'); return; }
+  const users = loadUsers();
+  const u: any = users.find((x: any) => x.phone === phone);
+  if (!u) { deps.toast('⚠️ مستخدم غير موجود'); return; }
+  u.verified = !u.verified;
+  saveUsers(users);
+  try { await saveUserToSB(u); } catch (e: any) { console.error('adminVerifyBroker SB error:', e?.message); }
+  renderUsersPanel();
+  deps.toast(u.verified ? '✅ تم توثيق الحساب' : '☆ تم إلغاء التوثيق');
+}
+
+/* ── حظر مستخدم من الإعلانات (حتى لو مش موجود في القائمة) — نفس adminBlockUserFromListing ── */
+export async function adminBlockUserFromListing(phone: string) {
+  if (!(await requireAdminAuth())) return;
+  const ok = await deps.confirm({
+    icon: '🚫', title: 'حظر المستخدم', msg: 'حظر هذا المستخدم؟\n' + phone,
+    okText: 'حظر', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
+  });
+  if (!ok) return;
+  const users = loadUsers();
+  let u: any = users.find((x: any) => x.phone === phone);
+  if (!u) { u = { phone, blocked: true, joinedAt: '' }; users.push(u); }
+  else u.blocked = true;
+  saveUsers(users);
+  try { await saveUserToSB(u); } catch (e: any) { console.error('adminBlockUserFromListing SB error:', e?.message); }
+  deps.toast('🚫 تم حظر المستخدم: ' + phone);
+}
+
+/* ── حذف حساب وكل إعلاناته — نفس adminDeleteBroker ── */
+export async function adminDeleteBroker(phone: string) {
+  if (!(await requireAdminAuth())) return;
+  if (!phone || typeof phone !== 'string') { deps.toast('⚠️ خطأ في بيانات المستخدم'); return; }
+  const ok = await deps.confirm({
+    icon: '🗑️', title: 'حذف الحساب نهائياً',
+    msg: 'سيتم حذف هذا الحساب وجميع إعلاناته نهائياً.\n\n' + phone,
+    okText: 'حذف', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
+  });
+  if (!ok) return;
+  const users = loadUsers().filter((u: any) => u.phone !== phone);
+  saveUsers(users);
+  const db: any = loadDB();
+  const all: any[] = (db.approved || []).concat(db.pending || []);
+  const mine = all.filter((a: any) => a.phone === phone || a.submitterPhone === phone);
+  db.approved = (db.approved || []).filter((a: any) => a.phone !== phone && a.submitterPhone !== phone);
+  db.pending = (db.pending || []).filter((a: any) => a.phone !== phone && a.submitterPhone !== phone);
+  saveDB(db);
+  for (const a of mine) { try { await deleteAdFromSB(a.id); } catch (e: any) { console.error('adminDeleteBroker ad delete:', e?.message); } }
+  renderUsersPanel();
+  deps.toast('🗑️ تم حذف الحساب وإعلاناته');
+}
+
 export async function toggleBlockUser(phone: string) {
   if (!(await requireAdminAuth())) return;
   const users = loadUsers();

@@ -59,6 +59,8 @@ export default function App() {
       <LegacyBlock html={EDIT_OVERLAY_HTML} />
       <LegacyBlock html={PAY_OVERLAY_HTML} />
       <LegacyBlock html={PREVIEW_OVERLAY_HTML} />
+      {/* حاوية التوست الذكي — موجودة في index.html الأصلي بنفس المكان */}
+      <div className="smart-toast" id="smart-toast-container" />
       <LegacyBlock html={BROKER_ADS_ADMIN_HTML} />
       <LegacyBlock html={ADMIN_OVERLAY_HTML} />
 

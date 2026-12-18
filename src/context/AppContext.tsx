@@ -36,6 +36,7 @@ import {
   configurePushAsk, maybeAskPushPermission, pushAskAccept, pushAskLater, schedulePushAsk,
   showPushAskSheet, closePushAskSheet, injectPushAskCss, pushAskCanShow,
 } from '../lib/pushAsk';
+import { showSmartToast } from '../lib/smartToast';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -523,6 +524,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       _closePushAskSheet: closePushAskSheet,
       _injectPushAskCss: injectPushAskCss,
       _pushAskCanShow: pushAskCanShow,
+      showSmartToast,
     });
     schedulePushAsk();
   }, [toast]);
