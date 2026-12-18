@@ -772,3 +772,131 @@
 ### الدوال المُثبَتة
 
 `_arDigits` · `_bucketByDay` · `_bucketByMonth` · `_cumulative` · `_fmtJoinDate` · `_fuzzyMatchPropType` · `_matchListingSearch` · `_matchMyAdSearch` · `_myAdsRecentSearchesKey` · `_normPhone` · `_parseAnyDate` · `_waClean` · `getCatLabel` · `isPbkdf2Hash`
+## مقارنة DOM: النسخة الجديدة مقابل الأصل الحقيقي
+
+> كل شاشة بتتفتح في نفس المتصفح ونفس المقاس (420×900) على الأصل `https://dyarapp.vercel.app/` وعلى النسخة الجديدة، بنفس المستخدم الوهمي (قراءة فقط)، والـ DOM بيتطبّع (خصائص مرتبة، بدون style/src، نص مضغوط) وبعدين بيتقارن سطر بسطر.
+
+**0 من 5** شاشة متطابقة.
+
+| الشاشة | الحالة | سطور الأصل | سطور النسخة | أول الفروق |
+|---|---|---|---|---|
+| home | DIFFERENT | 264 | 456 | 6 |
+| listings | DIFFERENT | 264 | 65 | 6 |
+| add | DIFFERENT | 264 | 473 | 6 |
+| myads | DIFFERENT | 264 | 1381 | 6 |
+| account | DIFFERENT | 264 | 85 | 6 |
+
+### home
+
+```
+الأصل : 2 <div class=choice-card onclick=go('tourist')>
+الجديد: 2 <div class=choice-card>
+
+الأصل : 2 <div class=choice-card onclick=go('resident')>
+الجديد: 2 <div class=choice-card>
+
+الأصل : 3 <div class=add-card choice-card onclick=go('register')>
+الجديد: 3 <div class=add-card choice-card>
+
+الأصل : 3 <button onclick=go('register')>
+الجديد: 3 <button>
+
+الأصل : 7 "40"
+الجديد: 7 "٤٠"
+
+الأصل : 7 "2"
+الجديد: 7 "٢"
+
+```
+
+### listings
+
+```
+الأصل : 0 <div class=active screen id=s-home>
+الجديد: 0 <div class=active screen id=s-listings>
+
+الأصل : 1 <div id=home-pending-preview>
+الجديد: 1 <button class=back-btn>
+
+الأصل : 1 <div id=visitor-choices>
+الجديد: 2 "←"
+
+الأصل : 2 <p class=home-label>
+الجديد: 2 "الرئيسية 🏠"
+
+الأصل : 3 "ماذا تريد اليوم؟"
+الجديد: 1 <div class=sec-title id=listings-title>
+
+الأصل : 2 <div class=choice-card onclick=go('tourist')>
+الجديد: 2 "جميع الإعلانات 🏘️"
+
+```
+
+### add
+
+```
+الأصل : 0 <div class=active screen id=s-home>
+الجديد: 0 <div class=active screen id=s-add>
+
+الأصل : 1 <div id=home-pending-preview>
+الجديد: 1 <button class=back-btn>
+
+الأصل : 1 <div id=visitor-choices>
+الجديد: 2 "← رجوع"
+
+الأصل : 2 <p class=home-label>
+الجديد: 1 <div class=form-card>
+
+الأصل : 3 "ماذا تريد اليوم؟"
+الجديد: 2 <div class=form-title>
+
+الأصل : 2 <div class=choice-card onclick=go('tourist')>
+الجديد: 3 "📝 أضف إعلانك مجاناً"
+
+```
+
+### myads
+
+```
+الأصل : 0 <div class=active screen id=s-home>
+الجديد: 0 <div class=active screen id=s-myads>
+
+الأصل : 1 <div id=home-pending-preview>
+الجديد: 1 <button class=back-btn>
+
+الأصل : 1 <div id=visitor-choices>
+الجديد: 2 "← رجوع"
+
+الأصل : 2 <p class=home-label>
+الجديد: 1 <div class=sec-title>
+
+الأصل : 3 "ماذا تريد اليوم؟"
+الجديد: 2 "📋 إعلاناتي"
+
+الأصل : 2 <div class=choice-card onclick=go('tourist')>
+الجديد: 1 <div class=sec-sub id=myads-sub>
+
+```
+
+### account
+
+```
+الأصل : 0 <div class=active screen id=s-home>
+الجديد: 0 <div class=active screen id=s-broker-account>
+
+الأصل : 1 <div id=home-pending-preview>
+الجديد: 1 <button class=back-btn>
+
+الأصل : 1 <div id=visitor-choices>
+الجديد: 2 "← رجوع"
+
+الأصل : 2 <p class=home-label>
+الجديد: 1 <div class=profile-header id=bac-header>
+
+الأصل : 3 "ماذا تريد اليوم؟"
+الجديد: 2 <div class=profile-header-glow2>
+
+الأصل : 2 <div class=choice-card onclick=go('tourist')>
+الجديد: 2 <div>
+
+```
