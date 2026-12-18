@@ -16,6 +16,16 @@ export default function SAdd({ active }: { active?: boolean }) {
   /* شريط بيانات السمسار + تعبئة الاسم/الرقم — نفس fillAddFormFromProfile في الأصل */
   useEffect(() => { if (active) fillAddFormFromProfile(); }, [active, user]);
   const form = useAddForm();
+
+  /* أزرار المعاينة في الـ markup الأصلي بتنادي الدوال بالاسم — نفس أسماء الأصل */
+  useEffect(() => {
+    registerGlobals({
+      openPreview: () => form.openPreview(),
+      closePreview: () => form.closePreview(),
+      confirmSend: () => form.submit(),
+      cancelAdSubmit: () => form.cancelAdSubmit(),
+    });
+  }, [form]);
   const [propType, setPropType] = useState('');
   const [dealType, setDealType] = useState('');
   const [shopDeal, setShopDeal] = useState('');
@@ -359,7 +369,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         <div id="floor-row" className={`f-group${vis.floorRow ? "" : " hidden"}`}>
           <label id="floor-lbl">الدور</label>
           <select id="floor" style={{display: 'none'}}>
-            <option defaultValue="">اختر الدور...</option>
+            <option value="">اختر الدور...</option>
             <option>أرضي</option><option>أول</option><option>ثاني</option>
             <option>ثالث</option><option>رابع</option><option>خامس</option>
             <option>سادس فأعلى</option><option>روف</option>
@@ -458,7 +468,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
 
         <div className="submit-btn-wrap" id="submit-btn-wrap">
-          <button className="submit-btn" id="submit-ad-btn" onClick={() => form.submit()} disabled={form.busy}>
+          <button className="submit-btn" id="submit-ad-btn" onClick={() => form.openPreview()} disabled={form.busy}>
             <svg width={20} height={20} viewBox="0 0 24 24" fill="white" style={{flexShrink: '0'}}><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
             إرسال الإعلان
           </button>

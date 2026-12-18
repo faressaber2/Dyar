@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import ListingCard from '../components/ListingCard';
+import SkeletonCards from '../components/SkeletonCards';
 import { areAreasSimilar, arDigits, contactOwner, getCatLabel, matchListingSearch, shareAd } from '../lib/ads';
 import { loadDB } from '../lib/storage';
 
 /* شاشة الإعلانات — نفس markup وأصناف index.html الأصلي، والفلترة منقولة من renderListings/renderCards */
 export default function ListingsScreen({ active }: { active?: boolean }) {
-  const { listingsCat, listingsSource, db, favs, toggleFav, openPropModal, go, toast } = useApp();
+  const { listingsCat, listingsSource, db, dbLoading, favs, toggleFav, openPropModal, go, toast } = useApp();
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState('الكل');
   const [subregion, setSubregion] = useState('الكل');
@@ -169,7 +170,9 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
       </div>
 
       <div className="listing-grid" id="listings-grid">
-        {!shown.length ? (
+        {dbLoading && !shown.length ? (
+          <SkeletonCards count={5} />
+        ) : !shown.length ? (
           <div className="no-listings">
             <div className="nl-ico">🔍</div>
             <div style={{ fontWeight: 700, fontSize: '16px', color: '#1a2744', marginBottom: '8px' }}>

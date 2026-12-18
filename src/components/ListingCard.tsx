@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import type { Ad } from '../types';
+import { cachedRating, ensureRating, type RatingStats } from '../lib/cardRatings';
 import { arDigits, PROP_LABEL, PROP_ICON, escapeHTML } from '../lib/ads';
 import { getViews } from '../lib/storage';
 
@@ -29,6 +31,18 @@ export default function ListingCard({
   if ((ad as any).floor && (ad as any).floor !== '') tags.push('🏢 دور ' + arDigits((ad as any).floor));
   if (ad.finishVal) tags.push('🎨 ' + ad.finishVal);
   if (ad.aptFurnish) tags.push('🛋 ' + ad.aptFurnish);
+
+  /* شارة تقييم السمسار — نفس nc-rating-badge في الأصل: تحميل ثم من الكاش أو Firebase */
+  const ratingPhone = (ad.phone || (ad as any).submitterPhone || '') as string;
+  const [rating, setRating] = useState<RatingStats | null>(() => (ratingPhone ? cachedRating(ratingPhone) : null));
+  useEffect(() => {
+    if (!ratingPhone) { setRating(null); return; }
+    const hit = cachedRating(ratingPhone);
+    if (hit) { setRating(hit); return; }
+    let alive = true;
+    ensureRating(ratingPhone).then((r) => { if (alive) setRating(r); });
+    return () => { alive = false; };
+  }, [ratingPhone]);
 
   const firstPhoto = ad.photos && ad.photos.length ? ad.photos[0] : null;
   const viewCount = getViews(ad.id);
@@ -78,6 +92,13 @@ export default function ListingCard({
                   </span>
                   {verified ? <span className="verified-badge-card">✓ موثق</span> : null}
                 </div>
+                {ratingPhone ? (
+                  <span className="nc-rating-badge" data-rating-phone={escapeHTML(ratingPhone)}>
+                    {rating && rating.count
+                      ? <>{'⭐ ' + rating.avg.toFixed(1)} <small>({rating.count})</small></>
+                      : (rating ? null : <span className="nc-rating-loading" />)}
+                  </span>
+                ) : null}
               </div>
             </div>
           ) : null}

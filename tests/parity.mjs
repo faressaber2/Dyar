@@ -45,6 +45,7 @@ async function loadPort() {
 export * from '../src/lib/pure/price';
 export * from '../src/lib/pure/labels';
 export * from '../src/lib/pure/adDoc';
+export * from '../src/lib/pure/adMsg';
 `);
   const out = path.join(ROOT, 'tests/.port-bundle.mjs');
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent' });
@@ -135,11 +136,41 @@ function testAdDoc(port) {
   ]);
 }
 
+
+/* ════════════ نص معاينة الإعلان: buildAdMsg ════════════ */
+function testAdMsg(port) {
+  const src = grabFunction(APP, 'buildAdMsg');
+  const ctx = vm.createContext({ console });
+  vm.runInContext(src + ';this.__f = buildAdMsg;', ctx);
+  const orig = ctx.__f;
+
+  const samples = [
+    { ownerName: 'فارس صابر', propType: 'apt', dealType: 'sale', region: 'مدينة مطروح', subRegion: 'الزهور', price: '2500000',
+      size: '3', aptArea: '120', floor: '2', finishVal: 'سوبر لوكس', aptFurnish: 'مفروشة', aptPayment: 'كاش',
+      services: ['water', 'elec', 'elev'], desc: 'شقة جميلة قريبة من البحر', phone: '01012345678',
+      submittedAt: '18/12/2026 10:00 PM' },
+    { ownerName: 'أحمد', propType: 'chalet', dealType: 'rent', rentType: 'يومي', region: 'سيدي عبد الرحمن',
+      compoundName: 'كوستيلا', price: '3000', size: '2', nearSea: '5 دقائق', chaletPool: 'حمام سباحة خاص',
+      services: ['pool', 'privatebeach', 'ac'], desc: '', phone: '01198765432', submittedAt: '18/12/2026 10:05 PM' },
+    { ownerName: 'محمود', propType: 'land', dealType: 'sale', region: 'الحمام', price: '900000', size: '300',
+      services: [], desc: 'أرض على الطريق الرئيسي', phone: '01234567890', submittedAt: '18/12/2026 10:10 PM' },
+    { ownerName: 'سامي', propType: 'shop', dealType: 'rent', region: 'مدينة مطروح', price: '15000', size: '45',
+      shopPayment: 'شهري', services: ['sec'], desc: 'محل في شارع تجاري', phone: '01555667788', submittedAt: '18/12/2026 10:15 PM' },
+  ];
+
+  check('نص معاينة الإعلان (buildAdMsg)', samples.map((ad) => ({
+    input: ad.propType + '/' + ad.dealType,
+    expected: orig(ad),
+    actual: port.buildAdMsg(ad),
+  })));
+}
+
 /* ════════════ التشغيل ════════════ */
 const port = await loadPort();
 testPrice(port);
 testLabels(port);
 testAdDoc(port);
+testAdMsg(port);
 
 let failed = 0;
 console.log('\n═══ الاختبارات التفاضلية: المنقول مقابل app.js ═══\n');

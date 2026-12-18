@@ -1,6 +1,8 @@
 /* eslint-disable */
 /* Generated from legacy/index.html — markup parity. */
+import { useEffect, useState } from 'react';
 import { act } from '../../legacy/bridge';
+import { getSavedPhones } from '../../lib/storage';
 
 /* النجوم المتحركة في خلفية شاشة الدخول — نفس عددها وتوزيعها العشوائي في التطبيق الأصلي (60 نجمة) */
 const STARS = Array.from({ length: 60 }, () => ({
@@ -12,6 +14,18 @@ const STARS = Array.from({ length: 60 }, () => ({
 }));
 
 export default function OtpOverlay({ visible }: { visible?: boolean }) {
+  /* الأرقام السابقة — نفس loadSavedPhones في الأصل: آخر 3 أرقام، وإخفاء الحاوية لو مفيش */
+  const [savedPhones, setSavedPhones] = useState<string[]>([]);
+  useEffect(() => { if (visible) setSavedPhones(getSavedPhones()); }, [visible]);
+
+  /* نفس selectSavedPhone في الأصل */
+  const selectSavedPhone = (phone: string) => {
+    const ph = document.getElementById('otp-phone') as HTMLInputElement | null;
+    if (ph) ph.value = phone;
+    const pw = document.getElementById('otp-password') as HTMLInputElement | null;
+    if (pw) { pw.focus(); pw.value = ''; }
+  };
+
   return (
 <div className="otp-overlay" id="otp-overlay" style={{display: visible ? 'flex' : 'none'}}>
   
@@ -35,9 +49,16 @@ export default function OtpOverlay({ visible }: { visible?: boolean }) {
       <div className="otp-welcome-sub" id="otp-welcome-sub">سجّل دخولك برقم هاتفك<br />للوصول إلى أفضل عقارات مطروح</div>
 
       
-      <div id="saved-phones-wrap" style={{display: 'none', marginBottom: '16px'}}>
+      <div id="saved-phones-wrap" style={{display: savedPhones.length ? 'block' : 'none', marginBottom: '16px'}}>
         <div className="otp-divider"><span>أرقام سابقة</span></div>
-        <div id="saved-phones-list"></div>
+        <div id="saved-phones-list">
+          {savedPhones.map((p) => (
+            <button className="saved-phone-btn" key={p} onClick={() => selectSavedPhone(p)}>
+              <span>{p === '01040986955' ? p + ' 👑' : p}</span>
+              <span style={{color: '#8a95a8', fontSize: '11px'}}>اختر</span>
+            </button>
+          ))}
+        </div>
         <div className="otp-divider"><span>أو أدخل رقماً جديداً</span></div>
       </div>
 

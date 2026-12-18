@@ -75,6 +75,7 @@ interface AppCtx {
   toggleFav: (id: string) => void;
 
   db: { pending: Ad[]; approved: Ad[] };
+  dbLoading: boolean;
   refreshDB: (force?: boolean) => Promise<void>;
   settings: any;
 
@@ -124,6 +125,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [confirmState, setConfirmState] = useState<{ open: boolean; opts: ConfirmOptions }>({ open: false, opts: {} });
   const [favs, setFavs] = useState<string[]>(loadFavs);
   const [db, setDb] = useState<{ pending: Ad[]; approved: Ad[] }>(loadDB);
+  /* نفس سلوك الأصل: skeleton وقت أول تحميل للبيانات (مفيش كاش) */
+  const [dbLoading, setDbLoading] = useState(true);
   const [settings, setSettings] = useState<any>(loadSettings);
   const [adminOpen, setAdminOpen] = useState(false);
   const [listingsCat, setListingsCat] = useState('');
@@ -194,10 +197,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
+  /* نفس _updateThemeColorMeta في الأصل: لون شريط الحالة حسب الشاشة (التطبيق غامق دايماً) */
+  useEffect(() => {
+    const SCREEN_THEME_COLORS: Record<string, string> = {
+      home: '#0a1628',      /* هيدر التطبيق كحلي */
+      success: '#0a3d62',   /* هيرو صفحة نجاح الإعلان */
+    };
+    const PAGE_BG = '#f5f2ea';
+    const color = SCREEN_THEME_COLORS[screen] || PAGE_BG;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'theme-color');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', color);
+  }, [screen]);
+
   /* ── data ── */
   const refreshDB = useCallback(async (force?: boolean) => {
-    const next = await loadDBAsync(force);
-    setDb({ pending: next.pending || [], approved: next.approved || [] });
+    setDbLoading(true);
+    try {
+      const next = await loadDBAsync(force);
+      setDb({ pending: next.pending || [], approved: next.approved || [] });
+    } finally {
+      setDbLoading(false);
+    }
   }, []);
 
   /* ── favourites ── */
@@ -508,14 +533,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toast, toastText, toastShow,
     confirm, confirmState, resolveConfirm,
     favs, toggleFav,
-    db, refreshDB, settings,
+    db, dbLoading, refreshDB, settings,
     listingsCat, listingsSource, showListings,
     lastAd, setLastAd,
     loadRegisterForm, loadAccountScreen, loadBrokerAccountScreen, updateBrokerHomeCard, openRateBrokerPage, shareRatingLink,
     adminOpen, setAdminOpen, propModalId, openPropModal, closePropModal,
   }), [lastAd, listingsCat, listingsSource, showListings,screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
     login, logout, guestBrowse, toast, toastText, toastShow, confirm, confirmState, resolveConfirm,
-    favs, toggleFav, db, refreshDB, settings, adminOpen, propModalId, openPropModal, closePropModal]);
+    favs, toggleFav, db, dbLoading, refreshDB, settings, adminOpen, propModalId, openPropModal, closePropModal]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

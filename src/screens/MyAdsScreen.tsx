@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { escapeHTML, getMyAds, PROP_ICON, PROP_LABEL } from '../lib/ads';
 import { deleteAdFromSB, saveDB, loadDB, saveAdToSB } from '../lib/storage';
 import { openEditModal, requestFeaturedFromMyAds } from '../lib/editAd';
+import { clearMyAdsRecentSearches, getMyAdsRecentSearches, saveMyAdsRecentSearch } from '../lib/myAdsSearches';
 
 /* شاشة إعلاناتي — نفس markup وأصناف _doRenderMyAds في app.js */
 export default function MyAdsScreen({ active }: { active?: boolean }) {
   const { user, db, go, toast, confirm, refreshDB } = useApp();
   const [q, setQ] = useState('');
+  /* آخر عمليات البحث — نفس renderMyAdsRecentSearches في الأصل: تظهر بس والخانة فاضية */
+  const [recent, setRecent] = useState<string[]>([]);
+  const saveTimer = useRef<any>(null);
+  useEffect(() => { setRecent(getMyAdsRecentSearches(user?.phone)); }, [user?.phone]);
+  useEffect(() => {
+    const term = q.trim();
+    clearTimeout(saveTimer.current);
+    if (!term) return;
+    /* الحفظ بعد ما المستخدم يقف عن الكتابة — نفس 900ms في الأصل */
+    saveTimer.current = setTimeout(() => { setRecent(saveMyAdsRecentSearch(term, user?.phone)); }, 900);
+    return () => clearTimeout(saveTimer.current);
+  }, [q, user?.phone]);
+
   const mine = getMyAds(db, user?.phone);
   const all = [
     ...mine.pending.map((a) => Object.assign({}, a, { _status: 'pending' })),
@@ -70,6 +84,24 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
       <div className="sec-sub" id="myads-sub">{subText || 'إعلاناتك المرسلة والمنشورة'}</div>
       <div className="admin-search-bar" style={{ marginTop: '10px' }}>
         <input type="text" id="myads-search-input" placeholder="ابحث برقم الإعلان أو باسمه، مثل 105 أو أرض في..." value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <div id="myads-recent-searches">
+        {!q.trim() && recent.length ? (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '2px 2px 8px' }}>
+              <span style={{ fontSize: '11px', color: '#8a9ab8', fontWeight: 700 }}>🕘 عمليات بحث أخيرة</span>
+              <span onClick={() => setRecent(clearMyAdsRecentSearches(user?.phone))} style={{ fontSize: '11px', color: '#dc2626', fontWeight: 700, cursor: 'pointer' }}>مسح الكل</span>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+              {recent.map((term) => (
+                <span key={term} onClick={() => setQ(term)}
+                  style={{ background: '#f6f9ff', border: '1.5px solid #e4ecf9', color: '#023e8a', padding: '6px 12px', borderRadius: '50px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  {'🔍 ' + term}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : null}
       </div>
       <div id="myads-grid">
         {!filtered.length ? (

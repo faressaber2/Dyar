@@ -1,17 +1,18 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { compressImageFile } from '../lib/photos';
-import { uploadFile } from '../services/cloudinary';
+import { abortActiveUploads, uploadFile } from '../services/cloudinary';
 import { loadDB, saveAdToSB, saveDB } from '../lib/storage';
 import { notifyAdminNewAd } from '../services/telegram';
 import { normPhone } from '../lib/storage';
 import { MAX_IMAGES } from '../constants';
 import { getNextAdCode } from '../lib/adcode';
+import { buildAdMsg } from '../lib/pure/adMsg';
 import { addFlags, resetAddFlags } from './addFlags';
 
 const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | null)?.value || '').trim();
 
-/* منطق نموذج إضافة العقار — منقول من handlePhotos/submitAdDirect في app.js */
+/* منطق نموذج إضافة العقار — منقول من validateForm/openPreview/confirmSend/cancelAdSubmit في app.js */
 export function useAddForm() {
   const { user, toast, go, refreshDB, settings, setLastAd } = useApp();
   const [photos, setPhotos] = useState<File[]>([]);
@@ -19,6 +20,8 @@ export function useAddForm() {
   const [busy, setBusy] = useState(false);
   const [pct, setPct] = useState(0);
   const [featured, setFeatured] = useState(false);
+  const pendingAd = useRef<any>(null);
+  const inProgress = useRef(false);
 
   const addPhotos = useCallback(async (files: FileList | null) => {
     if (!files || !files.length) return;
@@ -36,60 +39,112 @@ export function useAddForm() {
     setPreviews((p) => p.filter((_, idx) => idx !== i));
   }, []);
 
-  const submit = useCallback(async () => {
-    if (busy) return;
+  /* نفس validateForm في الأصل: تحقق من الحقول ثم بناء الإعلان — بدون أي كتابة */
+  const buildAd = useCallback((): any | null => {
     const ownerName = val('owner-name');
     const phone = normPhone(val('phone'));
     const region = val('region');
     const price = Number(val('price'));
     const size = Number(val('size'));
 
-    if (!ownerName) { toast('⚠️ اكتب اسمك'); return; }
-    if (!/^(010|011|012|015)\d{8}$/.test(phone)) { toast('⚠️ رقم موبايل غير صحيح'); return; }
-    if (!region) { toast('⚠️ اختر المنطقة'); return; }
-    if (!price || price <= 0) { toast('⚠️ اكتب السعر'); return; }
-    if (!size || size <= 0) { toast('⚠️ اكتب ' + (['apt', 'house', 'chalet'].includes(val('propType') || '') ? 'عدد الغرف' : 'المساحة')); return; }
+    if (!ownerName) { toast('⚠️ اكتب اسمك'); return null; }
+    if (!/^(010|011|012|015)\d{8}$/.test(phone)) { toast('⚠️ رقم موبايل غير صحيح'); return null; }
+    if (!region) { toast('⚠️ اختر المنطقة'); return null; }
+    if (!price || price <= 0) { toast('⚠️ اكتب السعر'); return null; }
+    if (!size || size <= 0) { toast('⚠️ اكتب ' + (['apt', 'house', 'chalet'].includes(val('propType') || '') ? 'عدد الغرف' : 'المساحة')); return null; }
+
+    const id = 'ad_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    /* نفس شروط validateForm في الأصل: كل حقل بيتقرأ بس في الحالة اللي بيظهر فيها */
+    const propType = val('propType');
+    const dealType = val('dealType');
+    const isRes = propType === 'apt' || propType === 'house' || propType === 'chalet';
+    return {
+      id,
+      propType,
+      dealType,
+      rentType: dealType === 'rent' && isRes ? val('rentType') : '',
+      region,
+      subRegion: val('subregion'),
+      compoundName: propType === 'chalet' ? val('compound-name') : '',
+      price: String(price),
+      size: String(size),
+      aptArea: isRes && dealType === 'sale' ? val('apt-area') : '',
+      floor: propType === 'apt' || propType === 'house' ? val('floor') : '',
+      nearSea: addFlags.nearSea,
+      chaletPool: addFlags.chaletPool,
+      finishVal: addFlags.finishVal,
+      aptFurnish: addFlags.aptFurnish,
+      aptPayment: addFlags.aptPayment,
+      shopPayment: propType === 'shop' && dealType === 'sale' ? addFlags.shopPayment : '',
+      services: addFlags.services.slice(),
+      desc: val('desc'),
+      ownerName,
+      phone,
+      featured: featured,
+      submittedAt: new Date().toLocaleString('ar-EG'),
+      submitted_ts: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      submitterPhone: user?.phone || phone,
+      adCode: 'MT-' + id.slice(-6).toUpperCase(),
+      _codeIsTemp: true,
+      photos: [] as string[],
+    };
+  }, [featured, toast, user]);
+
+  /* نفس openPreview في الأصل: يعرض المعاينة بنص buildAdMsg قبل أي إرسال */
+  const openPreview = useCallback(() => {
+    const ad = buildAd();
+    if (!ad) return;
+    pendingAd.current = ad;
+    const msgEl = document.getElementById('preview-msg');
+    if (msgEl) msgEl.textContent = buildAdMsg(ad);
+    const ov = document.getElementById('preview-overlay');
+    if (ov) ov.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [buildAd]);
+
+  /* نفس closePreview في الأصل */
+  const closePreview = useCallback(() => {
+    const ov = document.getElementById('preview-overlay');
+    if (ov) ov.classList.add('hidden');
+    pendingAd.current = null;
+  }, []);
+
+  /* نفس _setSubmitBtnBusy / _resetSubmitBtnUI في الأصل */
+  const setSubmitBtnBusy = useCallback((on: boolean) => {
+    const btn = document.getElementById('submit-ad-btn') as HTMLButtonElement | null;
+    const cancelBtn = document.getElementById('submit-cancel-btn');
+    if (btn) {
+      if (on) {
+        btn.dataset.origHtml = btn.dataset.origHtml || btn.innerHTML;
+        btn.disabled = true;
+        btn.style.opacity = '0.75';
+      } else if (btn.dataset.origHtml) {
+        btn.innerHTML = btn.dataset.origHtml;
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }
+    }
+    if (cancelBtn) cancelBtn.classList.toggle('hidden', !on);
+  }, []);
+
+  /* نفس confirmSend في الأصل: نجاح فوري للمستخدم والحفظ/الرفع في الخلفية */
+  const submit = useCallback(async () => {
+    if (busy) return;
+    const ad: any = pendingAd.current || buildAd();
+    if (!ad) return;
+    closePreview();
 
     setBusy(true);
     setPct(0);
+    inProgress.current = true;
+    setSubmitBtnBusy(true);
     try {
-      const id = 'ad_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const ad: any = {
-        id,
-        propType: val('propType'),
-        dealType: val('dealType'),
-        rentType: val('rentType') || '',
-        region,
-        subRegion: val('subregion'),
-        compoundName: val('compound-name'),
-        price: String(price),
-        size: String(size),
-        aptArea: val('apt-area'),
-        floor: val('floor'),
-        nearSea: addFlags.nearSea,
-        chaletPool: addFlags.chaletPool,
-        finishVal: addFlags.finishVal,
-        aptFurnish: addFlags.aptFurnish,
-        aptPayment: addFlags.aptPayment,
-        shopPayment: addFlags.shopPayment,
-        services: addFlags.services.slice(),
-        desc: val('desc'),
-        ownerName,
-        phone,
-        featured: featured,
-        submittedAt: new Date().toLocaleString('ar-EG'),
-        submitted_ts: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        submitterPhone: user?.phone || phone,
-        adCode: 'MT-' + id.slice(-6).toUpperCase(),
-        _codeIsTemp: true,
-        photos: [] as string[],
-      };
-
       const dbNow = loadDB();
       saveDB({ pending: [ad, ...(dbNow.pending || [])], approved: dbNow.approved || [] });
       setLastAd(ad);
       setPhotos([]); setPreviews([]); setBusy(false); setPct(0); setFeatured(false);
+      resetAddFlags();
       toast('✅ تم إرسال إعلانك بنجاح!');
       go('success');
 
@@ -116,12 +171,27 @@ export function useAddForm() {
         try { await saveAdToSB(ad, 'pending'); } catch (e: any) { console.error('[submit-bg] حفظ Firebase:', e?.message); }
         notifyAdminNewAd(ad).catch(() => {});
         try { await refreshDB(true); } catch (e) {}
+        inProgress.current = false;
+        setSubmitBtnBusy(false);
       })();
     } catch (e: any) {
       setBusy(false);
+      inProgress.current = false;
+      setSubmitBtnBusy(false);
       toast('❌ ' + (e?.message || 'حدث خطأ'));
     }
-  }, [busy, featured, go, photos, refreshDB, setLastAd, toast, user]);
+  }, [busy, buildAd, closePreview, featured, go, photos, refreshDB, setLastAd, setSubmitBtnBusy, toast, user]);
+
+  /* نفس cancelAdSubmit في الأصل */
+  const cancelAdSubmit = useCallback(() => {
+    if (!inProgress.current) return;
+    abortActiveUploads();
+    inProgress.current = false;
+    setBusy(false);
+    setPct(0);
+    setSubmitBtnBusy(false);
+    toast('🚫 تم إلغاء إرسال الإعلان');
+  }, [setSubmitBtnBusy, toast]);
 
   /* توليد الوصف بالـ AI — نفس طلب ai-assistant.js: نفس الملخص ونفس التحقق ونفس حالات الزرار */
   const [aiBusy, setAiBusy] = useState(false);
@@ -215,5 +285,9 @@ export function useAddForm() {
     }
   }, [toast]);
 
-  return { photos, previews, addPhotos, removePhoto, submit, busy, pct, featured, setFeatured, settings, aiGenerateDesc, aiBusy };
+  return {
+    photos, previews, addPhotos, removePhoto,
+    buildAd, openPreview, closePreview, submit, cancelAdSubmit,
+    busy, pct, featured, setFeatured, settings, aiGenerateDesc, aiBusy,
+  };
 }
