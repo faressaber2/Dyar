@@ -5,7 +5,29 @@ import { deleteAdFromSB, saveDB, loadDB, saveAdToSB } from '../lib/storage';
 import { openEditModal, requestFeaturedFromMyAds } from '../lib/editAd';
 import { clearMyAdsRecentSearches, getMyAdsRecentSearches, saveMyAdsRecentSearch } from '../lib/myAdsSearches';
 
-/* شاشة إعلاناتي — نفس markup وأصناف _doRenderMyAds في app.js */
+/* شاشة إعلاناتي — الهيكل محوّل إلى Tailwind. كروت الإعلانات لسه بأصنافها (محتاجة بيانات لاختبارها). */
+const BACK =
+  'inline-flex items-center gap-[8px] bg-white text-[#0a1628] font-bold font-[Cairo,sans-serif] cursor-pointer text-[13px] px-[18px] py-[10px] rounded-[50px] border-[1.5px] border-[rgba(10,22,40,.1)] shadow-[0_1px_4px_rgba(10,22,40,.06)] mb-[24px] hover:bg-[#0d1f38] hover:text-white hover:border-[#0d1f38]';
+
+const SEARCH_BAR = 'flex gap-[8px] mt-[10px] mb-[16px]';
+/* الحقول: القاعدة العامة input,select,textarea بـ !important في style.css، فالأدوات لازم تكون ! */
+/* في الأصل .admin-search-bar input مش !important، فالقاعدة العامة input,select,textarea (!important) هي اللي
+   كانت بتغلب على الإطار والخلفية ونصف القطر وحجم الخط. فبناخد الحشو والعرض بس ونسيب الباقي للقاعدة العامة. */
+const SEARCH_INPUT = 'flex-1 px-[16px] py-[13px] text-right font-semibold';
+const EMPTY = 'text-center px-[20px] py-[50px] text-[#3d4a5c]';
+const EICO = 'text-[60px] mb-[16px] opacity-60';
+const RECENT_HEAD = 'flex items-center justify-between mx-[2px] mt-[2px] mb-[8px]';
+const RECENT_TITLE = 'text-[11px] text-[#8a9ab8] font-bold';
+const RECENT_CLEAR = 'text-[11px] text-[#dc2626] font-bold cursor-pointer';
+const CHIPS = 'flex flex-wrap gap-[6px] mb-[12px]';
+const CHIP =
+  'bg-[#f6f9ff] border-[1.5px] border-[#e4ecf9] text-[#023e8a] px-[12px] py-[6px] rounded-[50px] text-[12px] font-bold cursor-pointer whitespace-nowrap';
+const EMPTY_TITLE = 'font-bold text-[16px] text-[#1a2744] mb-[8px]';
+const EMPTY_TEXT = 'text-[13px]';
+const ADD_BTN =
+  'bg-transparent bg-[linear-gradient(135deg,#023e8a,#0077b6)] text-white border-0 border-white px-[28px] py-[13px] rounded-[14px] font-[Cairo,sans-serif] font-bold cursor-pointer text-[15px]';
+
+
 export default function MyAdsScreen({ active }: { active?: boolean }) {
   const { user, db, go, toast, confirm, refreshDB } = useApp();
   const [q, setQ] = useState('');
@@ -75,23 +97,22 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
 
   return (
     <div id="s-myads" className={'screen' + (active ? ' active' : '')}>
-      <button className="back-btn" onClick={() => go('home')}>← رجوع</button>
-      <div className="sec-title">📋 إعلاناتي</div>
-      <div className="sec-sub" id="myads-sub">{subText || 'إعلاناتك المرسلة والمنشورة'}</div>
-      <div className="admin-search-bar" style={{ marginTop: '10px' }}>
-        <input type="text" id="myads-search-input" placeholder="ابحث برقم الإعلان أو باسمه، مثل 105 أو أرض في..." value={q} onChange={(e) => setQ(e.target.value)} />
+      <button className={BACK} onClick={() => go('home')}>← رجوع</button>
+      <div className="sec-title text-center text-[22px] font-black mb-[4px] [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">📋 إعلاناتي</div>
+      <div className="inline-flex items-center gap-[6px] bg-[rgba(201,168,76,.10)] text-center text-[#7a5c00] border border-[rgba(201,168,76,.25)] px-[14px] py-[6px] rounded-[50px] text-[12px] font-extrabold mt-[5px] mb-[20px]" id="myads-sub">{subText || 'إعلاناتك المرسلة والمنشورة'}</div>
+      <div className={SEARCH_BAR}>
+        <input type="text" id="myads-search-input" className={SEARCH_INPUT} placeholder="ابحث برقم الإعلان أو باسمه، مثل 105 أو أرض في..." value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div id="myads-recent-searches">
         {!q.trim() && recent.length ? (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '2px 2px 8px' }}>
-              <span style={{ fontSize: '11px', color: '#8a9ab8', fontWeight: 700 }}>🕘 عمليات بحث أخيرة</span>
-              <span onClick={() => setRecent(clearMyAdsRecentSearches(user?.phone))} style={{ fontSize: '11px', color: '#dc2626', fontWeight: 700, cursor: 'pointer' }}>مسح الكل</span>
+            <div className={RECENT_HEAD}>
+              <span className={RECENT_TITLE}>🕘 عمليات بحث أخيرة</span>
+              <span onClick={() => setRecent(clearMyAdsRecentSearches(user?.phone))} className={RECENT_CLEAR}>مسح الكل</span>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+            <div className={CHIPS}>
               {recent.map((term) => (
-                <span key={term} onClick={() => setQ(term)}
-                  style={{ background: '#f6f9ff', border: '1.5px solid #e4ecf9', color: '#023e8a', padding: '6px 12px', borderRadius: '50px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                <span key={term} onClick={() => setQ(term)} className={CHIP}>
                   {'🔍 ' + term}
                 </span>
               ))}
@@ -102,17 +123,17 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
       <div id="myads-grid">
         {!filtered.length ? (
           q ? (
-            <div className="empty-myads">
-              <div className="eico">🔍</div>
-              <div style={{ fontWeight: 700, fontSize: '16px', color: '#1a2744', marginBottom: '8px' }}>لا توجد نتائج مطابقة</div>
-              <div style={{ fontSize: '13px' }}>جرّب رقم الإعلان أو اسمه بشكل مختلف</div>
+            <div className={EMPTY}>
+              <div className={EICO}>🔍</div>
+              <div className={EMPTY_TITLE}>لا توجد نتائج مطابقة</div>
+              <div className={EMPTY_TEXT}>جرّب رقم الإعلان أو اسمه بشكل مختلف</div>
             </div>
           ) : (
-            <div className="empty-myads">
-              <div className="eico">📭</div>
-              <div style={{ fontWeight: 700, fontSize: '16px', color: '#1a2744', marginBottom: '8px' }}>لا توجد إعلانات بعد</div>
-              <div style={{ fontSize: '13px', marginBottom: '16px' }}>ابدأ بإضافة أول إعلان لك!</div>
-              <button onClick={() => go('add')} style={{ background: 'linear-gradient(135deg,#023e8a,#0077b6)', color: 'white', border: 'none', padding: '13px 28px', borderRadius: '14px', fontFamily: 'Cairo,sans-serif', fontWeight: 700, cursor: 'pointer', fontSize: '15px' }}>➕ أضف إعلان</button>
+            <div className={EMPTY}>
+              <div className={EICO}>📭</div>
+              <div className={EMPTY_TITLE}>لا توجد إعلانات بعد</div>
+              <div className={EMPTY_TEXT + ' mb-[16px]'}>ابدأ بإضافة أول إعلان لك!</div>
+              <button onClick={() => go('add')} className={ADD_BTN}>➕ أضف إعلان</button>
             </div>
           )
         ) : filtered.map((a) => {
