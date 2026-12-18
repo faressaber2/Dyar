@@ -30,6 +30,7 @@ import {
 } from '../lib/adminUsers';
 import { configureAdminSettings, saveSettings, testDBConnection } from '../lib/adminSettings';
 import { setStatsChartMode } from '../lib/adminStats';
+import { configureAdminNotify, renderNotifyPanel, sendAdminNotification, setPushSecretPrompt, ntState } from '../lib/adminNotify';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -416,7 +417,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     configureAdminUsers({ toast, confirm, refreshDB: () => refreshDB(true) });
     configureAdminSettings({ toast });
-    registerGlobals({ saveSettings, testDBConnection, setStatsChartMode });
+    registerGlobals({
+      saveSettings, testDBConnection, setStatsChartMode,
+      renderNotifyPanel, sendAdminNotification, setPushSecretPrompt,
+    });
+    configureAdminNotify({ toast });
+    (window as any)._ntState = ntState();
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
     });

@@ -14,6 +14,7 @@ import { sendPushToUser } from '../services/onesignal';
 import { renderUsersPanel } from './adminUsers';
 import { renderSettingsPanel } from './adminSettings';
 import { renderStatsPanel } from './adminStats';
+import { renderNotifyPanel, ensureNotifyTab } from './adminNotify';
 import { PROP_LABEL, PROP_ICON } from './ads';
 import type { Ad, AppUser } from '../types';
 
@@ -174,6 +175,7 @@ export async function requireAdminAuth() {
 function doAdminEnter(isFullAdmin: boolean) {
   hide('admin-login-sec');
   show('admin-content');
+  ensureNotifyTab();
   const u = d.user() || ({} as AppUser);
   if (isFullAdmin) {
     const tabsBar = el('admin-tabs-bar');
@@ -238,6 +240,7 @@ function renderTabContent(tab: string) {
   if (tab === 'settings') { renderSettingsPanel(); return; }
   if (tab === 'featured') { renderFeaturedTab(); return; }
   if (tab === 'stats') { renderStatsPanel(); return; }
+  if (tab === 'notify') { renderNotifyPanel(); return; }
   const tabEl = el('atab-' + tab);
   if (!tabEl) return;
   const names: Record<string, string> = {
