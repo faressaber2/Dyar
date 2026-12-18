@@ -6,11 +6,11 @@ import { el, setHtml, setText, show as showEl } from './dom';
 import {
   loadDB, saveDB, loadUsers, loadSettings, saveAdToSB, deleteAdFromSB, loadDBAsync,
   invalidateDBCache, loadSubAdminsAsync, loadUsersAsync, loadSettingsAsync, saveSubAdmins, setAdminToken, getAdminToken,
-  serverAdminCheck, adminTokenVerify, loadFavs,
+  serverAdminCheck, lastAdminServerInfo, adminTokenVerify, loadFavs,
 } from './storage';
 import { escapeHTML, waClean } from '../utils/arabic';
 import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/crypto';
-import { sendPushToUser } from '../services/onesignal';
+import { sendPushToUser, osMarkAdminDevice } from '../services/onesignal';
 import { renderUsersPanel } from './adminUsers';
 import { renderSettingsPanel } from './adminSettings';
 import { renderStatsPanel } from './adminStats';
@@ -113,7 +113,10 @@ export async function adminLogin() {
     }
     ok = await verifyPassword(entered, storedPass);
   } else {
-    _adminAuthMode = srvOk ? 'server' : 'local';
+    /* نفس _serverAdminCheck في الأصل: التوكن موجود → 'server'، وإلا 'local'،
+       والفشل مع configured:false → 'local'، وأي حالة تانية تسيب الوضع زي ما هو */
+    if (srvOk) _adminAuthMode = lastAdminServerInfo.hasToken ? 'server' : 'local';
+    else if (lastAdminServerInfo.configured === false) _adminAuthMode = 'local';
     ok = srvOk;
   }
   if (ok) {
@@ -184,6 +187,12 @@ function doAdminEnter(isFullAdmin: boolean) {
   hide('admin-login-sec');
   show('admin-content');
   ensureNotifyTab();
+  if (isFullAdmin) osMarkAdminDevice();
+  /* الأدمن مش بيشوف المساعد — نفس _doAdminEnter في الأصل */
+  const aiFab = el('ai-fab');
+  if (aiFab) aiFab.style.display = 'none';
+  const aiPanel = el('ai-chat-panel');
+  if (aiPanel) aiPanel.classList.remove('open');
   const u = d.user() || ({} as AppUser);
   if (isFullAdmin) {
     const tabsBar = el('admin-tabs-bar');

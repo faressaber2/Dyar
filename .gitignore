@@ -9,3 +9,6 @@ dist
 .gaps*.mjs
 .aai*.mjs
 .pwa*.mjs
+.gate*.mjs
+.feat*.mjs
+.last*.mjs

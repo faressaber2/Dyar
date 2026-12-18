@@ -271,7 +271,15 @@ export async function adminTokenVerify(): Promise<boolean> {
     return !!(j && j.ok);
   } catch (e) { return false; }
 }
+/* نتيجة آخر فحص أدمن من السيرفر — نفس اللي _serverAdminCheck في app.js بيرجعه ضمنيًا
+   (ok + وجود توكن + configured) عشان adminLogin يظبط _adminAuthMode بالحرف زي الأصل */
+export const lastAdminServerInfo: { ok: boolean | null; hasToken: boolean; configured: boolean | null } =
+  { ok: null, hasToken: false, configured: null };
+
 export async function serverAdminCheck(pw: string): Promise<boolean | null> {
+  lastAdminServerInfo.ok = null;
+  lastAdminServerInfo.hasToken = false;
+  lastAdminServerInfo.configured = null;
   try {
     const r = await fetch('/api/admin-pass', {
       method: 'POST', cache: 'no-store',
@@ -281,6 +289,9 @@ export async function serverAdminCheck(pw: string): Promise<boolean | null> {
       const j = await r.json();
       if (j && typeof j.ok === 'boolean') {
         if (j.ok) setAdminToken(j.token, j.exp);
+        lastAdminServerInfo.ok = j.ok;
+        lastAdminServerInfo.hasToken = !!(j.ok && j.token);
+        lastAdminServerInfo.configured = (j.configured === false) ? false : (j.configured === true ? true : null);
         return j.ok;
       }
     }
