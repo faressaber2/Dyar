@@ -333,7 +333,7 @@ export default function SHome({ active }: { active?: boolean }) {
       <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', padding: '0 2px'}}>
         <div style={{fontSize: '15px', fontWeight: '900', color: '#0a1628', display: 'flex', alignItems: 'center', gap: '7px'}}>
           <span style={{width: '28px', height: '3px', background: 'linear-gradient(90deg,#c9a84c,#e8d08a)', borderRadius: '2px', display: 'inline-block'}}></span>
-          <span id="home-section-title">🔥 أحدث الإعلانات</span>
+          <span id="home-section-title">{featuredAds.length ? '⭐ إعلانات مميزة وأحدث العروض' : '🔥 أحدث الإعلانات'}</span>
         </div>
         <div id="home-section-action" onClick={() => go('tourist')} style={{fontSize: '11px', fontWeight: '800', color: rvAds.length ? '#aaa' : '#0077b6', cursor: 'pointer'}}>{rvAds.length ? 'مسح ›' : 'عرض الكل ›'}</div>
       </div>
