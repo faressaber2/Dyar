@@ -10,8 +10,19 @@ import {
 import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/crypto';
 import { normPhone } from '../lib/storage';
 import { osIdentifyUser, osLogoutUser } from '../services/onesignal';
-import { registerGlobals, setToast as setBridgeToast } from '../legacy/bridge';
+import { registerGlobals, registerHandlers, setToast as setBridgeToast } from '../legacy/bridge';
 import { configureSuccess, deletePendingFromSuccess } from '../lib/success';
+import {
+  configureProfile, selectAccountType, handleRegPhoto, saveProfile, loadRegisterForm,
+  loadAccountScreen, loadBrokerAccountScreen, bacSelectType, handleBacPhoto, bacSaveProfile,
+  bacChangePassword, changeUserPassword, deleteMyAccount, shareMyProfile, updateBrokerHomeCard,
+  showVerifyCard, closeVerifyCard, copyVerifyNum, sendVerificationWA, reportProblem,
+} from '../lib/profile';
+import {
+  configureRatings, openBrokerAds, closeBrokerAds, closeBrokerAdsBtn, openRateBrokerPage,
+  closeRateBrokerModal, closeRateBrokerModalBtn, setRateStars, confirmSubmitRating,
+  checkRateLinkOnLoad, shareRatingLink,
+} from '../lib/ratings';
 
 type Screen = ScreenId | 'admin-panel';
 
@@ -51,6 +62,13 @@ interface AppCtx {
   listingsCat: string;
   listingsSource: string;
   showListings: (cat: string, source?: string) => void;
+
+  loadRegisterForm: () => void;
+  loadAccountScreen: () => void;
+  loadBrokerAccountScreen: () => void;
+  updateBrokerHomeCard: () => void;
+  openRateBrokerPage: (phone: string) => void;
+  shareRatingLink: (phone: string) => void;
 
   lastAd: Ad | null;
   setLastAd: React.Dispatch<React.SetStateAction<Ad | null>>;
@@ -324,6 +342,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const openPropModal = useCallback((id: string) => setPropModalId(id), []);
   const closePropModal = useCallback(() => setPropModalId(null), []);
 
+  /* ── الملف الشخصي / التسجيل / الحساب / التقييمات: توصيل الدوال بالـ markup ── */
+  useEffect(() => {
+    configureProfile({
+      user: () => user,
+      toast,
+      go,
+      confirm,
+      setBrokerProfile: (p: any) => { saveBrokerProfileLocal(p); setBrokerProfile(p); },
+    });
+    configureRatings({
+      user: () => user,
+      toast,
+      go,
+      openPropModal: (id: string) => setPropModalId(id),
+    });
+    registerGlobals({
+      selectAccountType, handleRegPhoto, saveProfile, bacSelectType, handleBacPhoto,
+      bacSaveProfile, bacChangePassword, changeUserPassword, deleteMyAccount, shareMyProfile,
+      shareRatingLink: (phone: string) => shareRatingLink(phone),
+      openBrokerAds: (phone: string, name: string) => openBrokerAds(phone, name),
+      closeBrokerAds, closeBrokerAdsBtn,
+      closeRateBrokerModal, closeRateBrokerModalBtn,
+      _setRateStars: (n: number) => setRateStars(n),
+      _confirmSubmitRating: (phone: string) => confirmSubmitRating(phone),
+      openPropModal: (id: string) => setPropModalId(id),
+      showVerifyCard, closeVerifyCard, copyVerifyNum, sendVerificationWA, reportProblem,
+      updateBrokerHomeCard: () => updateBrokerHomeCard(),
+    });
+    registerHandlers({
+      'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
+    });
+  }, [user, toast, go, confirm]);
+
+  /* ── لينك التقييم ?rate=PHONE ── */
+  useEffect(() => {
+    checkRateLinkOnLoad();
+    const onFocus = () => checkRateLinkOnLoad();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    return () => { window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onFocus); };
+  }, []);
+
   /* ── تسجيل الدوال في الجسر (للـ markup المولّد) ── */
   useEffect(() => {
     registerGlobals({
@@ -384,6 +444,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     db, refreshDB, settings,
     listingsCat, listingsSource, showListings,
     lastAd, setLastAd,
+    loadRegisterForm, loadAccountScreen, loadBrokerAccountScreen, updateBrokerHomeCard, openRateBrokerPage, shareRatingLink,
     adminOpen, setAdminOpen, propModalId, openPropModal, closePropModal,
   }), [lastAd, listingsCat, listingsSource, showListings,screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
     login, logout, guestBrowse, toast, toastText, toastShow, confirm, confirmState, resolveConfirm,

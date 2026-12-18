@@ -1,8 +1,13 @@
 /* eslint-disable */
 /* Generated from legacy/index.html — markup parity with the original app. */
+import { useEffect } from 'react';
 import { act } from '../../legacy/bridge';
+import { useApp } from '../../context/AppContext';
 
 export default function SBrokerAccount({ active }: { active?: boolean }) {
+  const { loadBrokerAccountScreen } = useApp();
+  useEffect(() => { if (active) loadBrokerAccountScreen(); }, [active, loadBrokerAccountScreen]);
+
   return (
 <div id="s-broker-account" className={'screen' + (active ? ' active' : '')}>
     <button className="back-btn" onClick={(e) => act('go(\'home\')')(e)}>← رجوع</button>

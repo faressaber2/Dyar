@@ -4,6 +4,11 @@ import './index.css';
 import { AppProvider } from './context/AppContext';
 import App from './App';
 
+/* إظهار التطبيق — الأصل بيضيف app-ready في حدث load؛ من غيره الـ CSS بيخفي
+   .wrap و #s-register و #s-favs لحد ٤ ثواني (fallback) */
+if (document.readyState === 'complete') document.body.classList.add('app-ready');
+else window.addEventListener('load', () => document.body.classList.add('app-ready'));
+
 // منع النسخ — نفس سلوك التطبيق الأصلي
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('copy', (e) => e.preventDefault());

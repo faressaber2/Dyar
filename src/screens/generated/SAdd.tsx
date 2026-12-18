@@ -4,10 +4,14 @@ import { useEffect, useState } from 'react';
 import { act, registerGlobals } from '../../legacy/bridge';
 import { useApp } from '../../context/AppContext';
 import { useAddForm } from '../useAddForm';
+import { fillAddFormFromProfile } from '../../lib/profile';
 
 export default function SAdd({ active }: { active?: boolean }) {
   /* ── منطق النموذج (منقول من selectProp/selectDeal/onRentTypeChange في app.js) ── */
   const { user, toast } = useApp();
+
+  /* شريط بيانات السمسار + تعبئة الاسم/الرقم — نفس fillAddFormFromProfile في الأصل */
+  useEffect(() => { if (active) fillAddFormFromProfile(); }, [active, user]);
   const form = useAddForm();
   const [propType, setPropType] = useState('');
   const [dealType, setDealType] = useState('');

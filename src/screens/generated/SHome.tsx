@@ -1,5 +1,6 @@
 /* eslint-disable */
 /* Generated from legacy/index.html — markup parity with the original app. */
+import { useEffect } from 'react';
 import { act } from '../../legacy/bridge';
 import { useApp } from '../../context/AppContext';
 import { arDigits, getMyAds, PROP_BG, PROP_ICON, PROP_LABEL, priceUnit, rvTimeLabel } from '../../lib/ads';
@@ -10,7 +11,10 @@ const HF_ICON: Record<string, string> = { apt: '🏠', house: '🏡', chalet: '�
 
 export default function SHome({ active }: { active?: boolean }) {
 
-  const { user, brokerProfile, db, favs, go, toast, openPropModal, toggleFav } = useApp();
+  const { user, brokerProfile, db, favs, go, toast, openPropModal, toggleFav, updateBrokerHomeCard } = useApp();
+
+  /* كارت الحساب/الزائر — نفس updateBrokerHomeCard في الأصل */
+  useEffect(() => { if (active) updateBrokerHomeCard(); }, [active, updateBrokerHomeCard, brokerProfile, user]);
   const myAds = getMyAds(db, user?.phone);
   const hasBrokerProfile = !!(brokerProfile && brokerProfile.name);
   const showBrokerCard = !!(user && hasBrokerProfile);

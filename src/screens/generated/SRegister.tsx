@@ -1,8 +1,13 @@
 /* eslint-disable */
 /* Generated from legacy/index.html — markup parity with the original app. */
+import { useEffect } from 'react';
 import { act } from '../../legacy/bridge';
+import { useApp } from '../../context/AppContext';
 
 export default function SRegister({ active }: { active?: boolean }) {
+  const { loadRegisterForm } = useApp();
+  useEffect(() => { if (active) loadRegisterForm(); }, [active, loadRegisterForm]);
+
   return (
 <div id="s-register" className={"screen reg-screen" + (active ? " active" : "")}>
     <button className="back-btn" onClick={(e) => act('go(\'account\')')(e)}>← رجوع</button>
