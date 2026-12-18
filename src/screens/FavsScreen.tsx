@@ -2,22 +2,27 @@ import { useApp } from '../context/AppContext';
 import ListingCard from '../components/ListingCard';
 import { contactOwner, shareAd } from '../lib/ads';
 
-/* شاشة المفضلة — نفس markup وأصناف renderFavs في app.js */
+/* شاشة المفضلة — محوّلة إلى Tailwind. القيم من computed styles للأصل الحيّ عند 390px.
+   الحاوية كانت .listing-grid: flex بفجوة 12px، وبتتحول grid بعمودين من 900px وتلاتة من 1280px. */
+
+const BACK =
+  'inline-flex items-center gap-[8px] bg-white text-[#0a1628] font-bold font-[Cairo,sans-serif] cursor-pointer text-[13px] px-[18px] py-[10px] rounded-[50px] border-[1.5px] border-[rgba(10,22,40,.1)] shadow-[0_1px_4px_rgba(10,22,40,.06)] mb-[24px] hover:bg-[#0d1f38] hover:text-white hover:border-[#0d1f38]';
+
 export default function FavsScreen({ active }: { active?: boolean }) {
   const { favs, db, go, toast, toggleFav, openPropModal } = useApp();
   const ads = (db.approved || []).filter((a) => favs.indexOf(a.id) !== -1);
 
   return (
     <div id="s-favs" className={'screen' + (active ? ' active' : '')}>
-      <button className="back-btn" onClick={() => go('home')}>← رجوع</button>
-      <div className="sec-title">❤️ المفضلة</div>
-      <div className="sec-sub" id="favs-sub">{ads.length ? ads.length + ' عقار محفوظ' : ''}</div>
-      <div className="listing-grid" id="favs-grid">
+      <button className={BACK} onClick={() => go('home')}>← رجوع</button>
+      <div className="sec-title text-center text-[22px] font-black [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">❤️ المفضلة</div>
+      <div className="text-[13px] text-[#3d4a5c] text-center mt-[5px] mb-[28px]" id="favs-sub">{ads.length ? ads.length + ' عقار محفوظ' : ''}</div>
+      <div className="flex gap-[12px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-[18px] min-[1280px]:grid-cols-3" id="favs-grid">
         {!ads.length ? (
-          <div className="favs-empty">
-            <div className="eico">🤍</div>
-            <div style={{ fontWeight: 700, fontSize: '16px', color: '#1a2744', marginBottom: '6px' }}>لا توجد مفضلات بعد</div>
-            <div style={{ fontSize: '13px' }}>اضغط ❤️ على أي إعلان لحفظه</div>
+          <div className="block w-full px-[20px] py-[50px] text-center text-[#3d4a5c]">
+            <div className="text-[60px] mb-[12px]">🤍</div>
+            <div className="font-bold text-[16px] text-[#1a2744] mb-[6px]">لا توجد مفضلات بعد</div>
+            <div className="text-[13px]">اضغط ❤️ على أي إعلان لحفظه</div>
           </div>
         ) : ads.map((ad) => (
           <ListingCard
