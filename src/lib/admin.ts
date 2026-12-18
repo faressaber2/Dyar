@@ -267,8 +267,8 @@ function renderTabContent(tab: string) {
   };
   const target = el({ featured: 'featured-list', users: 'users-list', brokers: 'brokers-list', stats: 'stats-content', settings: 'settings-content', subadmins: 'subadmins-content' }[tab] || '');
   const holder = target || tabEl;
-  if (target) setHtml(target, '<div class="empty-admin">⏳ تبويب ' + (names[tab] || tab) + ' — قيد التحويل</div>');
-  else holder.innerHTML = '<div class="empty-admin">⏳ تبويب ' + (names[tab] || tab) + ' — قيد التحويل</div>';
+  if (target) setHtml(target, '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">⏳ تبويب ' + (names[tab] || tab) + ' — قيد التحويل</div>');
+  else holder.innerHTML = '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">⏳ تبويب ' + (names[tab] || tab) + ' — قيد التحويل</div>';
 }
 
 /* ── شريط الإحصائيات ── */
@@ -586,7 +586,7 @@ export function renderSubAdminHome() {
       '<div class="sa-hero-sub">لوحة تحكمك المخصصة — ' + allowed.length + ' قسم متاح</div>' +
       '<div class="sa-perms-row">' + permsHtml + '</div>' +
     '</div>' + statsHtml +
-    (allowed.length ? cardsHtml : '<div class="empty-admin">⚠️ لا توجد صلاحيات مخصصة لحسابك — تواصل مع الأدمن الرئيسي</div>');
+    (allowed.length ? cardsHtml : '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">⚠️ لا توجد صلاحيات مخصصة لحسابك — تواصل مع الأدمن الرئيسي</div>');
 }
 
 export function saOpenTab(tabKey: string) {

@@ -579,3 +579,12 @@ REF_URL="http://localhost:4301/index.html" PORT=4271 node tests/metrics-diff.mjs
 اتحقق بحالتين على الطرفين: الحالة الفاضية (صفر فروق) وحالة مستخدمين مزروعين
 (`fares_users_cache` + نداء `renderUsersPanel()` جوه NAV_EXPR بعد الكتابة في الكاش —
 الأصل بيفرّغ الكاش بتاع المستخدمين لو قراءة فايربيس رجعت فاضية، فإعادة الكتابة قبل النداء هي الطريقة الوحيدة).
+
+**اكتشاف مهم (p5): تبويبان مش موجودين في النسخة أصلًا — مش مسألة Tailwind:**
+`app.js` فيه `renderBrokersPanel()` (سطر 6986) و`renderSubAdminsPanel()`، والاتنين **مش متنقلين**
+لـ `src/lib` خالص. يعني تبويب السماسرة وتبويب الحسابات الفرعية في نسختنا فاضيين (بليس هولدر
+«قيد التحويل»)، بينما الأصل بيرسم فيهم 12 سمسار و… إلخ. أي «تحويل» ليهم لازم يتسبق بـ«نقل».
+التبويبات التانية موجودة: settings (adminSettings.ts)، stats (adminStats.ts)، users، notify،
+featured، ads، وsubadmin-home (admin.ts).
+الخطوة الجاية: نقل renderBrokersPanel وrenderSubAdminsPanel من app.js زي ما هما، التحقق منهما
+بالمقارنة مع ref2 (بيانات حقيقية، BLOCK_WRITES)، وبعدها تحويلهم لـ Tailwind.
