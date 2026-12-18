@@ -9,6 +9,18 @@ import { useApp } from '../../context/AppContext';
 import { useAddForm } from '../useAddForm';
 import { fillAddFormFromProfile } from '../../lib/profile';
 
+const PHOTO_AREA =
+  'bg-[#f7faff] border-2 border-dashed border-[#b8d4f0] rounded-[16px] p-[20px] cursor-pointer transition-all duration-300 min-h-[90px] flex items-center justify-center hover:border-[#0077b6] hover:bg-[#eef5ff]';
+const PHOTO_PREVIEWS = 'flex flex-wrap gap-[8px] w-full';
+const PHOTO_PH = 'text-center';
+const TOGGLE_KNOB = 'w-[18px] h-[18px] bg-white rounded-[50%] absolute top-[3px] right-[3px] transition-[right] duration-300 shadow-[0_1px_4px_rgba(0,0,0,.2)]';
+const SUBMIT_BTN =
+  'bg-transparent bg-[linear-gradient(135deg,#25d366,#1da851)] text-white border-0 border-white p-[18px] w-full rounded-[16px] font-bold text-[17px] cursor-pointer font-[Cairo,sans-serif] shadow-[0_10px_30px_rgba(37,211,102,.35)] hover:-translate-y-[2px] hover:shadow-[0_15px_40px_rgba(37,211,102,.45)]';
+const SUBMIT_WRAP = 'relative mt-[4px]';
+const SUBMIT_CANCEL =
+  'absolute -top-[9px] -left-[9px] w-[26px] h-[26px] rounded-[50%] bg-[#dc2626] text-white border-2 border-white text-[13px] font-black cursor-pointer flex items-center justify-center hover:scale-110';
+const SVC_SUMMARY = 'mt-[12px] text-[12px] text-[#0a7a4a] font-semibold';
+
 const SELECT_TRIGGER =
   'group w-full flex items-center justify-between px-[14px] py-[12px] bg-[#fafbfd] border-[1.5px] border-[rgba(10,22,40,.10)] rounded-[10px] cursor-pointer font-[Cairo,sans-serif] text-[14px] transition-all duration-[220ms] [-webkit-tap-highlight-color:transparent] select-none min-h-[48px] box-border relative overflow-hidden hover:border-[rgba(201,168,76,.5)] hover:bg-[#fff8ee] hover:shadow-[0_0_0_3px_rgba(201,168,76,.10)] ' +
   "after:content-[''] after:absolute after:bottom-0 after:left-[14px] after:right-[14px] after:h-[2px] after:bg-[linear-gradient(90deg,transparent,rgba(201,168,76,0),transparent)] hover:after:bg-[linear-gradient(90deg,transparent,rgba(201,168,76,.4),transparent)]";
@@ -490,13 +502,13 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
         <div className={F_GROUP}>
           <label id="photo-area-label">{`📸 صور العقار — اختياري (حتى 5 صور) · ${form.photos.length}/5 صور`}</label>
-          <div className="photo-upload-area" id="photo-area" onClick={(e) => act('document.getElementById(\'photo-input\').click()')(e)}>
-            <div className="photo-placeholder" id="photo-placeholder">
+          <div className={PHOTO_AREA} id="photo-area" onClick={(e) => act('document.getElementById(\'photo-input\').click()')(e)}>
+            <div className={PHOTO_PH} id="photo-placeholder">
               <span style={{fontSize: '36px'}}>📷</span>
               <div style={{fontWeight: '700', color: '#0077b6', marginTop: '6px'}}>اضغط لإضافة صور</div>
               <div style={{fontSize: '12px', color: '#3d4a5c', marginTop: '3px'}}>JPG, PNG</div>
             </div>
-            <div className="photo-previews" id="photo-previews" style={{display: form.previews.length ? 'flex' : 'none'}}>
+            <div className={PHOTO_PREVIEWS} id="photo-previews" style={{display: form.previews.length ? 'flex' : 'none'}}>
               {form.previews.map((src, i) => (
                 <div className="photo-preview" key={i} style={{ position: 'relative' }}>
                   <img src={src} alt="" />
@@ -513,7 +525,7 @@ export default function SAdd({ active }: { active?: boolean }) {
             <div style={{fontSize: '15px', fontWeight: '800', color: '#92400e'}}>⭐ مَيِّز إعلانك</div>
             <div style={{fontSize: '12px', color: '#b45309', marginTop: '3px'}}>يظهر في الأعلى بإطار ذهبي · <span id="form-feat-price-hint">50</span> ج.م فقط</div>
           </div>
-          <div className={'toggle-switch' + (form.featured ? ' on' : '')} id="featured-toggle-sw"><div className="toggle-knob"></div></div>
+          <div className={'toggle-switch' + (form.featured ? ' on' : '')} id="featured-toggle-sw"><div className={TOGGLE_KNOB}></div></div>
         </div>
 
         
@@ -531,8 +543,8 @@ export default function SAdd({ active }: { active?: boolean }) {
           </button>
         </div>
 
-        <div className="submit-btn-wrap" id="submit-btn-wrap">
-          <button className="submit-btn" id="submit-ad-btn" onClick={() => form.openPreview()} disabled={form.busy}>
+        <div className={SUBMIT_WRAP} id="submit-btn-wrap">
+          <button className={SUBMIT_BTN} id="submit-ad-btn" onClick={() => form.openPreview()} disabled={form.busy}>
             <svg width={20} height={20} viewBox="0 0 24 24" fill="white" style={{flexShrink: '0'}}><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
             إرسال الإعلان
           </button>
