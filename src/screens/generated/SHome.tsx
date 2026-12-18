@@ -21,6 +21,14 @@ export default function SHome({ active }: { active?: boolean }) {
   const hasPending = myAds.pending.length > 0;
   const hasApproved = myAds.approved.length > 0;
   const isAdm = !!(user && user.isAdmin);
+  /* نفس فروع updateMyAdsCard في الأصل (app.js ~4812) لنص كارت «إعلاناتي» في الرئيسية */
+  const myAdsSub = hasApproved && hasPending
+    ? myAds.approved.length + ' منشور · ' + myAds.pending.length + ' قيد المراجعة'
+    : hasApproved
+      ? myAds.approved.length + ' إعلان منشور'
+      : hasPending
+        ? myAds.pending.length + ' إعلان قيد المراجعة'
+        : '';
   const featuredAds = (db.approved || []).filter((a) => !!a.featured).reverse();
   const nonFeatured = (db.approved || []).filter((a) => !a.featured).slice(-5).reverse();
   const latestAds = featuredAds.concat(nonFeatured).slice(0, 8);
@@ -128,10 +136,10 @@ export default function SHome({ active }: { active?: boolean }) {
         
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px', marginBottom: '10px'}}>
           <div onClick={(e) => act('go(\'myads\')')(e)} style={{background: 'linear-gradient(145deg,#5b21b6,#7c3aed)', borderRadius: '15px', padding: '17px 10px', cursor: 'pointer', textAlign: 'center', color: 'white', transition: 'all .2s', boxShadow: '0 8px 20px rgba(109,40,217,.32)', position: 'relative'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 24px rgba(109,40,217,.4)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 20px rgba(109,40,217,.32)'; }}>
-            <div id="owner-badge" style={{display: 'none', position: 'absolute', top: '-6px', right: '-6px', background: '#ef4444', color: 'white', borderRadius: '50%', minWidth: '22px', height: '22px', fontSize: '11px', fontWeight: '800', alignItems: 'center', justifyContent: 'center', border: '2px solid white', padding: '0 4px'}}></div>
+            <div id="owner-badge" style={{display: hasPending ? 'flex' : 'none', position: 'absolute', top: '-6px', right: '-6px', background: '#ef4444', color: 'white', borderRadius: '50%', minWidth: '22px', height: '22px', fontSize: '11px', fontWeight: '800', alignItems: 'center', justifyContent: 'center', border: '2px solid white', padding: '0 4px'}}>{hasPending ? myAds.pending.length : ''}</div>
             <div style={{marginBottom: '7px', display: 'flex', justifyContent: 'center', fontSize: '26px', lineHeight: 1}}>📋</div>
             <div style={{fontSize: '14px', fontWeight: '900'}}>إعلاناتي</div>
-            <div style={{fontSize: '10px', opacity: '.8', marginTop: '3px'}} id="owner-myads-sub"></div>
+            <div style={{fontSize: '10px', opacity: '.8', marginTop: '3px'}} id="owner-myads-sub">{myAdsSub}</div>
           </div>
           <div onClick={(e) => act('go(\'add\')')(e)} style={{background: 'linear-gradient(145deg,#023e8a,#0077b6)', borderRadius: '15px', padding: '17px 10px', cursor: 'pointer', textAlign: 'center', color: 'white', transition: 'all .2s', boxShadow: '0 8px 20px rgba(2,62,138,.32)'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 24px rgba(2,62,138,.4)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 20px rgba(2,62,138,.32)'; }}>
             <div style={{marginBottom: '7px', display: 'flex', justifyContent: 'center', fontSize: '26px', lineHeight: 1}}>➕</div>
