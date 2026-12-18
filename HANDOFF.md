@@ -619,3 +619,12 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
 وprevUser='01111111111'، وبعد الدخول برقم تاني: الاتنين بقوا null، وprevUser اتغير للرقم الجديد،
 و`fares_favs` المشترك فضل زي ما هو. الاختبار بيمنع كتابة Firestore على مستوى الشبكة،
 فلو ظهر مستخدم تجريبي بالرقم 01000000001 في القاعدة يبقى اتكتب من غير ما أقصد ويتشال.
+
+**مراجعة الـ 20 عنصرًا الناقصة — مش كلهم ناقصين:**
+- **ميت في الأصل:** `offline-overlay`/`offline-stars`/`retryConnection` (الأصل شال الأوفرلاي؛ السلوك الحقيقي تحويل
+  لـ offline.html بحارس 60 ثانية — **ومنقول فعلًا** في `src/lib/pwaBoot.ts`)، و`otp-step1`/`otp-step2`
+  (تعليق الأصل: «single-step login UI»).
+- **مستبدل:** فقاعة تثبيت PWA (`pwa-install-wrap`/`pwa-stars-bg`/`pwa-bubble-kf`) ↔ عندنا `pwa-overlay`
+  + `installPWAFromOverlay` في `src/lib/pwa.ts`. شكل مختلف، محتاج قرار.
+- **ناقص فعلًا (12):** `native-splash` + `native-splash-2` (مفيش شاشة بداية عندنا والملف موجود في public)،
+  `upload-progress-*` (5)، `send-ad-progress-*` (4)، `sa-*` (4، مع ريندرر الحسابات الفرعية)، `admin-fab` (1).
