@@ -33,11 +33,10 @@ export default function SHome({ active }: { active?: boolean }) {
   const nonFeatured = (db.approved || []).filter((a) => !a.featured).slice(-5).reverse();
   const latestAds = featuredAds.concat(nonFeatured).slice(0, 8);
   const rvList: any[] = loadRecentlyViewed();
+  /* نفس renderFeaturedAds في الأصل: بيقرا rv.id و rv.ts من الكائن، ولو العنصر نص قديم مش هيلاقي إعلان */
   const rvAds = rvList.map((rv: any) => {
-      const id = typeof rv === 'string' ? rv : rv?.id;
-      const ts = typeof rv === 'string' ? 0 : rv?.ts;
-      const ad = (db.approved || []).find((a) => a.id === id);
-      return ad ? { ad, ts } : null;
+      const ad = (db.approved || []).find((a) => a.id === (rv && rv.id));
+      return ad ? { ad, ts: (rv && rv.ts) || 0 } : null;
     }).filter(Boolean) as { ad: any; ts: number }[];
   const showFeatured = !hasBrokerProfile && !isAdm && (rvAds.length > 0 || latestAds.length > 0);
   const brokerStats = {

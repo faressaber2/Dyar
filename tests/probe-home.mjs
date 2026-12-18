@@ -26,5 +26,5 @@ async function run(url, tag) {
   if (out) for (const o of out) console.log(`  #${o.id} .${o.cls} disp=${o.disp} nodes=${o.nodes} h=${o.h}`);
 }
 await run('https://dyarapp.vercel.app/', 'LIVE');
-await run('http://localhost:4216/', 'PORT');
+await run('http://localhost:4223/', 'PORT');
 await b.close();

@@ -354,16 +354,19 @@ export async function loadFavsFromDB(phone?: string): Promise<string[] | null> {
 }
 export function resetFavsCache() { favsCache = null; }
 
-/* ── recently viewed ── */
+/* ── recently viewed ──
+   نفس شكل الأصل بالحرف: مصفوفة كائنات {id, ts} — مش مصفوفة نصوص.
+   (_trackRecentlyViewed / _loadRecentlyViewed في app.js) */
 const RV_MAX = 10;
-let rvCache: string[] | null = null;
-export function loadRecentlyViewed(): string[] {
+export type RvItem = { id: string; ts: number };
+let rvCache: RvItem[] | null = null;
+export function loadRecentlyViewed(): RvItem[] {
   if (rvCache !== null) return rvCache;
   try { return JSON.parse(localStorage.getItem(LS.recentlyViewed) || '[]'); } catch (e) { return []; }
 }
 export function pushRecentlyViewed(id: string, phone?: string) {
-  const list = loadRecentlyViewed().filter((x) => x !== id);
-  list.unshift(id);
+  const list = loadRecentlyViewed().filter((x) => x && x.id !== id);
+  list.unshift({ id, ts: Date.now() });
   const trimmed = list.slice(0, RV_MAX);
   rvCache = trimmed;
   try { localStorage.setItem(LS.recentlyViewed, JSON.stringify(trimmed)); } catch (e) {}
@@ -371,12 +374,12 @@ export function pushRecentlyViewed(id: string, phone?: string) {
     try { favsDocRef(phone).set({ recently_viewed: trimmed, rv_updated: new Date().toISOString() }, { merge: true }).catch(() => {}); } catch (e) {}
   }
 }
-export async function loadRecentlyViewedFromDB(phone?: string): Promise<string[] | null> {
+export async function loadRecentlyViewedFromDB(phone?: string): Promise<RvItem[] | null> {
   if (!phone || !db) return null;
   try {
     const doc = await favsDocRef(phone).get();
     if (doc.exists && (doc.data() as any)?.recently_viewed) {
-      const list = (doc.data() as any).recently_viewed as string[];
+      const list = (doc.data() as any).recently_viewed as RvItem[];
       rvCache = list;
       try { localStorage.setItem(LS.recentlyViewed, JSON.stringify(list)); } catch (e) {}
       return list;

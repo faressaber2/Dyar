@@ -97,10 +97,10 @@ for (const s of screens) {
         }
       }
       if ((a.text || '') !== (b.text || '')) diffs.push({ i, kind: 'text', tag: a.tag, path: a.path, live: a.text, port: b.text });
-      const last = diffs[diffs.length - 1];
-      if (last && last.i === i && !(a.hidden && b.hidden)) visibleDiffs.push(last);
     }
-    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, visibleDiffs: visibleDiffs.length, detail: diffs.slice(0, 400) };
+    const withVis = diffs.map((d) => ({ ...d, vis: !(L[d.i] && P[d.i] && L[d.i].hidden && P[d.i].hidden) }));
+    const visibleList = withVis.filter((d) => d.vis);
+    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, visibleDiffs: visibleList.length, visibleDetail: visibleList.slice(0, 40), detail: diffs.slice(0, 400) };
   } catch (e) {
     report[s] = { error: String(e).slice(0, 200) };
   }
