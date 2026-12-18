@@ -1,0 +1,303 @@
+/* ════════ لوحة الأدمن: تبويب المستخدمين + شيت إعلانات المستخدم ════════
+   منقول من app.js: renderUsersPanel (4364)، toggleBlockUser، adminGrantFullAdmin (8607)،
+   adminTogglePass، adminResetPass، adminViewBrokerAds (8474)، _renderBrokerAdsAdminList،
+   _closeBrokerAdsAdminBtn، adminBaaDeleteAd، adminDeleteAllBrokerAds، adminBaaEditAd */
+import { el, setHtml } from './dom';
+import {
+  loadDB, saveDB, loadUsers, saveUsers, saveUserToSB, loadSubAdmins, saveSubAdmins,
+  deleteAdFromSB, invalidateDBCache,
+} from './storage';
+import { escapeHTML } from '../utils/arabic';
+import { hashPassword, isPbkdf2Hash } from '../utils/crypto';
+import { PROP_LABEL, PROP_ICON } from './ads';
+import { requireAdminAuth, forceUnlockScroll, renderAdminPanel, updateAdminStats } from './admin';
+import { openEditModal } from './editAd';
+import type { Ad } from '../types';
+
+let deps = {
+  toast: (_m: string) => {},
+  confirm: (_o: any): Promise<boolean> => Promise.resolve(false),
+  refreshDB: async () => {},
+};
+export function configureAdminUsers(d: Partial<typeof deps>) { deps = { ...deps, ...d }; }
+
+function fmtJoinDate(raw: any): string {
+  if (!raw) return '—';
+  const d = new Date(raw);
+  if (!isNaN(d.getTime()) && /^\d{4}-\d{2}-\d{2}T/.test(String(raw))) {
+    return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  return String(raw);
+}
+
+export function renderUsersPanel() {
+  const users = loadUsers();
+  const db = loadDB();
+  const holder = el('users-list');
+  if (!holder) return;
+  if (!users.length) {
+    holder.innerHTML = '<div class="empty-admin">👥 لا يوجد مستخدمون مسجلون بعد</div>';
+    return;
+  }
+  holder.innerHTML = '<div class="sec-header"><div class="sec-header-title">👥 المستخدمون <span class="sec-badge sec-badge-green">' + users.length + '</span></div></div>' +
+    users.map((u: any, idx: number) => {
+      const isBlocked = !!u.blocked;
+      const isSubAdmin = !!u.isSubAdmin;
+      const myAds = (db.approved || []).filter((a: any) => a.phone === u.phone || a.submitterPhone === u.phone).length;
+      const myPending = (db.pending || []).filter((a: any) => a.phone === u.phone || a.submitterPhone === u.phone).length;
+      const hasPass = !!(u.password && u.password.length > 0);
+      const passDisplay = hasPass
+        ? (isPbkdf2Hash(u.password) ? '(مشفّرة — PBKDF2)' : (/^[a-f0-9]{64}$/i.test(u.password) ? '(مشفّرة — SHA-256 قديم)' : escapeHTML(u.password)))
+        : '—';
+      const passId = 'upass-' + idx;
+      const adminBadge = isSubAdmin ? '<span style="background:linear-gradient(135deg,#c9a84c,#e8d08a);color:#0a1628;font-size:10px;font-weight:800;padding:2px 8px;border-radius:50px;margin-right:6px">👑 أدمن فرعي</span>' : '';
+      return '<div class="user-row" style="flex-wrap:wrap;gap:8px">' +
+        '<div style="display:flex;align-items:center;gap:10px;width:100%">' +
+          '<div class="user-avatar">' + (isBlocked ? '🚫' : (isSubAdmin ? '👑' : '👤')) + '</div>' +
+          '<div class="user-info" style="flex:1">' +
+            '<div class="user-name">' + escapeHTML(u.phone) + adminBadge + '</div>' +
+            '<div class="user-phone">انضم: ' + fmtJoinDate(u.joinedAt) + '</div>' +
+            '<div class="user-phone" style="margin-top:2px">📋 ' + myAds + ' منشور · ⏳ ' + myPending + ' انتظار</div>' +
+            '<div class="user-status ' + (isBlocked ? 'blocked' : 'active') + '">' + (isBlocked ? '🚫 محظور' : '✅ نشط') + '</div>' +
+          '</div>' +
+          '<button class="btn-block ' + (isBlocked ? 'unblock' : 'block') + '" onclick="toggleBlockUser(\'' + escapeHTML(u.phone) + '\')">' + (isBlocked ? '✅ رفع حظر' : '🚫 حظر') + '</button>' +
+        '</div>' +
+        '<div style="width:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' +
+          '<button onclick="adminGrantFullAdmin(\'' + escapeHTML(u.phone) + '\')" style="background:' + (isSubAdmin ? 'linear-gradient(135deg,#dc2626,#b91c1c)' : 'linear-gradient(135deg,#c9a84c,#e8d08a)') + ';color:' + (isSubAdmin ? 'white' : '#0a1628') + ';border:none;border-radius:10px;padding:7px 12px;font-family:Cairo,sans-serif;font-weight:800;font-size:11px;cursor:pointer;flex:1">' + (isSubAdmin ? '❌ سحب صلاحيات الأدمن' : '👑 منح صلاحيات الأدمن الكاملة') + '</button>' +
+          ((myAds + myPending) > 0 ? '<button onclick="adminViewUserAds(\'' + escapeHTML(u.phone) + '\',\'' + escapeHTML(u.phone) + '\')" style="background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;border-radius:10px;padding:7px 12px;font-family:Cairo,sans-serif;font-weight:800;font-size:11px;cursor:pointer;flex:1">📋 عرض إعلاناته (' + (myAds + myPending) + ')</button>' : '') +
+        '</div>' +
+        '<div style="width:100%;background:#f5f8ff;border:1px solid #e0eaff;border-radius:10px;padding:10px 12px;margin-top:2px">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<div style="font-size:11px;font-weight:700;color:#5a6a8a">🔐 كلمة المرور:</div>' +
+            '<div style="display:flex;gap:6px">' +
+              (hasPass ? '<button onclick="adminTogglePass(\'' + passId + '\')" style="background:#0077b6;color:white;border:none;border-radius:8px;padding:5px 10px;font-family:Cairo,sans-serif;font-size:11px;font-weight:700;cursor:pointer">👁️ إظهار</button>' : '') +
+              '<button onclick="adminResetPass(\'' + escapeHTML(u.phone) + '\')" style="background:#dc2626;color:white;border:none;border-radius:8px;padding:5px 10px;font-family:Cairo,sans-serif;font-size:11px;font-weight:700;cursor:pointer">🔑 تعيين جديدة</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="' + passId + '" style="display:none;margin-top:8px;font-size:12px;color:#1a2744;background:white;border-radius:8px;padding:8px 10px;word-break:break-all;direction:ltr;text-align:left;border:1px solid #e0eaff">' +
+            passDisplay +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+}
+
+export async function toggleBlockUser(phone: string) {
+  if (!(await requireAdminAuth())) return;
+  const users = loadUsers();
+  const u: any = users.find((x: any) => x.phone === phone);
+  if (!u) return;
+  const prev = u.blocked;
+  u.blocked = !u.blocked;
+  saveUsers(users);
+  renderUsersPanel();
+  deps.toast(u.blocked ? '🚫 تم حظر المستخدم' : '✅ تم رفع الحظر');
+  try {
+    await saveUserToSB(u);
+  } catch (e: any) {
+    console.error('toggleBlockUser SB error:', e?.message);
+    u.blocked = prev;
+    saveUsers(users);
+    renderUsersPanel();
+    deps.toast('⚠️ فشل الحفظ في السيرفر، حاول مجدداً');
+  }
+}
+
+export async function adminGrantFullAdmin(phone: string) {
+  if (!(await requireAdminAuth())) return;
+  if (!phone) { deps.toast('⚠️ رقم غير صحيح'); return; }
+  const users = loadUsers();
+  const u: any = users.find((x: any) => x.phone === phone);
+  if (!u) { deps.toast('❌ المستخدم غير موجود'); return; }
+  if (u.isSubAdmin) {
+    const ok = await deps.confirm({
+      icon: '❌', title: 'سحب صلاحيات الأدمن',
+      msg: 'سيتم سحب صلاحيات الأدمن من المستخدم:\n' + phone,
+      okText: 'تأكيد السحب', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
+    });
+    if (!ok) return;
+    u.isSubAdmin = false;
+    u.adminPermissions = [];
+    saveUsers(users);
+    saveUserToSB(u).catch((e: any) => console.error('adminGrantFullAdmin SB error:', e?.message));
+    saveSubAdmins(loadSubAdmins().filter((sa: any) => sa.phone !== phone));
+    renderUsersPanel();
+    deps.toast('✅ تم سحب صلاحيات الأدمن من ' + phone);
+  } else {
+    const ok2 = await deps.confirm({
+      icon: '👑', title: 'منح صلاحيات الأدمن الكاملة',
+      msg: 'سيتم منح المستخدم:\n' + phone + '\n\nجميع صلاحيات لوحة التحكم بما فيها:\n• إدارة الإعلانات (قبول/رفض/حذف)\n• إدارة المستخدمين والسماسرة\n• الإعدادات والإحصائيات\n\nسيدخل للوحة التحكم بنفس رقمه وكلمة مروره الحالية.\n\nهل أنت متأكد؟',
+      okText: '👑 منح الصلاحيات', okColor: 'linear-gradient(135deg,#c9a84c,#a87f2a)',
+    });
+    if (!ok2) return;
+    u.isSubAdmin = true;
+    u.adminPermissions = ['all'];
+    saveUsers(users);
+    saveUserToSB(u).catch((e: any) => console.error('adminGrantFullAdmin SB error:', e?.message));
+    const subList = loadSubAdmins().filter((sa: any) => sa.phone !== phone);
+    subList.push({
+      phone, password: u.password, permissions: ['all'],
+      createdAt: new Date().toLocaleString('ar-EG'), fromUsersTab: true,
+    });
+    saveSubAdmins(subList);
+    renderUsersPanel();
+    deps.toast('👑 تم منح صلاحيات الأدمن الكاملة لـ ' + phone);
+  }
+}
+
+export function adminTogglePass(id: string) {
+  const node = el(id);
+  if (!node) return;
+  const shown = node.style.display === 'none';
+  node.style.display = shown ? 'block' : 'none';
+  const btns = node.parentElement ? node.parentElement.querySelectorAll('button') : [];
+  if (btns[0]) btns[0].textContent = shown ? '🙈 إخفاء' : '👁️ إظهار';
+}
+
+export async function adminResetPass(phone: string) {
+  if (!(await requireAdminAuth())) return;
+  const entered = window.prompt('أدخل كلمة المرور الجديدة للمستخدم ' + phone + ':');
+  if (!entered || entered.trim().length < 4) {
+    if (entered !== null) deps.toast('⚠️ كلمة المرور يجب أن تكون 4 أحرف على الأقل');
+    return;
+  }
+  try {
+    const hashed = await hashPassword(entered.trim());
+    const users = loadUsers();
+    const u: any = users.find((x: any) => x.phone === phone);
+    if (!u) { deps.toast('❌ المستخدم غير موجود'); return; }
+    u.password = hashed;
+    saveUsers(users);
+    await saveUserToSB(u);
+    renderUsersPanel();
+    deps.toast('✅ تم تعيين كلمة مرور جديدة للمستخدم ' + phone);
+  } catch (e) {
+    console.error('adminResetPass error:', e);
+    deps.toast('❌ فشل تعيين كلمة المرور');
+  }
+}
+
+/* ── شيت إعلانات المستخدم (broker-ads-admin) ── */
+let _baaPhone = '';
+let _baaName = '';
+let _baaType = '';
+
+export function adminViewBrokerAds(phone: string, name?: string, type?: string) {
+  if (!phone) { deps.toast('⚠️ رقم غير صحيح'); return; }
+  _baaPhone = phone;
+  _baaName = decodeURIComponent(name || phone);
+  _baaType = type || '';
+  const ov = el('broker-ads-admin-overlay');
+  const sh = el('broker-ads-admin-sheet');
+  const ti = el('baa-title');
+  if (!ov) return;
+  if (ti) ti.textContent = 'إعلانات ' + _baaName;
+  renderBrokerAdsAdminList();
+  ov.style.display = 'flex';
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (sh) sh.style.transform = 'translateY(0)'; }));
+  document.body.style.overflow = 'hidden';
+}
+
+export function adminViewUserAds(phone: string, name: string) { adminViewBrokerAds(phone, name, ''); }
+
+function renderBrokerAdsAdminList() {
+  const db = loadDB();
+  const allAds = (db.approved || []).map((a: any) => Object.assign({}, a, { _st: 'approved' }))
+    .concat((db.pending || []).filter((a: any) => !a._sending && !a._sendFailed).map((a: any) => Object.assign({}, a, { _st: 'pending' })));
+  const ads = allAds.filter((a: any) => a.phone === _baaPhone || a.submitterPhone === _baaPhone);
+  const sb = el('baa-sub');
+  const li = el('baa-list');
+  const delAll = el('baa-del-all-btn');
+  if (sb) sb.textContent = _baaType ? _baaType + ' · ' + ads.length + ' إعلان' : ads.length + ' إعلان';
+  if (delAll) delAll.style.display = ads.length ? 'flex' : 'none';
+  if (!li) return;
+  if (!ads.length) {
+    li.innerHTML = '<div style="text-align:center;padding:40px 20px;color:rgba(255,255,255,.4)"><div style="font-size:36px;margin-bottom:10px">📭</div><div style="font-size:13px;font-weight:700">لا توجد إعلانات لهذا المستخدم</div></div>';
+    return;
+  }
+  li.innerHTML = ads.map((a: any) => {
+    const isApproved = a._st === 'approved';
+    const imgHtml = a.photos && a.photos.length
+      ? '<img src="' + escapeHTML(a.photos[0]) + '" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0">'
+      : '<div style="width:64px;height:64px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">' + (PROP_ICON[a.propType] || '🏠') + '</div>';
+    const statusBadge = isApproved
+      ? '<span style="background:rgba(22,163,74,.2);color:#4ade80;border:1px solid rgba(74,222,128,.3);padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700">✅ منشور</span>'
+      : '<span style="background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.3);padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700">⏳ انتظار</span>';
+    return '<div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start">' +
+      imgHtml +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:13px;font-weight:800;color:white;margin-bottom:3px">' + (a.adCode ? '<span style="color:rgba(201,168,76,.9)">#' + escapeHTML(a.adCode) + '</span> · ' : '') + escapeHTML(PROP_LABEL[a.propType] || 'عقار') + (a.compoundName ? ' · ' + escapeHTML(a.compoundName) : '') + ' · ' + escapeHTML(a.region) + '</div>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:5px">💰 ' + Number(a.price).toLocaleString('ar-EG') + ' ج.م' + (a.size ? ' · ' + ((a.propType === 'apt' || a.propType === 'house' || a.propType === 'chalet') ? a.size + ' غرف' : a.size + ' م²') : '') + '</div>' +
+        '<div style="margin-bottom:8px">' + statusBadge + '</div>' +
+        '<div style="display:flex;gap:6px">' +
+          (isApproved ? '<button onclick="adminBaaEditAd(\'' + escapeHTML(a.id) + '\')" style="background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;border-radius:8px;padding:6px 12px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer">✏️ تعديل</button>' : '') +
+          '<button onclick="adminBaaDeleteAd(\'' + escapeHTML(a.id) + '\',\'' + escapeHTML(a._st) + '\')" style="background:linear-gradient(135deg,#dc2626,#b91c1c);color:white;border:none;border-radius:8px;padding:6px 12px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer">🗑️ حذف</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+export function closeBrokerAdsAdmin(e?: any) {
+  if (e && e.target !== el('broker-ads-admin-overlay')) return;
+  closeBrokerAdsAdminBtn();
+}
+export function closeBrokerAdsAdminBtn() {
+  const sh = el('broker-ads-admin-sheet');
+  const ov = el('broker-ads-admin-overlay');
+  if (sh) sh.style.transform = 'translateY(100%)';
+  setTimeout(() => {
+    if (ov) ov.style.display = 'none';
+    _baaPhone = ''; _baaName = ''; _baaType = '';
+  }, 380);
+  forceUnlockScroll();
+}
+
+export async function adminBaaDeleteAd(id: string, status: string) {
+  const ok = await deps.confirm({
+    icon: '🗑️', title: 'حذف الإعلان', msg: 'هل تريد حذف هذا الإعلان نهائياً؟',
+    okText: 'حذف', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
+  });
+  if (!ok) return;
+  const db = loadDB();
+  if (status === 'approved') db.approved = (db.approved || []).filter((a: any) => a.id !== id);
+  else db.pending = (db.pending || []).filter((a: any) => a.id !== id);
+  saveDB(db);
+  try { await deleteAdFromSB(id); invalidateDBCache(); await deps.refreshDB(); } catch (e) {}
+  renderBrokerAdsAdminList();
+  renderAdminPanel();
+  updateAdminStats();
+  deps.toast('🗑️ تم حذف الإعلان');
+}
+
+export async function adminDeleteAllBrokerAds() {
+  if (!(await requireAdminAuth())) return;
+  if (!_baaPhone) return;
+  const db = loadDB();
+  const allAds = (db.approved || []).concat((db.pending || []).filter((a: any) => !a._sending));
+  const toDelete = allAds.filter((a: any) => a.phone === _baaPhone || a.submitterPhone === _baaPhone);
+  if (!toDelete.length) { deps.toast('⚠️ لا توجد إعلانات'); return; }
+  const ok = await deps.confirm({
+    icon: '🗑️', title: 'حذف جميع الإعلانات',
+    msg: 'سيتم حذف ' + toDelete.length + ' إعلان لـ ' + _baaName + ' نهائياً.\n\nهذا الإجراء لا يمكن التراجع عنه!',
+    okText: 'حذف الكل', okColor: 'linear-gradient(135deg,#dc2626,#7f1d1d)',
+  });
+  if (!ok) return;
+  db.approved = (db.approved || []).filter((a: any) => a.phone !== _baaPhone && a.submitterPhone !== _baaPhone);
+  db.pending = (db.pending || []).filter((a: any) => a.phone !== _baaPhone && a.submitterPhone !== _baaPhone);
+  saveDB(db);
+  toDelete.forEach((a: any) => { deleteAdFromSB(a.id).catch(() => {}); });
+  invalidateDBCache();
+  try { await deps.refreshDB(); } catch (e) {}
+  renderBrokerAdsAdminList();
+  renderAdminPanel();
+  updateAdminStats();
+  deps.toast('🗑️ تم حذف ' + toDelete.length + ' إعلان بنجاح');
+}
+
+export function adminBaaEditAd(id: string) {
+  closeBrokerAdsAdminBtn();
+  setTimeout(() => { openEditModal(id, 'approved'); }, 420);
+}
+
+export { setHtml };

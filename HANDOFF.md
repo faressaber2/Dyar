@@ -94,7 +94,7 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 | 30 | توليد الوصف بالـ AI | ⬜ |
 | 31 | طلب تمييز الإعلان | ⬜ |
 | 32 | لوحة الأدمن: مراجعة الإعلانات | ✅ |
-| 33 | لوحة الأدمن: المستخدمين | ⬜ |
+| 33 | لوحة الأدمن: المستخدمين | ✅ |
 | 34 | لوحة الأدمن: الأدمن الفرعي | ⬜ |
 | 35 | لوحة الأدمن: الإشعارات | ⬜ |
 | 36 | لوحة الأدمن: الإعدادات | ⬜ |
@@ -104,7 +104,7 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 | 40 | تسجيل service worker / PWA | ⬜ |
 | 41 | طلب إذن الإشعارات | ⬜ |
 
-**المحصلة: ٢٥ من ٤١.**
+**المحصلة: ٢٦ من ٤١.**
 
 ## ملاحظة للجولة الجاية: اختبار الإرسال
 
@@ -160,6 +160,8 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 **خلص:** `src/lib/admin.ts` = البوابة (سيرفر `/api/admin-pass` + fallback محلي + حسابات فرعية)، شريط التابات الثمانية، `_doAdminEnter`، `_applySubAdminTabVisibility`، لوحة الأدمن الفرعي (`renderSubAdminHome`)، شريط الإحصائيات (`updateAdminStats`)، **تبويب الإعلانات كامل** (`renderAdminPanel` قيد المراجعة + منشورة)، البحث (`adminSearchAds`)، ونشر/رفض/حذف/تمييز/نسخ رقم/خروج الأدمن.
 - الـ markup متحمّل من `ADMIN_OVERLAY_HTML` عبر `LegacyBlock`، والـ inline onclick بيشتغل من الـ globals.
 - المتحقق: فتح اللوحة كأدمن (الإعلانات المنشورة ظاهرة من قاعدة البيانات الحقيقية + الأرقام)، البوابة (إدخال باسورد ١٢٣٤ في وضع محلي → دخل واتسجل الباسورد مشفّر)، والتنقل بين التابات.
+
+**تبويب المستخدمين (جولة ١٨ ديسمبر الرابعة):** `src/lib/adminUsers.ts` — القائمة (حظر/رفع حظر، منح/سحب صلاحيات الأدمن، عدد إعلاناته، شارة الأدمن الفرعي، إظهار/تعيين كلمة المرور) + شيت «إعلانات المستخدم» (`adminViewBrokerAds`/`_renderBrokerAdsAdminList`) بتعديل/حذف/حذف الكل. متحقق بالعين بثلاثة حسابات وهمية في كاش المتصفح فقط (مفيش أي كتابة في قاعدة المستخدم). الكتابة للسيرفر (حظر/صلاحيات/باسورد) بتفشل بنفس طريقة الأصل لأن قواعد Firestore مقفولة.
 
 **الباقي في اللوحة:** التبويبات ٣٣–٣٦ (المستخدمون، السماسرة، الإحصائيات، الإعدادات، الحسابات الفرعية، الإشعارات، مساعد AI) — دلوقتي بتظهر «⏳ قيد التحويل» جوه التاب. المنطق الأصلي في `app.js`: `renderUsersPanel` (~٦٩٠٠)، `renderBrokersPanel` (٦٩٨٦)، `renderStatsPanel` (~٤٠٠٠، فيه الرسوم والكروت المالية + `_bucketByDay/_bucketByMonth`)، `renderSettingsPanel` + `saveSettings` (٤٦٧٢)، `renderSubAdminsPanel` (~٨٨٠٠)، `renderNotifyPanel` + `_ensureNotifyTab` (٦١٦)، وأزرار الداتا الوهمية (`addDummyProperties`/`clearDummyProperties`).
 

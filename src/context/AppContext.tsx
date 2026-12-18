@@ -24,6 +24,11 @@ import {
   copyPhone, adminLogout, adminSearchAds, renderAdminPanel, saOpenTab, updateNotifDot,
 } from '../lib/admin';
 import {
+  configureAdminUsers, toggleBlockUser, adminGrantFullAdmin, adminTogglePass, adminResetPass,
+  adminViewUserAds, adminViewBrokerAds, closeBrokerAdsAdmin, closeBrokerAdsAdminBtn,
+  adminBaaDeleteAd, adminDeleteAllBrokerAds, adminBaaEditAd,
+} from '../lib/adminUsers';
+import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
 } from '../lib/editAd';
@@ -401,7 +406,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       toggleFeaturedAd, copyPhone, adminLogout, adminSearchAds, renderAdminPanel,
       _saOpenTab: (k: string) => saOpenTab(k),
       updateNotifDot: () => updateNotifDot(),
+      toggleBlockUser, adminGrantFullAdmin, adminTogglePass, adminResetPass,
+      adminViewUserAds, adminViewBrokerAds,
+      _closeBrokerAdsAdmin: closeBrokerAdsAdmin,
+      _closeBrokerAdsAdminBtn: closeBrokerAdsAdminBtn,
+      adminBaaDeleteAd, adminDeleteAllBrokerAds, adminBaaEditAd,
     });
+    configureAdminUsers({ toast, confirm, refreshDB: () => refreshDB(true) });
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
     });
