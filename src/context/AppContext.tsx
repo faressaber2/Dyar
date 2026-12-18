@@ -37,7 +37,6 @@ import {
   showPushAskSheet, closePushAskSheet, injectPushAskCss, pushAskCanShow,
 } from '../lib/pushAsk';
 import { showSmartToast } from '../lib/smartToast';
-import { installBackHandler, openOverlay, closeOverlay, registerOverlay } from '../lib/backStack';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -159,12 +158,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return new Promise<boolean>((resolve) => {
       confirmResolver.current = resolve;
       setConfirmState({ open: true, opts });
-      openOverlay('confirm');
     });
   }, []);
   const resolveConfirm = useCallback((v: boolean) => {
     setConfirmState((s) => ({ ...s, open: false }));
-    closeOverlay('confirm');
     const r = confirmResolver.current;
     confirmResolver.current = null;
     if (r) setTimeout(() => r(v), 380); // نفس تأخير انزلاق المودال في الأصلي
@@ -393,8 +390,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.body.classList.add('guest-mode');
   }, []);
 
-  const openPropModal = useCallback((id: string) => { setPropModalId(id); openOverlay('prop'); }, []);
-  const closePropModal = useCallback(() => { setPropModalId(null); closeOverlay('prop'); }, []);
+  const openPropModal = useCallback((id: string) => setPropModalId(id), []);
+  const closePropModal = useCallback(() => setPropModalId(null), []);
 
   /* ── الملف الشخصي / التسجيل / الحساب / التقييمات: توصيل الدوال بالـ markup ── */
   useEffect(() => {
@@ -513,22 +510,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   /* ── لوحة الأدمن: الفتح/الإغلاق ── */
   const adminWasOpen = useRef(false);
   useEffect(() => {
-    if (adminOpen && !adminWasOpen.current) { adminWasOpen.current = true; openAdminPanel(); openOverlay('admin'); }
-    else if (!adminOpen && adminWasOpen.current) { adminWasOpen.current = false; closeAdminPanel(); closeOverlay('admin'); }
+    if (adminOpen && !adminWasOpen.current) { adminWasOpen.current = true; openAdminPanel(); }
+    else if (!adminOpen && adminWasOpen.current) { adminWasOpen.current = false; closeAdminPanel(); }
   }, [adminOpen]);
-
-  /* زر الرجوع: كل طبقة بتسجّل مُغلِقها، والـ popstate بيقفل الطبقة العليا */
-  useEffect(() => {
-    installBackHandler();
-    registerOverlay('prop', () => setPropModalId(null));
-    registerOverlay('confirm', () => {
-      setConfirmState((st) => ({ ...st, open: false }));
-      const r = confirmResolver.current;
-      confirmResolver.current = null;
-      if (r) setTimeout(() => r(false), 380);
-    });
-    registerOverlay('admin', () => setAdminOpen(false));
-  }, []);
 
   /* شيت الإشعارات: نفس توقيت الأصل (7 ثواني بعد فتح التطبيق) + أزراره في الجسر */
   useEffect(() => {

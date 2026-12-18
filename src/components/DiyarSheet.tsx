@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import SHEET_DATA from '../lib/sheetData.json';
 import { act, setOpenSheetHook } from '../legacy/bridge';
-import { closeOverlay, openOverlay, registerOverlay } from '../lib/backStack';
 
 type Opt = { val: string; icon: string };
 type SheetDef = { title: string; options: Opt[] };
@@ -21,16 +20,13 @@ export default function DiyarSheet() {
       setCurrent(currentVal || '');
       setTarget(id);
       setOpen(true);
-      openOverlay('sheet');
     }
     setOpenSheetHook(openSheet);
-    registerOverlay('sheet', () => { setOpen(false); setTimeout(() => { setTarget(null); setDef(null); }, 300); });
     return () => setOpenSheetHook(null);
   }, []);
 
   function close() {
     setOpen(false);
-    closeOverlay('sheet');
     setTimeout(() => { setTarget(null); setDef(null); }, 300);
   }
 
