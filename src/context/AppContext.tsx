@@ -28,6 +28,7 @@ import {
   adminViewUserAds, adminViewBrokerAds, closeBrokerAdsAdmin, closeBrokerAdsAdminBtn,
   adminBaaDeleteAd, adminDeleteAllBrokerAds, adminBaaEditAd,
 } from '../lib/adminUsers';
+import { configureAdminSettings, saveSettings, testDBConnection } from '../lib/adminSettings';
 import {
   configureEditAd, openEditModal, closeEditModal, saveEditAd, requestFeaturedFromMyAds,
   closePayOverlay, copyWalletNum, sendFeaturedFromPopup, sendFeaturedRequest,
@@ -413,6 +414,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       adminBaaDeleteAd, adminDeleteAllBrokerAds, adminBaaEditAd,
     });
     configureAdminUsers({ toast, confirm, refreshDB: () => refreshDB(true) });
+    configureAdminSettings({ toast });
+    registerGlobals({ saveSettings, testDBConnection });
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
     });

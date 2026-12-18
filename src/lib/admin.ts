@@ -12,6 +12,7 @@ import { escapeHTML, waClean } from '../utils/arabic';
 import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/crypto';
 import { sendPushToUser } from '../services/onesignal';
 import { renderUsersPanel } from './adminUsers';
+import { renderSettingsPanel } from './adminSettings';
 import { PROP_LABEL, PROP_ICON } from './ads';
 import type { Ad, AppUser } from '../types';
 
@@ -233,6 +234,7 @@ export async function switchAdminTab(tab: string, btn?: HTMLElement) {
 function renderTabContent(tab: string) {
   if (tab === 'ads') { renderAdminPanel(); return; }
   if (tab === 'users') { renderUsersPanel(); return; }
+  if (tab === 'settings') { renderSettingsPanel(); return; }
   const tabEl = el('atab-' + tab);
   if (!tabEl) return;
   const names: Record<string, string> = {
