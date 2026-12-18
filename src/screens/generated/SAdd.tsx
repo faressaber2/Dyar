@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import { act, registerGlobals } from '../../legacy/bridge';
 import { useApp } from '../../context/AppContext';
+import { useAddForm } from '../useAddForm';
 
 export default function SAdd({ active }: { active?: boolean }) {
   /* ── منطق النموذج (منقول من selectProp/selectDeal/onRentTypeChange في app.js) ── */
   const { user, toast } = useApp();
+  const form = useAddForm();
   const [propType, setPropType] = useState('');
   const [dealType, setDealType] = useState('');
   const [shopDeal, setShopDeal] = useState('');
@@ -152,6 +154,9 @@ export default function SAdd({ active }: { active?: boolean }) {
 
       <div id="rent-box" className={`rent-box${vis.rentBox ? "" : " hidden"}`}>
         <label id="rent-box-lbl">نوع الإيجار</label>
+        <input type="hidden" id="propType" value={propType} readOnly />
+        <input type="hidden" id="dealType" value={dealType} readOnly />
+        <input type="hidden" id="shopDeal" value={shopDeal} readOnly />
         <select id="rentType" style={{display: 'none'}}>
           <option defaultValue="يومي">يومي</option>
           <option defaultValue="أسبوعي">أسبوعي</option>
@@ -324,7 +329,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         <div className="f-group">
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px'}}>
             <label style={{marginBottom: '0'}}>وصف مختصر (اختياري)</label>
-            <button type="button" id="ai-desc-btn" onClick={(e) => act('aiGenerateDesc()')(e)} style={{background: 'linear-gradient(135deg,#5b21b6,#7c3aed)', color: 'white', border: 'none', padding: '7px 13px', borderRadius: '50px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '800', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', boxShadow: '0 3px 10px rgba(124,58,237,.35)', transition: 'all .2s', whiteSpace: 'nowrap'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; }}>
+            <button type="button" id="ai-desc-btn" onClick={() => form.aiGenerateDesc()} style={{background: 'linear-gradient(135deg,#5b21b6,#7c3aed)', color: 'white', border: 'none', padding: '7px 13px', borderRadius: '50px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '800', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', boxShadow: '0 3px 10px rgba(124,58,237,.35)', transition: 'all .2s', whiteSpace: 'nowrap'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; }}>
               <span id="ai-desc-btn-icon">✨</span>
               <span id="ai-desc-btn-text">اكتب بالذكاء الاصطناعي</span>
             </button>
@@ -332,24 +337,31 @@ export default function SAdd({ active }: { active?: boolean }) {
           <textarea id="desc" placeholder="سيُكتب تلقائياً بالذكاء الاصطناعي عند الضغط على الزر أعلاه، أو اكتب وصفك يدوياً..."></textarea>
         </div>
         <div className="f-group">
-          <label id="photo-area-label">📸 صور العقار — اختياري (حتى 5 صور) · 0/5 صور</label>
+          <label id="photo-area-label">{`📸 صور العقار — اختياري (حتى 5 صور) · ${form.photos.length}/5 صور`}</label>
           <div className="photo-upload-area" id="photo-area" onClick={(e) => act('document.getElementById(\'photo-input\').click()')(e)}>
             <div className="photo-placeholder" id="photo-placeholder">
               <span style={{fontSize: '36px'}}>📷</span>
               <div style={{fontWeight: '700', color: '#0077b6', marginTop: '6px'}}>اضغط لإضافة صور</div>
               <div style={{fontSize: '12px', color: '#3d4a5c', marginTop: '3px'}}>JPG, PNG</div>
             </div>
-            <div className="photo-previews" id="photo-previews" style={{display: 'none'}}></div>
+            <div className="photo-previews" id="photo-previews" style={{display: form.previews.length ? 'flex' : 'none'}}>
+              {form.previews.map((src, i) => (
+                <div className="photo-preview" key={i} style={{ position: 'relative' }}>
+                  <img src={src} alt="" />
+                  <button type="button" onClick={(e) => { e.stopPropagation(); form.removePhoto(i); }} style={{ position: 'absolute', top: '-6px', left: '-6px', width: '22px', height: '22px', borderRadius: '50%', background: '#dc2626', color: '#fff', border: '2px solid #fff', fontSize: '11px', fontWeight: 900, cursor: 'pointer', lineHeight: 1 }}>✕</button>
+                </div>
+              ))}
+            </div>
           </div>
-          <input type="file" id="photo-input" accept="image/*" multiple style={{display: 'none'}} onChange={(e) => act('handlePhotos(this)')(e)} />
+          <input type="file" id="photo-input" accept="image/*" multiple style={{display: 'none'}} onChange={(e) => { form.addPhotos(e.target.files); e.currentTarget.value = ''; }} />
         </div>
         
-        <div className="featured-toggle-row" onClick={(e) => act('toggleFeaturedOption()')(e)} id="featured-toggle-row">
+        <div className="featured-toggle-row" onClick={() => form.setFeatured(!form.featured)} id="featured-toggle-row">
           <div>
             <div style={{fontSize: '15px', fontWeight: '800', color: '#92400e'}}>⭐ مَيِّز إعلانك</div>
             <div style={{fontSize: '12px', color: '#b45309', marginTop: '3px'}}>يظهر في الأعلى بإطار ذهبي · <span id="form-feat-price-hint">50</span> ج.م فقط</div>
           </div>
-          <div className="toggle-switch" id="featured-toggle-sw"><div className="toggle-knob"></div></div>
+          <div className={'toggle-switch' + (form.featured ? ' on' : '')} id="featured-toggle-sw"><div className="toggle-knob"></div></div>
         </div>
 
         
@@ -368,7 +380,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
 
         <div className="submit-btn-wrap" id="submit-btn-wrap">
-          <button className="submit-btn" id="submit-ad-btn" onClick={(e) => act('submitAdDirect()')(e)}>
+          <button className="submit-btn" id="submit-ad-btn" onClick={() => form.submit()} disabled={form.busy}>
             <svg width={20} height={20} viewBox="0 0 24 24" fill="white" style={{flexShrink: '0'}}><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
             إرسال الإعلان
           </button>
