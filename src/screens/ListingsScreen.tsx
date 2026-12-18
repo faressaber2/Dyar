@@ -19,7 +19,7 @@ const CAT_ICO = 'absolute right-[14px] text-[16px] leading-none pointer-events-n
 /* الحقول: القاعدة العامة input,select,textarea بـ !important في style.css، فبناخد الحشو والعرض بس */
 const CAT_INPUT = 'w-full px-[44px] py-[12px] pl-[40px] font-semibold placeholder:text-[#94a3b8] placeholder:font-semibold';
 const CAT_CLEAR =
-  'absolute left-[10px] w-[26px] h-[26px] border-none rounded-[50%] bg-[#eef1f6] text-[#3d4a5c] items-center justify-center text-[12px] cursor-pointer p-0';
+  'absolute left-[10px] w-[26px] h-[26px] border-none border-[#3d4a5c] rounded-[50%] bg-[#eef1f6] text-[#3d4a5c] items-center justify-center text-[12px] cursor-pointer p-0';
 
 const PF_TOGGLE =
   'w-full flex items-center justify-center gap-[6px] bg-white border-[1.5px] border-[#e2dccb] text-[#0a1628] font-[Cairo,sans-serif] font-extrabold text-[13px] px-[14px] py-[11px] rounded-[14px] cursor-pointer mb-[10px]';
@@ -35,13 +35,20 @@ const PF_CLEAR =
 
 /* الأزرار: القواعد القديمة بـ !important، فالأدوات لازم تكون ! كمان — والصنف سايب للحالة .on */
 const FILTER_BTN =
-  'rounded-[50px]! border-[1.5px]! border-[rgba(10,22,40,.10)]! bg-white! text-[12px]! font-bold! text-[#3d4a5c]! px-[15px]! py-[7px]! shadow-[0_1px_4px_rgba(10,22,40,.06)]! cursor-pointer whitespace-nowrap shrink-0';
+  'rounded-[50px]! border-[1.5px]! border-[rgba(10,22,40,.10)]! bg-white! text-[12px]! font-bold! text-[#445570]! px-[15px]! py-[7px]! shadow-[0_1px_4px_rgba(10,22,40,.06)]! cursor-pointer whitespace-nowrap shrink-0';
 const SORT_BTN =
-  'border-[1.5px]! border-[rgba(10,22,40,.10)]! bg-white! text-[12px]! font-bold! text-[#3d4a5c]! shadow-[0_1px_4px_rgba(10,22,40,.06)]! rounded-[50px] px-[14px] py-[7px] cursor-pointer whitespace-nowrap shrink-0';
-const GRID = 'flex flex-col gap-[12px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-[18px] min-[1280px]:grid-cols-3';
+  'border-[1.5px]! border-[rgba(10,22,40,.10)]! bg-white! text-[12px]! font-bold! text-[#445570]! shadow-[0_1px_4px_rgba(10,22,40,.06)]! rounded-[50px] px-[14px] py-[7px] cursor-pointer whitespace-nowrap shrink-0';
+/* الكروت اللي برّه الشاشة: الأصل بيأجّل رسمها بـ content-visibility (قاعدة .listing-grid > *) — بنفس القيم */
+const GRID =
+  'flex flex-col gap-[12px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-[18px] min-[1280px]:grid-cols-3 [&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_300px]';
 const NO_LISTINGS =
   'text-center px-[20px] py-[48px]! text-[#3d4a5c] bg-white! rounded-[22px]! border border-dashed border-[rgba(10,22,40,.12)]!';
 const NL_ICO = 'text-[52px]! mb-[16px] opacity-60';
+/* نفس زرار "عرض N إعلان آخر" المضمّن في renderVirtualBatch */
+const LOAD_MORE_WRAP = 'text-center py-[16px]';
+const LOAD_MORE_BTN =
+  'bg-transparent bg-[linear-gradient(135deg,#c9a84c,#e8d08a)] text-[#0a1628] border-0 border-[#0a1628] px-[32px] py-[12px] rounded-[50px] font-[Cairo,sans-serif] font-extrabold text-[14px] cursor-pointer shadow-[0_4px_16px_rgba(201,168,76,.3)]';
+const PAGE_SIZE = 25; /* _vsPageSize في الأصل */
 
 /* شاشة الإعلانات — نفس markup وأصناف index.html الأصلي، والفلترة منقولة من renderListings/renderCards */
 export default function ListingsScreen({ active }: { active?: boolean }) {
@@ -59,6 +66,8 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
   const [appliedPrice, setAppliedPrice] = useState<{ min: number; max: number } | null>(null);
   const debounce = useRef<any>(null);
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  /* نفس التحميل التدريجي في الأصل: 25 كارت في الصفحة وزرار "عرض المزيد" */
+  const [page, setPage] = useState(1);
 
   /* أي فئة جديدة تفتح الشاشة → إعادة ضبط الفلاتر (نفس renderListings) */
   useEffect(() => {
@@ -100,6 +109,11 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
     cat, propType, shopType, region, subregion, query: debouncedQuery, price: appliedPrice, sort,
   }), [catFiltered, cat, propType, shopType, region, subregion, debouncedQuery, appliedPrice, sort]);
 
+  /* أي تغيير في الفلاتر يرجّعنا للصفحة الأولى — نفس _vsPage = 1 */
+  useEffect(() => { setPage(1); }, [cat, propType, shopType, region, subregion, debouncedQuery, appliedPrice, sort]);
+  const visible = shown.slice(0, page * PAGE_SIZE);
+  const remaining = shown.length - visible.length;
+
   const srcLabels: Record<string, string> = { tourist: 'المصيف ⛱️', resident: 'الإقامة 🏡', home: 'الرئيسية 🏠' };
 
   return (
@@ -139,21 +153,20 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
           onClick={() => { setAppliedPrice(null); setPriceMin(''); setPriceMax(''); }}>✕ مسح الفلتر</button>
       </div>
 
-      {cat === 'محل' && (
-        <>
-          <button type="button" className={PF_TOGGLE + (shopOpen ? ' open' : '')} id="shop-type-toggle"
-            aria-expanded={shopOpen ? 'true' : 'false'} onClick={() => setShopOpen((v) => !v)}>🏪 نوع المحل</button>
-          <div className={PF_BAR} id="shop-type-bar" style={{ display: shopOpen ? 'block' : 'none' }}>
-            <div className="flex gap-[8px] flex-wrap justify-center py-[2px]" id="shop-type-chips">
-              {[{ v: 'الكل', l: 'الكل' }, { v: 'sale', l: 'تمليك' }, { v: 'rent', l: 'إيجار سنوي' }].map((o) => (
-                <button key={o.v} className={'filter-btn ' + FILTER_BTN + (shopType === o.v ? ' on' : '')} onClick={() => setShopType(o.v)}>{o.l}</button>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
+      {/* في الأصل العنصرين دول موجودين في الـ DOM دايمًا، وبيتخفوا لغير فئة المحل — فبنعمل نفس الشيء
+          بدل ما نشيلهم خالص، عشان ترتيب العناصر يطابق الأصل */}
+      <button type="button" className={PF_TOGGLE + (shopOpen ? ' open' : '')} id="shop-type-toggle"
+        aria-expanded={shopOpen ? 'true' : 'false'} onClick={() => setShopOpen((v) => !v)}
+        style={{ display: cat === 'محل' ? '' : 'none' }}>🏪 نوع المحل</button>
+      <div className={PF_BAR} id="shop-type-bar" style={{ display: cat === 'محل' && shopOpen ? 'block' : 'none' }}>
+        <div className="flex gap-[8px] flex-wrap justify-center py-[2px]" id="shop-type-chips">
+          {cat === 'محل' && [{ v: 'الكل', l: 'الكل' }, { v: 'sale', l: 'تمليك' }, { v: 'rent', l: 'إيجار سنوي' }].map((o) => (
+            <button key={o.v} className={'filter-btn ' + FILTER_BTN + (shopType === o.v ? ' on' : '')} onClick={() => setShopType(o.v)}>{o.l}</button>
+          ))}
+        </div>
+      </div>
 
-      <div className="flex flex-wrap gap-[8px] mb-[8px]" id="listings-type-filters">
+      <div className="flex flex-wrap gap-[8px] mb-[8px] pb-[4px] overflow-x-auto" id="listings-type-filters">
         {isMixedCat && presentTypes.length > 1 && (
           [{ val: 'الكل', label: 'الكل' }, { val: 'apt', label: '🏠 شقة' }, { val: 'house', label: '🏡 بيت' }, { val: 'chalet', label: '🏖️ شاليه' }]
             .filter((t) => t.val === 'الكل' || presentTypes.includes(t.val))
@@ -164,14 +177,14 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
         )}
       </div>
 
-      <div className="flex flex-wrap gap-[8px]" id="listings-filters">
+      <div className="flex flex-wrap gap-[8px] mb-[20px] pb-[4px] overflow-x-auto" id="listings-filters">
         {regions.map((r) => (
           <button key={r} className={'filter-btn ' + FILTER_BTN + (region === r ? ' on' : '')}
             onClick={() => { setRegion(r); setSubregion('الكل'); }}>{r}</button>
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-[8px] mt-[6px]" id="listings-subregion-filters">
+      <div className="flex flex-wrap gap-[8px] mt-[6px] mb-[20px] pb-[4px] overflow-x-auto" id="listings-subregion-filters">
         {subregions.length ? (
           <button className={'filter-btn ' + FILTER_BTN + (subregion === 'الكل' ? ' on' : '')} onClick={() => setSubregion('الكل')}>كل الأحياء</button>
         ) : null}
@@ -199,7 +212,7 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
             </div>
             <div className="text-[13px] text-[#3d4a5c]">كن أول من يضيف إعلان!</div>
           </div>
-        ) : shown.map((ad) => (
+        ) : visible.map((ad) => (
           <ListingCard
             key={ad.id}
             ad={ad}
@@ -210,6 +223,11 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
             onShare={(e) => { e.stopPropagation(); shareAd(ad, toast); }}
           />
         ))}
+        {remaining > 0 && (
+          <div id="vs-load-more" className={LOAD_MORE_WRAP}>
+            <button onClick={() => setPage((p) => p + 1)} className={LOAD_MORE_BTN}>عرض {remaining} إعلان آخر ↓</button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -88,7 +88,12 @@ for (const s of screens) {
       if (!b) { diffs.push({ i, kind: 'missing-in-port', tag: a.tag, path: a.path }); continue; }
       if (a.tag !== b.tag) { diffs.push({ i, kind: 'tag-order', live: a.tag, port: b.tag, path: a.path }); continue; }
       for (const k of ['x', 'y', 'w', 'h', 'fs', 'fw', 'lh', 'ls', 'color', 'bg', 'bgi', 'br', 'bd', 'disp', 'ta', 'mt', 'mb', 'ml', 'mr', 'pt', 'pr', 'pb', 'pl']) {
-        if (String(a[k]) !== String(b[k])) diffs.push({ i, kind: 'metric', tag: a.tag, path: a.path, prop: k, live: a[k], port: b[k] });
+        /* المقاسات بأرقام: بنسمح بفرق 0.05px (ضوضاء تقريب) — الباقي مقارنة نصية */
+        if (typeof a[k] === 'number' && typeof b[k] === 'number') {
+          if (Math.abs(a[k] - b[k]) > 0.05) diffs.push({ i, kind: 'metric', tag: a.tag, path: a.path, prop: k, live: a[k], port: b[k] });
+        } else if (String(a[k]) !== String(b[k])) {
+          diffs.push({ i, kind: 'metric', tag: a.tag, path: a.path, prop: k, live: a[k], port: b[k] });
+        }
       }
       if ((a.text || '') !== (b.text || '')) diffs.push({ i, kind: 'text', tag: a.tag, path: a.path, live: a.text, port: b.text });
     }
