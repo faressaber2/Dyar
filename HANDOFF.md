@@ -478,3 +478,15 @@ tests/metrics-diff.mjs) — عشان كارت المفضلة يظهر على ا�
 - شبكة المفضلة: كانت ناقصة `flex-col` (الكارت كان بيطلع 233px بدل 334) — اتصلحت، والمفضلة رجعت صفر فرق.
 - **الأداة بقت تطابق العناصر بالمسار (path) مش بالاندكس**، وبقت تطلع `missingInPort` و`extraInPort`
   منفصلين، والفروق بتتحسب «مرئية» بس لما الطرفين مش مخفيين. قبل كده الأرقام كانت بتتضخم بسبب إزاحة الاندكس.
+
+**add — محوّلة على 3 أجزاء (commits 7fb2427, 7baf15c, 6e9f2ef):**
+1. أقسام النوع/التعاقد والشرائح: tog-grid2، tog-grid4، tog-btn2، tog-btn، ticon، chips، chip، cico.
+2. قوائم الاختيار والحقول: diyar-select-trigger (مع ::after و:hover كـ variants)، diyar-select-placeholder، diyar-select-arrow، f-group، row2، price-hint.
+3. الصور والمفتاح والزرار: photo-upload-area، photo-previews، photo-placeholder، toggle-knob، submit-btn، submit-btn-wrap.
+النتيجة: فرق بكسل 1 بكسل، صفر فروق مرئية.
+قاعدة اتبعتها: الأصناف اللي ليها قواعد أبناء (زي .tog-row4 .tog-btn) أو بيقلّب عليها JS (.on) سايبها على العنصر، والأدوات بتغطي القيم الأساسية بس وبـ ! لما الأصل بيستخدم !important. شيل الصنف في الحالات دي بيكسر الشكل (جربتها وطلعت 40px فرق).
+
+**قياس كل الشاشات بعد الجولة:** tourist 0، resident 0، favs 0، register 0، account 0، myads 0، listings 0،
+home: 12 فرق مخفي + 4 عناصر ناقصة (SVG مقابل إيموجي في كروت مخفية)،
+broker-account: فرق واحد (نص رقم الهاتف — مسار بيانات)،
+add: 14 فرق مخفي + 7 ناقص/10 زيادة (مخفية) وفرق بكسل 1 بكسل.
