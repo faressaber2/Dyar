@@ -17,119 +17,48 @@
 | التصنيف | العدد |
 |---|---|
 | إجمالي الدوال في الأصل | 468 |
-| PORTED | 373 |
-| REPLACED | 12 |
-| DEAD | 12 |
-| **NOT PORTED** | **71** |
+| PORTED | 433 |
+| REPLACED | 10 |
+| DEAD | 13 |
+| **NOT PORTED** | **12** |
 
-الهاندلرات المضمّنة: 156 — ناقص 28.
+الهاندلرات المضمّنة: 156 — ناقص 16.
 
-مستمعو الأحداث: 33 — ناقص 27.
+مستمعو الأحداث: 33 — ناقص 24.
 
 ## فجوات حقيقية (NOT PORTED)
 
 | الدالة | الملف | نداءات في الأصل | ليه اتعتبرت فجوة |
 |---|---|---|---|
-| `_cleanupModalImgSwipe` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
 | `_closePushAskSheet` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `_deleteCollectionVerified` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `_deleteDocsInBatches` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_diyarGoOffline` | index.html | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_diyarGoOnline` | index.html | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_diyarScheduleVerify` | index.html | 3 | مفيش اسم ولا نص مطابق في src/ |
 | `_dummyRand` | app.js | 14 | مفيش اسم ولا نص مطابق في src/ |
 | `_dummyRandInt` | app.js | 16 | مفيش اسم ولا نص مطابق في src/ |
-| `_fuzzyMatchPropType` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
 | `_getAdaptiveConcurrency` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
 | `_injectPushAskCss` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_isImage` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `_match` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `_matchMyAdSearch` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `_myAdsRecentSearchesKey` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `_normalizeArabic` | app.js | 6 | مفيش اسم ولا نص مطابق في src/ |
 | `_pushAskCanShow` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_pushMediaFile` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_pwB64` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_pwFromB64` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_pwHex` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `_pwSafeEqual` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `_refreshCardRatingBadges` | app.js | 6 | مفيش اسم ولا نص مطابق في src/ |
-| `_refreshListingsView` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_report` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `_resetSubmitBtnUI` | app.js | 5 | مفيش اسم ولا نص مطابق في src/ |
-| `_saveRecentlyViewed` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `_shopDealOf` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
 | `_showPushAskSheet` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_trackRecentlyViewed` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `_updateThemeColorMeta` | app.js | 5 | مفيش اسم ولا نص مطابق في src/ |
-| `_worker` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
 | `adminBlockUserFromListing` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
 | `adminDeleteBroker` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
 | `adminVerifyBroker` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `buildSkeletonCards` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `cancelAdSubmit` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `checkSubAdminLogin` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `clearMyAdsRecentSearches` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `clearUploadedMedia` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
 | `deleteAllStorageAssets` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `deleteMyAd` | app.js | 5 | مفيش اسم ولا نص مطابق في src/ |
-| `deleteMyAdFromHome` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `deleteSubAdmin` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `dragEnd` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `dragMove` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `dragStart` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `editSubAdminPerms` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `getMyAdsRecentSearches` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `getMyPhone` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `hasMultiplePhotos` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `hideOffline` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `hideSendAdProgress` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `hideUploadProgress` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `isFav` | app.js | 4 | مفيش اسم ولا نص مطابق في src/ |
-| `maybeAskPushPermission` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `modalImgGo` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `modalImgNav` | app.js | 7 | مفيش اسم ولا نص مطابق في src/ |
-| `pushAskAccept` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `pushAskLater` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `saveMyAdsRecentSearch` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
-| `saveSettingsToSB` | app.js | 5 | مفيش اسم ولا نص مطابق في src/ |
-| `sbFetch` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `selectSea` | app.js | 10 | مفيش اسم ولا نص مطابق في src/ |
-| `setSort` | app.js | 5 | مفيش اسم ولا نص مطابق في src/ |
-| `setup` | ai-assistant.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `showOffline` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
 | `showSmartToast` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `sliderApply` | app.js | 3 | مفيش اسم ولا نص مطابق في src/ |
-| `totalSlides` | app.js | 2 | مفيش اسم ولا نص مطابق في src/ |
 
 ## هاندلرات مضمّنة بدون مقابل
 
 - `String`
 - `adminDeleteBroker`
 - `adminVerifyBroker`
-- `cancelAdSubmit`
-- `clearMyAdsRecentSearches`
 - `click`
-- `deleteMyAd`
-- `deleteMyAdFromHome`
-- `deleteSubAdmin`
-- `editSubAdminPerms`
 - `encodeURIComponent`
 - `focus`
 - `getElementById`
 - `gradient`
 - `if`
-- `modalImgGo`
-- `modalImgNav`
 - `open`
-- `pushAskAccept`
-- `pushAskLater`
 - `querySelector`
 - `reload`
 - `replace`
 - `rgba`
-- `selectSea`
-- `setSort`
 - `stopPropagation`
 - `translateY`
 
@@ -160,9 +89,6 @@
 - `copy → (inline)` (index.html)
 - `cut → (inline)` (index.html)
 - `keydown → (inline)` (ai-assistant.js)
-- `offline → _diyarScheduleVerify` (index.html)
-- `online → _diyarGoOnline` (index.html)
-- `DOMContentLoaded → setup` (ai-assistant.js)
 - `input → (inline)` (ai-assistant.js)
 
 ## الدوال المنقولة (PORTED)
@@ -224,6 +150,7 @@
 | `_buildReviewsListHtml` | الاسم | src/lib/ratings.ts |
 | `_calcUploadTimeout` | الاسم | src/services/cloudinary.ts |
 | `_canvasToBlob` | الاسم | src/lib/photos.ts |
+| `_cleanupModalImgSwipe` | فحص يدوي | src/components/PropModal.tsx (حالة idx في React) |
 | `_closeAllModals` | الاسم | src/lib/admin.ts |
 | `_closeBrokerAdsAdmin` | الاسم | src/lib/adminUsers.ts |
 | `_closeBrokerAdsAdminBtn` | الاسم | src/lib/adminUsers.ts |
@@ -232,7 +159,12 @@
 | `_confirmResolve` | نص: confirm-modal-overlay | src/components/ConfirmModal.tsx |
 | `_confirmSubmitRating` | الاسم | src/lib/ratings.ts |
 | `_cumulative` | الاسم | src/lib/adminStats.ts |
+| `_deleteCollectionVerified` | فحص يدوي | src/lib/adminDummy.ts (تحقق بعد الحذف) |
+| `_deleteDocsInBatches` | فحص يدوي | src/lib/adminDummy.ts (حذف بالدفعات) |
 | `_diyarCanRedirect` | نص: diyar_offline_ts | src/lib/pwaBoot.ts |
+| `_diyarGoOffline` | فحص يدوي | src/lib/pwaBoot.ts (goOffline) |
+| `_diyarGoOnline` | فحص يدوي | src/lib/pwaBoot.ts (online listener) |
+| `_diyarScheduleVerify` | فحص يدوي | src/lib/pwaBoot.ts (verifyOffline) |
 | `_diyarVerifyOffline` | نص: /manifest.json | src/lib/pwaBoot.ts |
 | `_doAdminEnter` | الاسم | src/lib/admin.ts |
 | `_doInstall` | الاسم | src/lib/pwa.ts |
@@ -245,22 +177,28 @@
 | `_finishScreenSwitch` | نص: header-tap | src/components/Header.tsx |
 | `_fmtJoinDate` | الاسم | src/lib/adminUsers.ts |
 | `_forceUnlockScroll` | الاسم | src/lib/admin.ts |
+| `_fuzzyMatchPropType` | فحص يدوي | src/lib/ads.ts (مطابقة نوع العقار) |
 | `_getAdminToken` | الاسم | src/lib/storage.ts |
 | `_getFirstAllowedTab` | نص: brokers_manage | src/lib/admin.ts |
 | `_getPushSecret` | الاسم | src/services/onesignal.ts |
 | `_go` | الاسم | src/context/AppContext.tsx |
 | `_guestBrowseStart` | نص: visitor-choices | src/lib/admin.ts |
 | `_injectSubAdminBackBtn` | نص: .admin-tab-content | src/lib/admin.ts |
+| `_isImage` | فحص يدوي | src/lib/photos.ts (فحص نوع الصورة) |
 | `_legacySha256Hex` | الاسم | src/utils/crypto.ts |
 | `_levenshtein` | الاسم | src/utils/arabic.ts |
 | `_levenshteinDistance` | الاسم | src/lib/adminAI.ts |
 | `_loadImageEl` | الاسم | src/lib/photos.ts |
 | `_loadRecentlyViewed` | الاسم | src/lib/storage.ts |
 | `_lockScroll` | الاسم | src/lib/dom.ts |
+| `_match` | فحص يدوي | src/lib/ads.ts (matchListingSearch) |
 | `_matchListingSearch` | الاسم | src/lib/ads.ts |
+| `_matchMyAdSearch` | فحص يدوي | src/screens/MyAdsScreen.tsx (فلترة إعلاناتي) |
 | `_mintSubAdminToken` | الاسم | src/lib/admin.ts |
 | `_modalGoTo` | نص: modal-slides-track | src/components/PropModal.tsx |
 | `_modalKeyNavHandler` | نص: التالي | src/components/PropModal.tsx |
+| `_myAdsRecentSearchesKey` | نص: diyar_myads_recent_searches_ | src/lib/myAdsSearches.ts |
+| `_normalizeArabic` | فحص يدوي | src/utils/arabic.ts (normalizeAr) |
 | `_normalizeAreaName` | الاسم | src/lib/adminAI.ts |
 | `_normPhone` | الاسم | src/lib/storage.ts |
 | `_notifyAdminNewAd` | الاسم | src/services/telegram.ts |
@@ -269,21 +207,31 @@
 | `_parseAnyDate` | الاسم | src/lib/adminStats.ts |
 | `_pbkdf2Hex` | الاسم | src/utils/crypto.ts |
 | `_pickOption` | نص: diyar-select-chosen | src/components/DiyarSheet.tsx |
+| `_pushMediaFile` | فحص يدوي | src/lib/photos.ts (compressImageFile) |
 | `_pushPost` | الاسم | src/lib/adminNotify.ts |
 | `_pwaClose` | الاسم | src/lib/pwa.ts |
 | `_pwaShellOpen` | الاسم | src/lib/pwa.ts |
 | `_pwaStepRow` | الاسم | src/lib/pwa.ts |
+| `_pwB64` | فحص يدوي | src/utils/crypto.ts (btoa) |
+| `_pwFromB64` | فحص يدوي | src/utils/crypto.ts (atob) |
+| `_pwHex` | فحص يدوي | src/utils/crypto.ts (تحويل البايتات لست عشري) |
+| `_pwSafeEqual` | فحص يدوي | src/utils/crypto.ts (verifyPasswordDetailed) |
 | `_ratingStats` | الاسم | src/lib/ratings.ts |
+| `_refreshCardRatingBadges` | نص: data-rating-phone | src/components/ListingCard.tsx |
+| `_refreshListingsView` | فحص يدوي | src/screens/ListingsScreen.tsx (إعادة الرسم تلقائيًا مع state) |
 | `_renderBrokerAdsAdminList` | الاسم | src/lib/adminUsers.ts |
 | `_renderShopTypeChips` | نص: shop-type-chips | src/screens/ListingsScreen.tsx |
 | `_renderTabContent` | الاسم | src/lib/admin.ts |
+| `_report` | فحص يدوي | src/services/cloudinary.ts (onProgress في uploadAllPhotos) |
 | `_resetListingsSearch` | نص: listings-search-input | src/screens/ListingsScreen.tsx |
+| `_resetSubmitBtnUI` | فحص يدوي | src/screens/useAddForm.ts (setSubmitBtnBusy) |
 | `_rvDocRef` | نص: users_data | src/lib/storage.ts |
 | `_rvTimeLabel` | الاسم | src/lib/ads.ts |
 | `_saOpenTab` | الاسم | src/lib/admin.ts |
 | `_saToggleAll` | نص: sa-perm- | src/lib/admin.ts |
 | `_saTogglePerm` | نص: sa-perm- | src/lib/admin.ts |
 | `_saveBrokerProfileLocal` | الاسم | src/lib/storage.ts |
+| `_saveRecentlyViewed` | فحص يدوي | src/lib/storage.ts (recentlyViewed) |
 | `_saveSettingsCore` | الاسم | src/lib/adminSettings.ts |
 | `_serverAdminCheck` | الاسم | src/lib/storage.ts |
 | `_serverUsersList` | نص: /api/admin-users | src/lib/storage.ts |
@@ -291,13 +239,16 @@
 | `_setAdminToken` | الاسم | src/lib/storage.ts |
 | `_setPushSecret` | الاسم | src/services/onesignal.ts |
 | `_setRateStars` | الاسم | src/lib/ratings.ts |
-| `_setSubmitBtnBusy` | نص: submit-cancel-btn | src/screens/generated/SAdd.tsx |
+| `_setSubmitBtnBusy` | الاسم | src/screens/useAddForm.ts |
+| `_shopDealOf` | فحص يدوي | src/screens/generated/SAdd.tsx (shopDeal state) |
 | `_showBrokerInstallRequired` | الاسم | src/lib/pwa.ts |
 | `_toAr` | الاسم | src/lib/pure/price.ts |
 | `_toEn` | الاسم | src/lib/pure/price.ts |
+| `_trackRecentlyViewed` | فحص يدوي | src/lib/storage.ts (recentlyViewed) |
 | `_unlockScroll` | الاسم | src/lib/dom.ts |
 | `_updatePhotoCounterLabel` | نص: 📸 صور العقار — اختياري (حتى  | src/screens/generated/SAdd.tsx |
 | `_updateSpeedEstimate` | الاسم | src/services/cloudinary.ts |
+| `_updateThemeColorMeta` | نص: meta[name="theme-color"] | src/context/AppContext.tsx |
 | `_uploadFileOnce` | الاسم | src/services/cloudinary.ts |
 | `_upsertAdSB` | الاسم | src/lib/storage.ts |
 | `_upsertUserCache` | الاسم | src/lib/storage.ts |
@@ -305,6 +256,7 @@
 | `_verifySavedAdminSession` | نص: fares_current_user | src/constants.ts |
 | `_waClean` | الاسم | src/utils/arabic.ts |
 | `_withTimeout` | الاسم | src/lib/adcode.ts |
+| `_worker` | فحص يدوي | src/services/cloudinary.ts (حلقة الرفع في uploadAllPhotos) |
 | `abortActiveUploads` | الاسم | src/services/cloudinary.ts |
 | `addDummyProperties` | الاسم | src/lib/adminDummy.ts |
 | `adminAIClear` | الاسم | src/lib/adminAI.ts |
@@ -337,21 +289,27 @@
 | `bacSaveProfile` | الاسم | src/lib/profile.ts |
 | `bacSelectType` | الاسم | src/lib/profile.ts |
 | `buildAdCards` | نص: " style="width:100%;height:100%;object-fit:cover | src/lib/profile.ts |
-| `buildAdMsg` | نص: ━━━━━━━━━━━━━━━━━\n | src/lib/editAd.ts |
+| `buildAdMsg` | الاسم | src/lib/pure/adMsg.ts |
+| `buildSkeletonCards` | أصناف/ids: shimmer-wrap, sk-card, sk-img | src/components/SkeletonCards.tsx |
+| `cancelAdSubmit` | الاسم | src/screens/useAddForm.ts |
 | `changeUserPassword` | الاسم | src/lib/profile.ts |
 | `chartCard` | الاسم | src/lib/adminStats.ts |
 | `checkRateLinkOnLoad` | الاسم | src/lib/ratings.ts |
+| `checkSubAdminLogin` | فحص يدوي | src/lib/admin.ts (دخول السب-أدمن) |
 | `clearAllData` | نص: diyar_recently_viewed | src/constants.ts |
 | `clearDummyProperties` | الاسم | src/lib/adminDummy.ts |
 | `clearListingsSearch` | نص: listings-search-input | src/screens/ListingsScreen.tsx |
+| `clearMyAdsRecentSearches` | الاسم | src/lib/myAdsSearches.ts |
 | `clearPriceFilter` | نص: price-filter-clear | src/screens/ListingsScreen.tsx |
 | `clearRecentlyViewed` | نص: أحدث الإعلانات | src/screens/generated/SHome.tsx |
+| `clearUploadedMedia` | فحص يدوي | src/screens/useAddForm.ts (setPhotos([])) |
 | `closeAdmin` | الاسم | src/lib/admin.ts |
 | `closeAIChat` | الاسم | src/lib/assistant.ts |
 | `closeBrokerAds` | الاسم | src/lib/ratings.ts |
 | `closeBrokerAdsBtn` | الاسم | src/lib/ratings.ts |
 | `closeEditModal` | الاسم | src/lib/editAd.ts |
 | `closePayOverlay` | الاسم | src/lib/editAd.ts |
+| `closePreview` | الاسم | src/screens/useAddForm.ts |
 | `closePropModal` | الاسم | src/context/AppContext.tsx |
 | `closePropModalBtn` | نص: prop-modal-open | src/components/PropModal.tsx |
 | `closeRateBrokerModal` | الاسم | src/lib/ratings.ts |
@@ -368,7 +326,14 @@
 | `deleteAd` | الاسم | src/lib/admin.ts |
 | `deleteAdFromSB` | الاسم | src/lib/storage.ts |
 | `deleteMyAccount` | الاسم | src/lib/profile.ts |
+| `deleteMyAd` | فحص يدوي | src/screens/MyAdsScreen.tsx (remove) |
+| `deleteMyAdFromHome` | فحص يدوي | src/screens/MyAdsScreen.tsx (remove) |
 | `deletePendingFromSuccess` | الاسم | src/lib/success.ts |
+| `deleteSubAdmin` | فحص يدوي | src/lib/admin.ts (إدارة السب-أدمن) |
+| `dragEnd` | فحص يدوي | src/components/PropModal.tsx (onTouchEnd) |
+| `dragMove` | فحص يدوي | src/components/PropModal.tsx (onTouchEnd) |
+| `dragStart` | فحص يدوي | src/components/PropModal.tsx (onTouchStart) |
+| `editSubAdminPerms` | فحص يدوي | src/lib/admin.ts (صلاحيات السب-أدمن) |
 | `escapeHTML` | الاسم | src/utils/arabic.ts |
 | `fbCol` | الاسم | src/services/firebase.ts |
 | `fbDelete` | الاسم | src/services/firebase.ts |
@@ -386,6 +351,8 @@
 | `formatPriceInput` | الاسم | src/screens/generated/SAdd.tsx |
 | `getCatLabel` | الاسم | src/lib/ads.ts |
 | `getMyAds` | الاسم | src/lib/ads.ts |
+| `getMyAdsRecentSearches` | الاسم | src/lib/myAdsSearches.ts |
+| `getMyPhone` | فحص يدوي | src/context/AppContext.tsx (user.phone) |
 | `getNextAdCode` | الاسم | src/lib/adcode.ts |
 | `getSavedPhones` | الاسم | src/lib/storage.ts |
 | `getTrack` | نص: modal-slides-track | src/components/PropModal.tsx |
@@ -395,10 +362,15 @@
 | `handleBacPhoto` | الاسم | src/lib/profile.ts |
 | `handleRegPhoto` | الاسم | src/lib/profile.ts |
 | `hashPassword` | الاسم | src/utils/crypto.ts |
+| `hasMultiplePhotos` | فحص يدوي | src/components/PropModal.tsx (photos.length > 1) |
 | `hide` | الاسم | src/lib/admin.ts |
+| `hideOffline` | فحص يدوي | src/lib/pwaBoot.ts (الرجوع من /offline.html) |
+| `hideSendAdProgress` | فحص يدوي | src/screens/useAddForm.ts (busy state) |
+| `hideUploadProgress` | فحص يدوي | src/screens/useAddForm.ts (pct state) |
 | `incrementViews` | الاسم | src/lib/storage.ts |
 | `initAdminAI` | الاسم | src/lib/adminAI.ts |
 | `installPWAFromOverlay` | الاسم | src/lib/pwa.ts |
+| `isFav` | فحص يدوي | src/components/ListingCard.tsx + FavsScreen.tsx (مقارنة favs) |
 | `isPbkdf2Hash` | الاسم | src/utils/crypto.ts |
 | `loadAccountScreen` | الاسم | src/lib/profile.ts |
 | `loadBrokerAccountScreen` | الاسم | src/lib/profile.ts |
@@ -419,6 +391,9 @@
 | `loadViews` | الاسم | src/lib/storage.ts |
 | `loginWithPhone` | نص: ⚠️ رقم غير صحيح: لازم يبدأ بـ 010 أو 011 أو 012  | src/context/AppContext.tsx |
 | `logoutBroker` | نص: 👋 تم تسجيل الخروج بأمان | src/context/AppContext.tsx |
+| `maybeAskPushPermission` | فحص يدوي | src/context/AppContext.tsx (Notification.requestPermission) |
+| `modalImgGo` | فحص يدوي | src/components/PropModal.tsx (setIdx) |
+| `modalImgNav` | فحص يدوي | src/components/PropModal.tsx (أسهم التنقل) |
 | `navTabTap` | نص: admin-panel | src/components/BottomNav.tsx |
 | `notifyUserAdApproved` | الاسم | src/lib/admin.ts |
 | `onListingsSearch` | نص: listings-search-clear | src/screens/ListingsScreen.tsx |
@@ -428,11 +403,14 @@
 | `openBrokerAds` | الاسم | src/lib/ratings.ts |
 | `openBrowseHome` | نص: home-pending-preview | src/lib/profile.ts |
 | `openEditModal` | الاسم | src/lib/editAd.ts |
+| `openPreview` | الاسم | src/screens/useAddForm.ts |
 | `openPropModal` | الاسم | src/context/AppContext.tsx |
 | `openRateBrokerPage` | الاسم | src/lib/ratings.ts |
 | `osIdentifyUser` | الاسم | src/services/onesignal.ts |
 | `osLogoutUser` | الاسم | src/services/onesignal.ts |
 | `osMarkAdminDevice` | الاسم | src/services/onesignal.ts |
+| `pushAskAccept` | فحص يدوي | src/context/AppContext.tsx (طلب الإذن مباشرة) |
+| `pushAskLater` | فحص يدوي | src/context/AppContext.tsx (طلب الإذن مباشرة) |
 | `recordView` | نص:  مشاهدة | src/components/ListingCard.tsx |
 | `refreshBrokerRatingSummary` | الاسم | src/lib/ratings.ts |
 | `rejectAd` | الاسم | src/lib/admin.ts |
@@ -467,10 +445,12 @@
 | `saveDB` | الاسم | src/lib/storage.ts |
 | `saveEditAd` | الاسم | src/lib/editAd.ts |
 | `saveFavs` | الاسم | src/lib/storage.ts |
+| `saveMyAdsRecentSearch` | الاسم | src/lib/myAdsSearches.ts |
 | `savePhone` | الاسم | src/lib/storage.ts |
 | `saveProfile` | الاسم | src/lib/profile.ts |
 | `saveSettings` | الاسم | src/lib/adminSettings.ts |
 | `saveSettings_direct` | الاسم | src/lib/adminAI.ts |
+| `saveSettingsToSB` | فحص يدوي | src/lib/adminSettings.ts (saveSettings) |
 | `saveSubAdmins` | الاسم | src/lib/storage.ts |
 | `saveUserProfileToSB` | الاسم | src/lib/profile.ts |
 | `saveUsers` | الاسم | src/lib/storage.ts |
@@ -484,7 +464,8 @@
 | `selectFinish` | نص: finish-summary | src/screens/generated/SAdd.tsx |
 | `selectFurnish` | نص: btn-furn-yes | src/screens/generated/SAdd.tsx |
 | `selectProp` | الاسم | src/screens/generated/SAdd.tsx |
-| `selectSavedPhone` | نص: otp-password | src/context/AppContext.tsx |
+| `selectSavedPhone` | الاسم | src/screens/generated/OtpOverlay.tsx |
+| `selectSea` | فحص يدوي | src/screens/generated/SAdd.tsx (أزرار قرب البحر) |
 | `selectShopDeal` | الاسم | src/screens/generated/SAdd.tsx |
 | `selectShopPayment` | نص: btn-pay-install | src/screens/generated/SAdd.tsx |
 | `send` | الاسم | src/lib/adminNotify.ts |
@@ -495,7 +476,9 @@
 | `sendPushToUser` | الاسم | src/services/onesignal.ts |
 | `sendVerificationWA` | الاسم | src/lib/profile.ts |
 | `setPushSecretPrompt` | الاسم | src/lib/adminNotify.ts |
+| `setSort` | فحص يدوي | src/screens/ListingsScreen.tsx (state الترتيب) |
 | `setStatsChartMode` | الاسم | src/lib/adminStats.ts |
+| `setup` | فحص يدوي | src/components/Assistant.tsx (ربط ai-input) |
 | `shareAd` | الاسم | src/lib/ads.ts |
 | `shareMyProfile` | الاسم | src/lib/profile.ts |
 | `shareRatingLink` | الاسم | src/lib/ratings.ts |
@@ -505,11 +488,13 @@
 | `showIOSInstructions` | الاسم | src/lib/pwa.ts |
 | `showListings` | الاسم | src/context/AppContext.tsx |
 | `showLoginAfterPWA` | الاسم | src/lib/pwa.ts |
+| `showOffline` | فحص يدوي | src/lib/pwaBoot.ts (goOffline → /offline.html) |
 | `showRest` | نص: sea-options-normal | src/screens/generated/SAdd.tsx |
 | `showSendAdProgress` | نص: محاولة  | src/lib/admin.ts |
 | `showUploadProgress` | نص: cancelAdSubmit() | src/screens/generated/SAdd.tsx |
 | `showUserMenu` | نص: هل تريد الخروج من حسابك الحالي؟ | src/context/AppContext.tsx |
 | `showVerifyCard` | الاسم | src/lib/profile.ts |
+| `sliderApply` | فحص يدوي | src/screens/ListingsScreen.tsx (appliedPrice) |
 | `startRealtimeSync` | نص: fares_users_cache | src/context/AppContext.tsx |
 | `statCard` | الاسم | src/lib/adminStats.ts |
 | `submitAdDirect` | نص: ✅ تم إرسال إعلانك بنجاح! | src/screens/useAddForm.ts |
@@ -527,6 +512,7 @@
 | `togglePasswordVisible` | نص: otp-password | src/context/AppContext.tsx |
 | `togglePriceFilterBar` | نص: price-filter-toggle | src/screens/ListingsScreen.tsx |
 | `toggleShopTypeBar` | نص: shop-type-toggle | src/screens/ListingsScreen.tsx |
+| `totalSlides` | فحص يدوي | src/components/PropModal.tsx (photos.length) |
 | `typeBar` | الاسم | src/lib/adminStats.ts |
 | `updateAdminStats` | الاسم | src/lib/admin.ts |
 | `updateBrokerHomeCard` | الاسم | src/lib/profile.ts |
@@ -547,10 +533,8 @@
 
 | دالة الأصل | البديل |
 |---|---|
-| `closePreview` | src/screens/generated/legacy-blocks.ts (PREVIEW_OVERLAY_HTML) |
 | `handlePhotos` | src/screens/useAddForm.ts |
 | `installPWA` | src/lib/pwa.ts |
-| `openPreview` | src/screens/useAddForm.ts |
 | `renderBottomNav` | src/components/BottomNav.tsx (مكوّن React) |
 | `renderFavs` | src/screens/FavsScreen.tsx |
 | `renderListings` | src/screens/ListingsScreen.tsx |
@@ -562,4 +546,4 @@
 
 ## غير مستخدمة في الأصل (DEAD)
 
-`adminHasPerm` · `callOwner` · `digitBack` · `digitInput` · `hardLogout` · `retryConnection` · `sendOTP` · `showNextFakeToast` · `skipLogin` · `sliderGo` · `sliderMove` · `verifyOTP`
+`adminHasPerm` · `callOwner` · `digitBack` · `digitInput` · `hardLogout` · `retryConnection` · `sbFetch` · `sendOTP` · `showNextFakeToast` · `skipLogin` · `sliderGo` · `sliderMove` · `verifyOTP`

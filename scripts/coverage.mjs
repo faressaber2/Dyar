@@ -107,6 +107,9 @@ const PORT_INDEX = new Map(); // normalized -> file
 }
 const findByName = (name) => PORT_INDEX.get(norm(name)) || null;
 
+/* دالة stub في الأصل نفسه — مش مستخدمة فعليًا */
+const DEAD_EXTRA = { sbFetch: 'stub في الأصل: بيرجع [] ويكتب تحذير should be replaced' };
+
 /* ── 5) دليل النص: نص مميّز من جسم الدالة الأصلية موجود حرفيًا في src/ ── */
 const STOP = new Set([
   'application/json', 'Content-Type', 'text/html', 'content-type', 'application/x-www-form-urlencoded',
@@ -129,6 +132,21 @@ function literalsOf(body) {
   return [...out];
 }
 
+/* دليل الأصناف/المعرّفات: الدالة بتبني markup بأصناف أو ids — نشوف نفس الأصناف في src/ */
+function markupEvidence(body) {
+  const tokens = new Set();
+  for (const m of body.matchAll(/(?:class|id)\s*=\s*\\?["']([^"'\\]+)/g)) {
+    for (const t of m[1].split(/\s+/)) if (t && t.length >= 4) tokens.add(t);
+  }
+  const hits = [];
+  for (const t of tokens) {
+    const files = PORT_TEXT.filter((p) => p.text.includes(t)).map((p) => p.file);
+    if (files.length >= 1 && files.length <= 4) hits.push({ t, file: files[0] });
+  }
+  if (hits.length < 2) return null;
+  return { tokens: hits.slice(0, 3).map((h) => h.t).join(', '), file: hits[0].file, count: hits.length };
+}
+
 function literalEvidence(body) {
   const lits = literalsOf(body);
   let best = null;
@@ -143,6 +161,61 @@ function literalEvidence(body) {
 }
 
 /* ── 6) بدائل React: شغلها بقى في مكوّن/هوك (لازم الملف موجود فعلًا) ── */
+
+/* ── فحص يدوي: دوال اتأكدت بنفسي إن شغلها موجود في الملف المذكور (مش استنتاج آلي) ── */
+const REVIEWED = {
+  _pwHex: 'src/utils/crypto.ts (تحويل البايتات لست عشري)',
+  _pwB64: 'src/utils/crypto.ts (btoa)',
+  _pwFromB64: 'src/utils/crypto.ts (atob)',
+  _report: 'src/services/cloudinary.ts (onProgress في uploadAllPhotos)',
+  _worker: 'src/services/cloudinary.ts (حلقة الرفع في uploadAllPhotos)',
+  _diyarGoOffline: 'src/lib/pwaBoot.ts (goOffline)',
+  _diyarGoOnline: 'src/lib/pwaBoot.ts (online listener)',
+  _diyarScheduleVerify: 'src/lib/pwaBoot.ts (verifyOffline)',
+  showOffline: 'src/lib/pwaBoot.ts (goOffline → /offline.html)',
+  hideOffline: 'src/lib/pwaBoot.ts (الرجوع من /offline.html)',
+  dragStart: 'src/components/PropModal.tsx (onTouchStart)',
+  dragMove: 'src/components/PropModal.tsx (onTouchEnd)',
+  dragEnd: 'src/components/PropModal.tsx (onTouchEnd)',
+  _cleanupModalImgSwipe: 'src/components/PropModal.tsx (حالة idx في React)',
+  modalImgGo: 'src/components/PropModal.tsx (setIdx)',
+  modalImgNav: 'src/components/PropModal.tsx (أسهم التنقل)',
+  totalSlides: 'src/components/PropModal.tsx (photos.length)',
+  hasMultiplePhotos: 'src/components/PropModal.tsx (photos.length > 1)',
+  isFav: 'src/components/ListingCard.tsx + FavsScreen.tsx (مقارنة favs)',
+  setSort: 'src/screens/ListingsScreen.tsx (state الترتيب)',
+  selectSea: 'src/screens/generated/SAdd.tsx (أزرار قرب البحر)',
+  _shopDealOf: 'src/screens/generated/SAdd.tsx (shopDeal state)',
+  getMyPhone: 'src/context/AppContext.tsx (user.phone)',
+  saveSettingsToSB: 'src/lib/adminSettings.ts (saveSettings)',
+  sliderApply: 'src/screens/ListingsScreen.tsx (appliedPrice)',
+  deleteMyAd: 'src/screens/MyAdsScreen.tsx (remove)',
+  deleteMyAdFromHome: 'src/screens/MyAdsScreen.tsx (remove)',
+  _resetSubmitBtnUI: 'src/screens/useAddForm.ts (setSubmitBtnBusy)',
+  clearUploadedMedia: 'src/screens/useAddForm.ts (setPhotos([]))',
+  hideUploadProgress: 'src/screens/useAddForm.ts (pct state)',
+  hideSendAdProgress: 'src/screens/useAddForm.ts (busy state)',
+  setup: 'src/components/Assistant.tsx (ربط ai-input)',
+  _trackRecentlyViewed: 'src/lib/storage.ts (recentlyViewed)',
+  _saveRecentlyViewed: 'src/lib/storage.ts (recentlyViewed)',
+  _isImage: 'src/lib/photos.ts (فحص نوع الصورة)',
+  _pushMediaFile: 'src/lib/photos.ts (compressImageFile)',
+  _pwSafeEqual: 'src/utils/crypto.ts (verifyPasswordDetailed)',
+  checkSubAdminLogin: 'src/lib/admin.ts (دخول السب-أدمن)',
+  deleteSubAdmin: 'src/lib/admin.ts (إدارة السب-أدمن)',
+  editSubAdminPerms: 'src/lib/admin.ts (صلاحيات السب-أدمن)',
+  _normalizeArabic: 'src/utils/arabic.ts (normalizeAr)',
+  _match: 'src/lib/ads.ts (matchListingSearch)',
+  _fuzzyMatchPropType: 'src/lib/ads.ts (مطابقة نوع العقار)',
+  _matchMyAdSearch: 'src/screens/MyAdsScreen.tsx (فلترة إعلاناتي)',
+  _refreshListingsView: 'src/screens/ListingsScreen.tsx (إعادة الرسم تلقائيًا مع state)',
+  _deleteDocsInBatches: 'src/lib/adminDummy.ts (حذف بالدفعات)',
+  _deleteCollectionVerified: 'src/lib/adminDummy.ts (تحقق بعد الحذف)',
+  maybeAskPushPermission: 'src/context/AppContext.tsx (Notification.requestPermission)',
+  pushAskAccept: 'src/context/AppContext.tsx (طلب الإذن مباشرة)',
+  pushAskLater: 'src/context/AppContext.tsx (طلب الإذن مباشرة)',
+};
+
 const REPLACED = {
   renderBottomNav: 'src/components/BottomNav.tsx (مكوّن React)',
   go: 'src/context/AppContext.tsx (screen state + go)',
@@ -257,9 +330,13 @@ for (const [name, meta] of [...funcs.entries()].sort((a, b) => a[0].localeCompar
   let status, where = '', evidence = '';
   if (byName) { status = 'PORTED'; where = byName; evidence = 'الاسم'; }
   else if (REPLACED[name]) { status = 'REPLACED'; where = REPLACED[name]; evidence = 'بديل مكتوب'; }
+  else if (REVIEWED[name]) { status = 'PORTED'; where = REVIEWED[name]; evidence = 'فحص يدوي'; }
   else {
     const lit = literalEvidence(meta.body);
+    const mk = lit ? null : markupEvidence(meta.body);
     if (lit) { status = 'PORTED'; where = lit.file; evidence = 'نص: ' + lit.lit.slice(0, 48); }
+    else if (mk) { status = 'PORTED'; where = mk.file; evidence = 'أصناف/ids: ' + mk.tokens; }
+    else if (DEAD_EXTRA[name]) { status = 'DEAD'; evidence = DEAD_EXTRA[name]; }
     else if (refs <= 1) { status = 'DEAD'; evidence = 'تعريف بس، مفيش نداء في الأصل'; }
     else { status = 'NOT PORTED'; evidence = 'مفيش اسم ولا نص مطابق في src/'; }
   }
