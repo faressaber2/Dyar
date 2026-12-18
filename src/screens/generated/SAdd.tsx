@@ -136,7 +136,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         <button className="tog-btn" id="btn-land" onClick={(e) => act('selectProp(\'land\')')(e)}><span className="ticon">🌍</span>أرض</button>
         <button className="tog-btn" id="btn-shop" onClick={(e) => act('selectProp(\'shop\')')(e)}><span className="ticon">🏪</span>محل</button>
       </div>
-      <div id="deal-sec" className={`hidden${vis.dealSec ? "" : " hidden"}`}>
+      <div id="deal-sec" className={`${vis.dealSec ? "" : "hidden"}`}>
         <label id="deal-sec-lbl">② نوع المعاملة</label>
         <div className="tog-grid2">
           <button className="tog-btn2" id="btn-sale" onClick={(e) => act('selectDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
@@ -144,7 +144,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
       </div>
       <div id="land-note" className={`info-box${vis.landNote ? "" : " hidden"}`}>🔑 الأراضي — تمليك فقط</div>
-      <div id="shop-deal-sec" className={`hidden${vis.shopDealSec ? "" : " hidden"}`}>
+      <div id="shop-deal-sec" className={`${vis.shopDealSec ? "" : "hidden"}`}>
         <label id="shop-deal-sec-lbl">② نوع المعاملة</label>
         <div className="tog-grid2">
           <button className="tog-btn2" id="btn-shop-sale" onClick={(e) => act('selectShopDeal(\'sale\')')(e)}><span style={{fontSize: '18px'}}>🔑</span>تمليك</button>
@@ -223,7 +223,7 @@ export default function SAdd({ active }: { active?: boolean }) {
       </div>
 
       
-      <div id="apt-sale-extras" className={`hidden${vis.aptSaleExtras ? "" : " hidden"}`}>
+      <div id="apt-sale-extras" className={`${vis.aptSaleExtras ? "" : "hidden"}`}>
         <div style={{background: 'linear-gradient(135deg,#f0f7ff,#e8f4ff)', border: '1px solid #c8e6ff', borderRadius: '16px', padding: '16px', marginBottom: '16px'}}>
           <label style={{color: '#023e8a', marginBottom: '12px', display: 'block'}}>🛋️ الفرش</label>
           <div className="tog-grid2">
@@ -240,7 +240,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
       </div>
 
-      <div id="rest-form" className={`hidden${vis.restForm ? "" : " hidden"}`}>
+      <div id="rest-form" className={`${vis.restForm ? "" : "hidden"}`}>
         <div className="f-group">
           <label id="region-lbl">المنطقة في مطروح</label>
           <select id="region" style={{display: 'none'}}>
