@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core';
 
 const screens = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const PORT = process.env.PORT || '4186';
-const LIVE = "https://dyarapp.vercel.app/";
+const LIVE = process.env.REF_URL || 'https://dyarapp.vercel.app/';
 const LOCAL = `http://localhost:${PORT}/`;
 const FREEZE = `*,*::before,*::after{animation-duration:0s !important;animation-delay:0s !important;transition:none !important;caret-color:transparent !important}`;
 
@@ -32,6 +32,7 @@ async function grab(url, screen, tag) {
   await new Promise((r) => setTimeout(r, 3000));
   await page.addStyleTag({ content: FREEZE });
   const NAV = process.env.NAV_EXPR;
+  if (process.env.ROOT) await page.evaluate((r) => { window.__ROOT_SEL__ = r; }, process.env.ROOT);
   /* لو الشاشة مفتوحة أصلًا منبهدهاش — الأصل فيه race في go('home') بيرسم قسم الإعلانات وهو فاضي
      فيخفيه للأبد، وده مش اللي المستخدم بيشوفه لما يفتح التطبيق. */
   await page.evaluate(([s, expr]) => {
@@ -56,7 +57,8 @@ async function grab(url, screen, tag) {
   await new Promise((r) => setTimeout(r, 500));
 
   const items = await page.evaluate((s) => {
-    const root = document.getElementById('s-' + s) || document.querySelector('.screen.active');
+    const rootSel = window.__ROOT_SEL__ || ('#s-' + s);
+    const root = document.querySelector(rootSel) || document.getElementById('s-' + s) || document.querySelector('.screen.active');
     if (!root) return null;
     const out = [];
     const walk = (el, path) => {
