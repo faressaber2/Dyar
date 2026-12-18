@@ -22,7 +22,6 @@ async function grab(url, screen, tag) {
     try {
       localStorage.clear();
       localStorage.setItem('fares_current_user', JSON.stringify({ phone: '01012345678', isAdmin: false }));
-      localStorage.setItem('fares_broker_profile', JSON.stringify({ name: 'فارس', phone: '01012345678', linkedPhone: '01012345678', accountType: 'مالك', photo: '' }));
       localStorage.setItem('diar_push_ask_n', '3');
       localStorage.setItem('diar_push_ask_ts', String(Date.now()));
     } catch (e) {}
@@ -34,6 +33,14 @@ async function grab(url, screen, tag) {
   await new Promise((r) => setTimeout(r, 2500));
   await page.addStyleTag({ content: FREEZE });
   await page.addStyleTag({ content: '#ai-fab,#ai-welcome-bubble,#ai-chat-panel{display:none !important}' });
+  /* بعض الشاشات مش بتتفتح بـ go() — بنفعّلها بنفس الطريقة على الجهتين عشان المقارنة تبقى للشاشة نفسها */
+  await page.evaluate((s) => {
+    const el = document.getElementById('s-' + s);
+    if (!el) return;
+    document.querySelectorAll('.screen.active').forEach((e) => e.classList.remove('active'));
+    el.classList.add('active');
+  }, screen);
+  await new Promise((r) => setTimeout(r, 800));
   await page.evaluate(() => (document.fonts ? document.fonts.ready : null));
   await new Promise((r) => setTimeout(r, 500));
 

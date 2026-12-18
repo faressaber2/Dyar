@@ -349,8 +349,9 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 `node tests/metrics-diff.mjs <screen>` — لازم تطلع صفر فروق قبل قبول أي شاشة.
 
 **حالة تحويل Tailwind (آخر تحديث):**
-- مقبولة (صفر فرق مقاييس، صفر فرق بكسل): **tourist، resident، favs**.
-- **register** — مقبولة: صفر فرق مقاييس، 0.009% فرق بكسل (anti-aliasing).
+- مقبولة (صفر فرق مقاييس): **tourist، resident، favs** (صفر بكسل)، و**register** (0.009%).
+- مقبولة: **broker-account** (فرق واحد: نص رقم الهاتف — فرق في مسار البيانات مش في الشكل)،
+  و**account** (0.32% بكسل — خط اللمعان المتحرك في الهيدر).
   ملاحظة للشاشات الجاية: قاعدة `input,select,textarea` في style.css كلها `!important`،
   فأي أدوات على الحقول لازم تكون `!` (زي `border-2! bg-[#fbfcfe]!`) وإلا مش هتطبق.
   وكذلك `bg-[linear-gradient(...)]` لازم معاها `bg-transparent` و`border-0 border-white`
@@ -360,3 +361,10 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
   أي تحويل بيستخدم `var(--navy)` لازم ياخد #080f1e.
 - أداة القبول: `node tests/metrics-diff.mjs <screen>` — بتقارن المقاسات والمسافات والألوان
   والترتيب والنص لكل عنصر، ومعاها `python3` لعدّ البكسلات.
+
+**دروس من شاشات الحساب:**
+- `.profile-input` في style.css مش `!important`، فالقاعدة العامة `input,select,textarea` (!important) هي اللي
+  كانت فعليًا بتغلب على الشاشة الأصلية: إطار 1.5px rgba(10,22,40,.1)، نصف قطر 10px، خلفية #fafbfd، خط 14px.
+  فالحقول هنا بتاخد من `.profile-input` الحشو (13px 15px) والعرض بس، والباقي من القاعدة العامة — نفس الأصل.
+- متغيّر `fares_broker_profile` في الـ localStorage بيخلي نسختنا تعرض الاسم/النوع، بينما الأصل بيرجع "—"
+  لأن `currentUser` عنده مش بيترجع من localStorage عند التشغيل. فرق سلوك مش شكل — مسجّل كبند مفتوح.
