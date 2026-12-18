@@ -350,9 +350,11 @@ google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=430,15
 
 **حالة تحويل Tailwind (آخر تحديث):**
 - مقبولة (صفر فرق مقاييس، صفر فرق بكسل): **tourist، resident، favs**.
-- جارية: **register** — متحوّلة بالكامل، باقي 26 فرق مقياس: لون اسم نوع الحساب المختار
-  (`.reg-type-btn.on .reg-type-name`)، `rounded-full` لازم تبقى `rounded-[50%]`،
-  خلفية/ارتفاع `reg-input` (54 مقابل 53)، وفرق 2px في ارتفاع الشاشة.
+- **register** — مقبولة: صفر فرق مقاييس، 0.009% فرق بكسل (anti-aliasing).
+  ملاحظة للشاشات الجاية: قاعدة `input,select,textarea` في style.css كلها `!important`،
+  فأي أدوات على الحقول لازم تكون `!` (زي `border-2! bg-[#fbfcfe]!`) وإلا مش هتطبق.
+  وكذلك `bg-[linear-gradient(...)]` لازم معاها `bg-transparent` و`border-0 border-white`
+  عشان تطابق `background:` و`border:none` الأصليين.
 - **مهم:** المتغيّرات الفعلية بعد بلوك `:root` التاني (سطر 1334): `--navy:#080f1e`،
   `--navy-light:#1a3a6e`، `--navy-mid:#112240` — مش القيم اللي في أول بلوك.
   أي تحويل بيستخدم `var(--navy)` لازم ياخد #080f1e.

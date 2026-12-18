@@ -20,10 +20,13 @@ const STEP_NUM =
 const TYPE_BTN =
   'reg-type-btn px-[10px] py-[20px] rounded-[16px] border-2 border-[#eef1f6] bg-[#fbfcfe] cursor-pointer font-[Cairo,sans-serif] flex flex-col items-center gap-[8px]';
 const TYPE_ICON = 'text-[28px] leading-none';
-const TYPE_NAME = 'text-[13.5px] font-extrabold text-[#5a6a8a]';
+/* الصنف reg-type-name سايب لأن .reg-type-btn.on .reg-type-name بيغيّر اللون لما النوع يتحدد */
+const TYPE_NAME = 'reg-type-name text-[13.5px] font-extrabold';
 
+/* الحقول: style.css فيه قاعدة input,select,textarea بـ !important، فالأدوات لازم تكون !important كمان
+   (نفس اللي كان .reg-input بيعمله) */
 const INPUT =
-  'border-2 border-[#eef1f6] bg-[#fbfcfe] focus:border-[#c9a84c] focus:shadow-[0_0_0_4px_rgba(201,168,76,.15)] focus:bg-[#fffefb]';
+  'border-2! border-[#eef1f6]! bg-[#fbfcfe]! focus:border-[#c9a84c]! focus:shadow-[0_0_0_4px_rgba(201,168,76,.15)]! focus:bg-[#fffefb]!';
 
 export default function SRegister({ active }: { active?: boolean }) {
   const { loadRegisterForm } = useApp();
@@ -81,7 +84,7 @@ export default function SRegister({ active }: { active?: boolean }) {
           <input type="tel" id="reg-phone" className={INPUT} placeholder="010xxxxxxxx" maxLength={11} />
         </div>
 
-        <button className="w-full mt-[10px] p-[18px] border-none rounded-[16px] bg-[linear-gradient(135deg,#1a3a6e,#080f1e)] text-white font-[Cairo,sans-serif] font-extrabold text-[16px] cursor-pointer flex items-center justify-center gap-[10px] shadow-[0_14px_30px_rgba(10,22,40,.28),inset_0_0_0_1px_rgba(201,168,76,.4)]" onClick={(e) => act('saveProfile()')(e)}>
+        <button className="w-full mt-[10px] p-[18px] border-none rounded-[16px] bg-transparent bg-[linear-gradient(135deg,#1a3a6e,#080f1e)] border-0 border-white text-white font-[Cairo,sans-serif] font-extrabold text-[16px] cursor-pointer flex items-center justify-center gap-[10px] shadow-[0_14px_30px_rgba(10,22,40,.28),inset_0_0_0_1px_rgba(201,168,76,.4)]" onClick={(e) => act('saveProfile()')(e)}>
           <span>✅</span>حفظ الحساب والبدء
         </button>
         <button id="reg-logout-btn" className="w-full mt-[12px] p-[14px] rounded-[16px] bg-[#fff3f2] text-[#c0392b] border-[1.5px] border-[#f6c9c4] font-[Cairo,sans-serif] font-extrabold text-[14.5px] cursor-pointer flex items-center justify-center gap-[8px]" onClick={(e) => act('showUserMenu()')(e)} style={{ display: 'none' }}>
