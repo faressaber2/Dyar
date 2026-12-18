@@ -12,3 +12,6 @@ dist
 .gate*.mjs
 .feat*.mjs
 .last*.mjs
+.st1*.mjs
+.icons*.mjs
+.nav*.mjs
