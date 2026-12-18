@@ -36,10 +36,10 @@ export function renderUsersPanel() {
   const holder = el('users-list');
   if (!holder) return;
   if (!users.length) {
-    holder.innerHTML = '<div class="empty-admin">👥 لا يوجد مستخدمون مسجلون بعد</div>';
+    holder.innerHTML = '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">👥 لا يوجد مستخدمون مسجلون بعد</div>';
     return;
   }
-  holder.innerHTML = '<div class="sec-header"><div class="sec-header-title">👥 المستخدمون <span class="sec-badge sec-badge-green">' + users.length + '</span></div></div>' +
+  holder.innerHTML = '<div class="flex items-center justify-between mb-[14px] py-[4px]"><div class="text-[15px] font-black text-[#1a2744] flex items-center gap-[8px]">👥 المستخدمون <span class="px-[12px] py-[4px] rounded-[50px] text-[12px] font-extrabold bg-[#dcfce7] text-[#166534]">' + users.length + '</span></div></div>' +
     users.map((u: any, idx: number) => {
       const isBlocked = !!u.blocked;
       const isSubAdmin = !!u.isSubAdmin;
@@ -51,16 +51,16 @@ export function renderUsersPanel() {
         : '—';
       const passId = 'upass-' + idx;
       const adminBadge = isSubAdmin ? '<span style="background:linear-gradient(135deg,#c9a84c,#e8d08a);color:#0a1628;font-size:10px;font-weight:800;padding:2px 8px;border-radius:50px;margin-right:6px">👑 أدمن فرعي</span>' : '';
-      return '<div class="user-row" style="flex-wrap:wrap;gap:8px">' +
+      return '<div class="bg-white rounded-[14px] p-[14px] mb-[10px] border-2 border-[#e8f0f8] flex items-center gap-[12px] shadow-[0_2px_8px_rgba(0,0,0,.04)]" style="flex-wrap:wrap;gap:8px">' +
         '<div style="display:flex;align-items:center;gap:10px;width:100%">' +
-          '<div class="user-avatar">' + (isBlocked ? '🚫' : (isSubAdmin ? '👑' : '👤')) + '</div>' +
-          '<div class="user-info" style="flex:1">' +
-            '<div class="user-name">' + escapeHTML(u.phone) + adminBadge + '</div>' +
-            '<div class="user-phone">انضم: ' + fmtJoinDate(u.joinedAt) + '</div>' +
-            '<div class="user-phone" style="margin-top:2px">📋 ' + myAds + ' منشور · ⏳ ' + myPending + ' انتظار</div>' +
-            '<div class="user-status ' + (isBlocked ? 'blocked' : 'active') + '">' + (isBlocked ? '🚫 محظور' : '✅ نشط') + '</div>' +
+          '<div class="w-[44px] h-[44px] rounded-full bg-[linear-gradient(135deg,#e0f0ff,#c8e6ff)] flex items-center justify-center text-[20px] shrink-0">' + (isBlocked ? '🚫' : (isSubAdmin ? '👑' : '👤')) + '</div>' +
+          '<div class="flex-1" style="flex:1">' +
+            '<div class="text-[14px] font-extrabold text-[#1a2744]">' + escapeHTML(u.phone) + adminBadge + '</div>' +
+            '<div class="text-[11px] text-[#3d4a5c] mt-[2px]">انضم: ' + fmtJoinDate(u.joinedAt) + '</div>' +
+            '<div class="text-[11px] text-[#3d4a5c] mt-[2px]" style="margin-top:2px">📋 ' + myAds + ' منشور · ⏳ ' + myPending + ' انتظار</div>' +
+            '<div class="text-[11px] font-bold mt-[3px] ' + (isBlocked ? 'text-[#dc2626]' : 'text-[#0a7a4a]') + '">' + (isBlocked ? '🚫 محظور' : '✅ نشط') + '</div>' +
           '</div>' +
-          '<button class="btn-block ' + (isBlocked ? 'unblock' : 'block') + '" onclick="toggleBlockUser(\'' + escapeHTML(u.phone) + '\')">' + (isBlocked ? '✅ رفع حظر' : '🚫 حظر') + '</button>' +
+          '<button class="px-[14px] py-[9px] rounded-[10px] border-0 font-[Cairo,sans-serif] font-bold text-[12px] cursor-pointer ' + (isBlocked ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fee2e2] text-[#dc2626]') + '" onclick="toggleBlockUser(\'' + escapeHTML(u.phone) + '\')">' + (isBlocked ? '✅ رفع حظر' : '🚫 حظر') + '</button>' +
         '</div>' +
         '<div style="width:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' +
           '<button onclick="adminGrantFullAdmin(\'' + escapeHTML(u.phone) + '\')" style="background:' + (isSubAdmin ? 'linear-gradient(135deg,#dc2626,#b91c1c)' : 'linear-gradient(135deg,#c9a84c,#e8d08a)') + ';color:' + (isSubAdmin ? 'white' : '#0a1628') + ';border:none;border-radius:10px;padding:7px 12px;font-family:Cairo,sans-serif;font-weight:800;font-size:11px;cursor:pointer;flex:1">' + (isSubAdmin ? '❌ سحب صلاحيات الأدمن' : '👑 منح صلاحيات الأدمن الكاملة') + '</button>' +

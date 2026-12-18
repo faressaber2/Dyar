@@ -574,3 +574,8 @@ REF_URL="http://localhost:4301/index.html" PORT=4271 node tests/metrics-diff.mjs
    بتشكّله بس، كمان أي قاعدة بنائية بتستهدفه (content-visibility، will-change، transform، grid).
 3. المرجع ref2 بيشتغل على 4301: `python3 -m http.server 4301 --directory ref2`، والتبديل بين
    التبويبات فيه بيشتغل بالكليك العادي (JS الأصل شغال)، فـ NAV_EXPR واحد يشتغل على الطرفين.
+
+**تبويب المستخدمون (p4):** اتحوّل (user-row/avatar/info/name/phone/status/btn-block + هيدر القسم + empty).
+اتحقق بحالتين على الطرفين: الحالة الفاضية (صفر فروق) وحالة مستخدمين مزروعين
+(`fares_users_cache` + نداء `renderUsersPanel()` جوه NAV_EXPR بعد الكتابة في الكاش —
+الأصل بيفرّغ الكاش بتاع المستخدمين لو قراءة فايربيس رجعت فاضية، فإعادة الكتابة قبل النداء هي الطريقة الوحيدة).
