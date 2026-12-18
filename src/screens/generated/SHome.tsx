@@ -124,12 +124,12 @@ export default function SHome({ active }: { active?: boolean }) {
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px', marginBottom: '10px'}}>
           <div onClick={(e) => act('go(\'myads\')')(e)} style={{background: 'linear-gradient(145deg,#5b21b6,#7c3aed)', borderRadius: '15px', padding: '17px 10px', cursor: 'pointer', textAlign: 'center', color: 'white', transition: 'all .2s', boxShadow: '0 8px 20px rgba(109,40,217,.32)', position: 'relative'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 24px rgba(109,40,217,.4)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 20px rgba(109,40,217,.32)'; }}>
             <div id="owner-badge" style={{display: 'none', position: 'absolute', top: '-6px', right: '-6px', background: '#ef4444', color: 'white', borderRadius: '50%', minWidth: '22px', height: '22px', fontSize: '11px', fontWeight: '800', alignItems: 'center', justifyContent: 'center', border: '2px solid white', padding: '0 4px'}}></div>
-            <div style={{marginBottom: '7px', display: 'flex', justifyContent: 'center'}}><svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg></div>
+            <div style={{marginBottom: '7px', display: 'flex', justifyContent: 'center', fontSize: '26px', lineHeight: 1}}>📋</div>
             <div style={{fontSize: '14px', fontWeight: '900'}}>إعلاناتي</div>
             <div style={{fontSize: '10px', opacity: '.8', marginTop: '3px'}} id="owner-myads-sub"></div>
           </div>
           <div onClick={(e) => act('go(\'add\')')(e)} style={{background: 'linear-gradient(145deg,#023e8a,#0077b6)', borderRadius: '15px', padding: '17px 10px', cursor: 'pointer', textAlign: 'center', color: 'white', transition: 'all .2s', boxShadow: '0 8px 20px rgba(2,62,138,.32)'}} onMouseOver={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 24px rgba(2,62,138,.4)'; }} onMouseOut={(e) => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 20px rgba(2,62,138,.32)'; }}>
-            <div style={{marginBottom: '7px', display: 'flex', justifyContent: 'center'}}><svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg></div>
+            <div style={{marginBottom: '7px', display: 'flex', justifyContent: 'center', fontSize: '26px', lineHeight: 1}}>➕</div>
             <div style={{fontSize: '14px', fontWeight: '900'}}>أضف عقار</div>
           </div>
         </div>
@@ -166,7 +166,7 @@ export default function SHome({ active }: { active?: boolean }) {
             <div style={{flex: '1'}}>
               <div style={{fontSize: '13.5px', fontWeight: '900', color: '#fff', marginBottom: '3px', letterSpacing: '.2px'}}>وثّق حسابك الآن</div>
               <div style={{display: 'flex', alignItems: 'center', gap: '5px'}}>
-                <svg width={10} height={10} viewBox="0 0 24 24" fill="#c9a84c"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" /></svg>
+                <span style={{fontSize: '12px', lineHeight: 1}}>🏅</span>
                 <span style={{fontSize: '11px', color: 'rgba(201,168,76,.9)', fontWeight: '700'}}>احصل على شارة التوثيق الذهبية</span>
               </div>
             </div>
@@ -223,7 +223,7 @@ export default function SHome({ active }: { active?: boolean }) {
 
           <div style={{fontSize: '20px', fontWeight: '900', color: '#fff', letterSpacing: '.3px', fontFamily: '\'Cairo\',sans-serif'}}>توثيق الحساب</div>
           <div style={{marginTop: '6px', display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(201,168,76,.15)', border: '1px solid rgba(201,168,76,.3)', borderRadius: '50px', padding: '4px 12px'}}>
-            <svg width={12} height={12} viewBox="0 0 24 24" fill="#c9a84c"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" /></svg>
+            <span style={{fontSize: '13px', lineHeight: 1}}>🏅</span>
             <span style={{fontSize: '11px', color: '#c9a84c', fontWeight: '700', fontFamily: '\'Cairo\',sans-serif'}}>حساب موثّق ✓</span>
           </div>
         </div>
@@ -250,14 +250,14 @@ export default function SHome({ active }: { active?: boolean }) {
           <div style={{marginBottom: '16px'}}>
             <div style={{fontSize: '11px', color: '#3d4a5c', fontWeight: '700', marginBottom: '7px', display: 'flex', alignItems: 'center', gap: '5px'}}>
               <div style={{width: '18px', height: '18px', borderRadius: '50%', background: '#0a1628', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0'}}>
-                <svg width={10} height={10} viewBox="0 0 24 24" fill="#c9a84c"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" /></svg>
+                <span style={{fontSize: '11px', lineHeight: 1}}>📞</span>
               </div>
               رقم الدفع
             </div>
             <div style={{background: '#f8f6f1', border: '1.5px solid #e8e2d4', borderRadius: '14px', padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'ltr'}}>
               <span id="vc-number" style={{fontSize: '18px', fontWeight: '900', color: '#0a1628', letterSpacing: '2.5px', fontFamily: 'monospace'}}>01005581620</span>
               <button onClick={(e) => act('copyVerifyNum()')(e)} style={{background: 'linear-gradient(135deg,#0a1628,#14243f)', color: '#c9a84c', border: 'none', padding: '7px 13px', borderRadius: '10px', fontFamily: '\'Cairo\',sans-serif', fontWeight: '800', fontSize: '11px', cursor: 'pointer', flexShrink: '0', display: 'flex', alignItems: 'center', gap: '5px', transition: 'opacity .2s'}} onMouseOver={(e) => { e.currentTarget.style.opacity = '.85'; }} onMouseOut={(e) => { e.currentTarget.style.opacity = '1'; }}>
-                <svg width={12} height={12} viewBox="0 0 24 24" fill="#c9a84c"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" /></svg>
+                <span style={{fontSize: '13px', lineHeight: 1}}>📋</span>
                 نسخ
               </button>
             </div>

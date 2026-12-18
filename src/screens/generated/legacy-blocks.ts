@@ -19,7 +19,7 @@ export const VERIFY_CARD_HTML = `    <div id="verify-card-overlay" style="displa
 
           <div style="font-size:20px;font-weight:900;color:#fff;letter-spacing:.3px;font-family:'Cairo',sans-serif">توثيق الحساب</div>
           <div style="margin-top:6px;display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);border-radius:50px;padding:4px 12px">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="#c9a84c"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+            <span style="font-size:12px;line-height:1">🏅</span>
             <span style="font-size:11px;color:#c9a84c;font-weight:700;font-family:'Cairo',sans-serif">حساب موثّق ✓</span>
           </div>
         </div>
@@ -46,14 +46,14 @@ export const VERIFY_CARD_HTML = `    <div id="verify-card-overlay" style="displa
           <div style="margin-bottom:16px">
             <div style="font-size:11px;color:#3d4a5c;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:5px">
               <div style="width:18px;height:18px;border-radius:50%;background:#0a1628;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="#c9a84c"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span style="font-size:11px;line-height:1">📞</span>
               </div>
               رقم الدفع
             </div>
             <div style="background:#f8f6f1;border:1.5px solid #e8e2d4;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;direction:ltr">
               <span id="vc-number" style="font-size:18px;font-weight:900;color:#0a1628;letter-spacing:2.5px;font-family:monospace">01005581620</span>
               <button onclick="copyVerifyNum()" style="background:linear-gradient(135deg,#0a1628,#14243f);color:#c9a84c;border:none;padding:7px 13px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:800;font-size:11px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;gap:5px;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#c9a84c"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                <span style="font-size:13px;line-height:1">📋</span>
                 نسخ
               </button>
             </div>

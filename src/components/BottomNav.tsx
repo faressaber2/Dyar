@@ -10,7 +10,7 @@ export default function BottomNav() {
     ? [
         { id: 'admin-panel', icon: '🛠️', label: 'لوحة التحكم' },
         { id: 'tourist', icon: '⛱️', label: 'مصيف' },
-        { id: 'resident', icon: '🔑', label: 'تمليك' },
+        { id: 'resident', icon: '🏡', label: 'تمليك' },
         { id: 'favs', icon: '❤️', label: 'المفضلة' },
         { id: 'account', icon: '👤', label: 'حسابي' },
       ]
@@ -25,7 +25,7 @@ export default function BottomNav() {
     : [
         { id: 'home', icon: '🏠', label: 'الرئيسية' },
         { id: 'tourist', icon: '⛱️', label: 'مصيف' },
-        { id: 'resident', icon: '🔑', label: 'تمليك' },
+        { id: 'resident', icon: '🏡', label: 'تمليك' },
         { id: 'favs', icon: '❤️', label: 'المفضلة' },
         { id: 'account', icon: '👤', label: 'حسابي' },
       ];
