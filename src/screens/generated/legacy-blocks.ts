@@ -193,23 +193,23 @@ export const ADMIN_OVERLAY_HTML = `<div class="admin-overlay hidden" id="admin-o
   <div class="admin-box">
 
     <!-- Sticky header -->
-    <div class="admin-header">
-      <div class="admin-header-top">
-        <div class="admin-logo-txt">⚙️ لوحة التحكم <span class="admin-logo-badge">فارس</span></div>
+    <div class="bg-[linear-gradient(150deg,#060e1c_0%,#0a1628_45%,#123258_85%,#0d3a6e_100%)] text-white pt-[calc(20px_+_env(safe-area-inset-top,0px))] px-[16px] pb-[16px] relative z-10 shadow-[0_6px_28px_rgba(0,0,0,.4)] border-b border-b-[rgba(201,168,76,.25)] overflow-hidden before:content-[''] before:absolute before:-top-[60px] before:-right-[40px] before:w-[180px] before:h-[180px] before:bg-[radial-gradient(circle,rgba(201,168,76,.16)_0%,transparent_70%)] before:pointer-events-none after:content-[''] after:absolute after:-bottom-[80px] after:-left-[40px] after:w-[200px] after:h-[200px] after:bg-[radial-gradient(circle,rgba(0,119,182,.22)_0%,transparent_70%)] after:pointer-events-none">
+      <div class="flex items-center justify-between mb-[14px] relative z-[2]">
+        <div class="text-[17px] font-black flex items-center gap-[8px] tracking-[.2px]">⚙️ لوحة التحكم <span class="bg-[linear-gradient(135deg,rgba(201,168,76,.28),rgba(232,208,138,.16))] border border-[rgba(201,168,76,.4)] rounded-[10px] px-[11px] py-[4px] text-[11.5px] font-extrabold text-[#e8d08a]">فارس</span></div>
         <div style="display:flex;align-items:center;gap:6px">
           <button onclick="switchAdminTab('adminai', document.querySelector('.atab[onclick*=adminai]'))" style="background:linear-gradient(135deg,#c9a84c,#e8d08a);border:1px solid rgba(255,255,255,.3);color:#0a1628;border-radius:20px;padding:7px 13px;font-family:'Cairo',sans-serif;font-weight:800;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 4px 14px rgba(201,168,76,.4)">🤖 مساعد AI</button>
           <button onclick="adminLogout()" style="background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.5);color:#ff8a8a;border-radius:20px;padding:7px 13px;font-family:'Cairo',sans-serif;font-weight:800;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px">🚪 خروج</button>
         </div>
       </div>
-      <div class="admin-stats-row" id="admin-stats-row">
-        <div class="admin-stat"><div class="admin-stat-num" id="stat-pending">0</div><div class="admin-stat-lbl">قيد المراجعة</div></div>
-        <div class="admin-stat"><div class="admin-stat-num" id="stat-approved">0</div><div class="admin-stat-lbl">منشور</div></div>
-        <div class="admin-stat"><div class="admin-stat-num" id="stat-featured">0</div><div class="admin-stat-lbl">مميز ⭐</div></div>
-        <div class="admin-stat"><div class="admin-stat-num" id="stat-users">0</div><div class="admin-stat-lbl">مستخدم</div></div>
-        <div class="admin-stat"><div class="admin-stat-num" id="stat-verified">0</div><div class="admin-stat-lbl">موثّق 🏅</div></div>
-        <div class="admin-stat"><div class="admin-stat-num" id="stat-avgprice">0</div><div class="admin-stat-lbl">متوسط سعر</div></div>
-        <div class="admin-stat stat-revenue"><div class="admin-stat-num" id="stat-revenue">0</div><div class="admin-stat-lbl">دخل تقديري 💰</div></div>
-        <div class="admin-stat stat-revenue"><div class="admin-stat-num" id="stat-marketvalue">0</div><div class="admin-stat-lbl">قيمة السوق 🏘️</div></div>
+      <div class="grid grid-cols-[repeat(8,1fr)] gap-[6px] overflow-x-auto [scrollbar-width:none]" id="admin-stats-row">
+        <div class="bg-[rgba(255,255,255,.10)]! border border-[rgba(255,255,255,.14)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[13px]! font-black leading-[1.2] text-white" id="stat-pending">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">قيد المراجعة</div></div>
+        <div class="bg-[rgba(255,255,255,.10)]! border border-[rgba(255,255,255,.14)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[13px]! font-black leading-[1.2] text-white" id="stat-approved">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">منشور</div></div>
+        <div class="bg-[rgba(255,255,255,.10)]! border border-[rgba(255,255,255,.14)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[13px]! font-black leading-[1.2] text-white" id="stat-featured">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">مميز ⭐</div></div>
+        <div class="bg-[rgba(255,255,255,.10)]! border border-[rgba(255,255,255,.14)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[13px]! font-black leading-[1.2] text-white" id="stat-users">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">مستخدم</div></div>
+        <div class="bg-[rgba(255,255,255,.10)]! border border-[rgba(255,255,255,.14)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[13px]! font-black leading-[1.2] text-white" id="stat-verified">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">موثّق 🏅</div></div>
+        <div class="bg-[rgba(255,255,255,.10)]! border border-[rgba(255,255,255,.14)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[13px]! font-black leading-[1.2] text-white" id="stat-avgprice">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">متوسط سعر</div></div>
+        <div class="bg-[rgba(201,168,76,.18)]! border border-[rgba(201,168,76,.35)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[11px]! font-black leading-[1.2] text-[#fbbf24]" id="stat-revenue">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">دخل تقديري 💰</div></div>
+        <div class="bg-[rgba(201,168,76,.18)]! border border-[rgba(201,168,76,.35)]! rounded-[10px]! px-[4px] py-[8px] text-center min-w-[68px] transition-[background] duration-200"><div class="text-[11px]! font-black leading-[1.2] text-[#fbbf24]" id="stat-marketvalue">0</div><div class="text-[9px] opacity-70 mt-[2px] font-semibold">قيمة السوق 🏘️</div></div>
       </div>
     </div>
 

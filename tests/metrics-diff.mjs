@@ -44,7 +44,7 @@ async function grab(url, screen, tag) {
   }, [screen, NAV || '']);
   await new Promise((r) => setTimeout(r, 2500));
   await page.addStyleTag({ content: FREEZE });
-  await page.addStyleTag({ content: '#ai-fab,#ai-welcome-bubble,#ai-chat-panel{display:none !important}' });
+  await page.addStyleTag({ content: '#ai-fab,#ai-welcome-bubble,#ai-chat-panel,#otp-overlay,[id^="native-splash"]{display:none !important}' });
   /* بعض الشاشات مش بتتفتح بـ go() — بنفعّلها بنفس الطريقة على الجهتين عشان المقارنة تبقى للشاشة نفسها */
   await page.evaluate((s) => {
     const el = document.getElementById('s-' + s);
