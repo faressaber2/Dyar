@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { escapeHTML, getMyAds, PROP_ICON, PROP_LABEL } from '../lib/ads';
+import { escapeHTML, getMyAds, matchMyAdSearch, PROP_ICON, PROP_LABEL } from '../lib/ads';
 import { deleteAdFromSB, saveDB, loadDB, saveAdToSB } from '../lib/storage';
 import { openEditModal, requestFeaturedFromMyAds } from '../lib/editAd';
 import { clearMyAdsRecentSearches, getMyAdsRecentSearches, saveMyAdsRecentSearch } from '../lib/myAdsSearches';
@@ -27,12 +27,8 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
     ...mine.pending.map((a) => Object.assign({}, a, { _status: 'pending' })),
     ...mine.approved.map((a) => Object.assign({}, a, { _status: 'approved' })),
   ];
-  const filtered = q
-    ? all.filter((a) => {
-        const hay = [a.adCode, a.id, a.region, a.subRegion, a.compoundName, PROP_LABEL[a.propType || ''], a.price].join(' ').toLowerCase();
-        return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.indexOf(w) !== -1);
-      })
-    : all;
+  /* نفس _matchMyAdSearch في الأصل: تطابق مطبّع + مرادفات نوع العقار بأخطائها الإملائية */
+  const filtered = q ? all.filter((a) => matchMyAdSearch(a, q)) : all;
 
   async function remove(id: string, source: 'pending' | 'approved') {
     const ok = await confirm({

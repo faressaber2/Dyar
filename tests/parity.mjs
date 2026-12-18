@@ -46,6 +46,7 @@ export * from '../src/lib/pure/price';
 export * from '../src/lib/pure/labels';
 export * from '../src/lib/pure/adDoc';
 export * from '../src/lib/pure/adMsg';
+export * from '../src/lib/ads';
 `);
   const out = path.join(ROOT, 'tests/.port-bundle.mjs');
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent' });
@@ -165,12 +166,50 @@ function testAdMsg(port) {
   })));
 }
 
+
+/* ════════════ بحث إعلاناتي: المرادفات والأخطاء الإملائية ════════════ */
+function testSearch(port) {
+  const syn = APP.match(/var _MYADS_TYPE_SYNONYMS = \{[\s\S]*?\n\};/);
+  const src = [
+    grabFunction(APP, '_normalizeArabic'),
+    grabFunction(APP, '_levenshtein'),
+    syn ? syn[0] : '',
+    grabFunction(APP, '_fuzzyMatchPropType'),
+    grabFunction(APP, '_matchMyAdSearch'),
+  ].join('\n');
+  const ctx = vm.createContext({ console });
+  vm.runInContext(src + ';this.__m = _matchMyAdSearch; this.__f = _fuzzyMatchPropType;', ctx);
+  const origM = ctx.__m, origF = ctx.__f;
+
+  const ads = [
+    { propType: 'apt', adCode: 'MT-105', region: 'مدينة مطروح', compoundName: '' },
+    { propType: 'house', adCode: 'MT-2', region: 'الحمام', compoundName: '' },
+    { propType: 'chalet', adCode: 'MT-9', region: 'سيدي عبد الرحمن', compoundName: 'كوستيلا' },
+    { propType: 'land', adCode: 'MT-30', region: 'الضبعة', compoundName: '' },
+    { propType: 'shop', adCode: 'MT-77', region: 'مدينة مطروح', compoundName: '' },
+  ];
+  const queries = ['شقتين', 'شقه', 'فيلا', 'شاله', 'ارض', 'محل', '105', 'أرض في الضبعة', 'كوستيلا', 'حاجه مش موجوده', 'بيت', 'دوبلكس'];
+  const cases = [];
+  for (const ad of ads) for (const q of queries) {
+    cases.push({ input: ad.propType + ' ← ' + q, expected: String(origM(ad, q)), actual: String(port.matchMyAdSearch(ad, q)) });
+  }
+  check('بحث إعلاناتي (مرادفات + إملاء)', cases);
+
+  const words = ['شقتين', 'شقه', 'فيلا', 'فله', 'شاله', 'دوبلكس', 'ارض', 'محلات', 'حاجه', 'بيت'];
+  check('تخمين نوع العقار من الكلمة', words.map((w) => ({
+    input: w,
+    expected: String(origF(w)),
+    actual: String(port.fuzzyMatchPropType(w)),
+  })));
+}
+
 /* ════════════ التشغيل ════════════ */
 const port = await loadPort();
 testPrice(port);
 testLabels(port);
 testAdDoc(port);
 testAdMsg(port);
+testSearch(port);
 
 let failed = 0;
 console.log('\n═══ الاختبارات التفاضلية: المنقول مقابل app.js ═══\n');

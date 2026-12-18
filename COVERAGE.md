@@ -165,7 +165,7 @@
 | `_finishScreenSwitch` | نص: header-tap | src/components/Header.tsx |
 | `_fmtJoinDate` | الاسم | src/lib/adminUsers.ts |
 | `_forceUnlockScroll` | الاسم | src/lib/admin.ts |
-| `_fuzzyMatchPropType` | فحص يدوي | src/lib/ads.ts (مطابقة نوع العقار) |
+| `_fuzzyMatchPropType` | الاسم | src/lib/ads.ts |
 | `_getAdaptiveConcurrency` | الاسم | src/services/cloudinary.ts |
 | `_getAdminToken` | الاسم | src/lib/storage.ts |
 | `_getFirstAllowedTab` | نص: brokers_manage | src/lib/admin.ts |
@@ -183,7 +183,7 @@
 | `_lockScroll` | الاسم | src/lib/dom.ts |
 | `_match` | فحص يدوي | src/lib/ads.ts (matchListingSearch) |
 | `_matchListingSearch` | الاسم | src/lib/ads.ts |
-| `_matchMyAdSearch` | فحص يدوي | src/screens/MyAdsScreen.tsx (فلترة إعلاناتي) |
+| `_matchMyAdSearch` | الاسم | src/lib/ads.ts |
 | `_mintSubAdminToken` | الاسم | src/lib/admin.ts |
 | `_modalGoTo` | نص: modal-slides-track | src/components/PropModal.tsx |
 | `_modalKeyNavHandler` | نص: التالي | src/components/PropModal.tsx |
@@ -552,7 +552,7 @@
 
 | الفئة | الإجمالي | ناقص |
 |---|---|---|
-| نصوص عربية | 1316 | 208 |
+| نصوص عربية | 1316 | 194 |
 | أصناف CSS | 615 | 23 (+ 148 يتيمة، 1 مُختلقة) |
 | معرّفات DOM | 392 | 31 |
 | مفاتيح التخزين | 22 | 5 |
@@ -564,7 +564,7 @@
 
 ## 1) النصوص العربية في الواجهة
 
-الإجمالي: **1316** — موجود في النسخة الجديدة: 1108 — ناقص: **208** (نص واجهة: **124** · قطعة HTML: 73 · استدعاء كود: 0 · سطر تشخيص: 11)
+الإجمالي: **1316** — موجود في النسخة الجديدة: 1122 — ناقص: **194** (نص واجهة: **110** · قطعة HTML: 73 · استدعاء كود: 0 · سطر تشخيص: 11)
 
 > قطعة HTML معناها إن النص جزء من markup مبني في الأصل، ومقارنته بتتم بالـ classes والـ ids (بند 2 و3). سطر التشخيص رسالة console مش نص للمستخدم.
 
@@ -627,20 +627,6 @@
 | للأسف لم يتم قبول إعلانك على موقع *ديار* حالياً.  يمكنك التواصل معنا لمعرفة السبب أو إعادة المحاولة بعد التعديل. | app.js |
 | إعلان قيد المراجعة | app.js |
 | أرض في كذا | app.js |
-| ارض | app.js |
-| شقه | app.js |
-| شقتين | app.js |
-| منزل | app.js |
-| فيلا | app.js |
-| فيله | app.js |
-| شاله | app.js |
-| شالية | app.js |
-| شليه | app.js |
-| اراضي | app.js |
-| ارضي | app.js |
-| قطعه ارض | app.js |
-| قطعة ارض | app.js |
-| دكان | app.js |
 | ج.م فودافون كاش* رجاء تمييز الإعلان بالإطار الذهبي ⭐🙏 | app.js |
 | 🎉 مرحباً بعودتك! | app.js |
 | ❌ كلمتا المرور غير متطابقتان | app.js |

@@ -35,8 +35,63 @@ export function areAreasSimilar(a?: string, b?: string): boolean {
   return dist <= 2;
 }
 
+
+/* ── قاموس مرادفات/أخطاء إملائية شائعة لأنواع العقارات — نفس _MYADS_TYPE_SYNONYMS في app.js ──
+   المفتاح: propType الفعلي. القيمة: كل الصيغ التي قد يكتبها المستخدم. */
+export const MYADS_TYPE_SYNONYMS: Record<string, string[]> = {
+  apt: ['شقه', 'شقق', 'شقة', 'apartment', 'شقتين'],
+  house: ['بيت', 'بيوت', 'منزل', 'فيلا', 'فله', 'فيله', 'house', 'دوبلكس'],
+  chalet: ['شاليه', 'شاليهات', 'شاله', 'شالية', 'شليه', 'chalet'],
+  land: ['ارض', 'اراضي', 'ارضي', 'قطعه ارض', 'قطعة ارض', 'land'],
+  shop: ['محل', 'محلات', 'دكان', 'مول', 'shop'],
+};
+
+/* نفس _fuzzyMatchPropType: أقرب نوع عقار للكلمة (مسافة تحرير ≤1 للكلمات القصيرة، ≤2 للطويلة) */
+export function fuzzyMatchPropType(normalizedWord: string): string | null {
+  if (!normalizedWord || normalizedWord.length < 2) return null;
+  let bestType: string | null = null;
+  let bestDist = Infinity;
+  Object.keys(MYADS_TYPE_SYNONYMS).forEach((type) => {
+    MYADS_TYPE_SYNONYMS[type].forEach((syn) => {
+      const normSyn = normalizeAr(syn);
+      const maxAllowed = normSyn.length <= 3 ? 1 : 2;
+      const dist = levenshtein(normalizedWord, normSyn);
+      if (dist <= maxAllowed && dist < bestDist) { bestDist = dist; bestType = type; }
+    });
+  });
+  return bestType;
+}
+
+/* نفس _matchMyAdSearch في app.js */
+export function matchMyAdSearch(a: Ad, q: string): boolean {
+  if (!q) return true;
+  const pl: Record<string, string> = { apt: 'شقة', house: 'بيت', chalet: 'شاليه', land: 'أرض', shop: 'محل' };
+  const typeLabel = pl[a.propType || ''] || 'عقار';
+  const normQ = normalizeAr(q);
+
+  /* تطابق مباشر (مطبّع) على الكود والنوع والمنطقة والكومباوند */
+  const haystack = normalizeAr([
+    a.adCode || '',
+    typeLabel,
+    a.region || '',
+    a.compoundName || '',
+    typeLabel + ' في ' + (a.region || ''),
+  ].join(' '));
+  if (haystack.indexOf(normQ) !== -1) return true;
+
+  /* تطابق متسامح مع الأخطاء الإملائية: كل كلمة في البحث تُقارن بمرادفات نوع العقار */
+  const queryWords = normQ.split(' ').filter(Boolean);
+  for (const w of queryWords) {
+    const matchedType = fuzzyMatchPropType(w);
+    if (matchedType && matchedType === a.propType) return true;
+  }
+  return false;
+}
+
 export function matchListingSearch(a: Ad, q: string): boolean {
   if (!q) return true;
+  /* نفس الأصل: الأول بحث إعلاناتي المتسامح، وبعده البحث بالكلمات في كل الحقول */
+  if (matchMyAdSearch(a, q)) return true;
   const nq = normalizeAr(q);
   const hay = normalizeAr([
     a.subRegion || '', a.region || '', a.compoundName || '', a.desc || '', a.finishVal || '',
