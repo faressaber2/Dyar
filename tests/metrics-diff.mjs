@@ -90,27 +90,34 @@ for (const s of screens) {
     const L = await grab(LIVE, s, 'live');
     const P = await grab(LOCAL, s, 'port');
     if (!L || !P) { report[s] = { error: 'screen missing', live: !!L, port: !!P }; continue; }
+    /* مطابقة بالمسار مش بالاندكس — أول ما عدد العناصر يختلف، الاندكس بيزحزح كل حاجة بعده */
+    const lm = new Map(L.map((x) => [x.path, x]));
+    const pm = new Map(P.map((x) => [x.path, x]));
     const diffs = [];
-    const visibleDiffs = [];
-    const n = Math.max(L.length, P.length);
-    for (let i = 0; i < n; i++) {
-      const a = L[i], b = P[i];
-      if (!a) { diffs.push({ i, kind: 'extra-in-port', tag: b.tag, path: b.path }); continue; }
-      if (!b) { diffs.push({ i, kind: 'missing-in-port', tag: a.tag, path: a.path }); continue; }
-      if (a.tag !== b.tag) { diffs.push({ i, kind: 'tag-order', live: a.tag, port: b.tag, path: a.path }); continue; }
+    const missingInPort = [];
+    const extraInPort = [];
+    for (const [path, a] of lm) {
+      const b = pm.get(path);
+      if (!b) { missingInPort.push({ path, tag: a.tag }); continue; }
+      if (a.tag !== b.tag) { diffs.push({ path, kind: 'tag', live: a.tag, port: b.tag, hidden: a.hidden && b.hidden }); continue; }
       for (const k of ['x', 'y', 'w', 'h', 'fs', 'fw', 'lh', 'ls', 'color', 'bg', 'bgi', 'br', 'bd', 'disp', 'ta', 'mt', 'mb', 'ml', 'mr', 'pt', 'pr', 'pb', 'pl']) {
-        /* المقاسات بأرقام: بنسمح بفرق 0.05px (ضوضاء تقريب) — الباقي مقارنة نصية */
         if (typeof a[k] === 'number' && typeof b[k] === 'number') {
-          if (Math.abs(a[k] - b[k]) > 0.05) diffs.push({ i, kind: 'metric', tag: a.tag, path: a.path, prop: k, live: a[k], port: b[k] });
+          if (Math.abs(a[k] - b[k]) > 0.05) diffs.push({ path, kind: 'metric', tag: a.tag, prop: k, live: a[k], port: b[k], hidden: a.hidden && b.hidden });
         } else if (String(a[k]) !== String(b[k])) {
-          diffs.push({ i, kind: 'metric', tag: a.tag, path: a.path, prop: k, live: a[k], port: b[k] });
+          diffs.push({ path, kind: 'metric', tag: a.tag, prop: k, live: a[k], port: b[k], hidden: a.hidden && b.hidden });
         }
       }
-      if ((a.text || '') !== (b.text || '')) diffs.push({ i, kind: 'text', tag: a.tag, path: a.path, live: a.text, port: b.text });
+      if ((a.text || '') !== (b.text || '')) diffs.push({ path, kind: 'text', tag: a.tag, live: a.text, port: b.text, hidden: a.hidden && b.hidden });
     }
-    const withVis = diffs.map((d) => ({ ...d, vis: !(L[d.i] && P[d.i] && L[d.i].hidden && P[d.i].hidden) }));
-    const visibleList = withVis.filter((d) => d.vis);
-    report[s] = { elements: { live: L.length, port: P.length }, diffs: diffs.length, visibleDiffs: visibleList.length, visibleDetail: visibleList.slice(0, 40), detail: diffs.slice(0, 400) };
+    for (const [path, b] of pm) if (!lm.has(path)) extraInPort.push({ path, tag: b.tag });
+    const visible = diffs.filter((d) => !d.hidden);
+    const summary = {
+      metricOrText: diffs.length,
+      visible: visible.length,
+      missingInPort: missingInPort.length,
+      extraInPort: extraInPort.length,
+    };
+    report[s] = { elements: { live: L.length, port: P.length }, ...summary, visibleDetail: visible.slice(0, 30), detail: diffs.slice(0, 300), missing: missingInPort.slice(0, 10), extra: extraInPort.slice(0, 10) };
   } catch (e) {
     report[s] = { error: String(e).slice(0, 200) };
   }

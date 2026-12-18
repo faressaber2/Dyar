@@ -321,7 +321,7 @@ export default function SHome({ active }: { active?: boolean }) {
       <div className="card-icon" style={{background: 'linear-gradient(135deg,#ffe4e6,#fecdd3)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><span style={{fontSize: '28px', lineHeight: '1'}}>❤️</span></div>
       <div style={{flex: '1'}}>
         <div className="card-title" style={{color: '#be123c'}}>المفضلة</div>
-        <div className="card-sub" id="favs-card-sub">العقارات المحفوظة</div>
+        <div className="card-sub" id="favs-card-sub">{favs.length > 0 ? favs.length + ' عقار محفوظ' : 'العقارات المحفوظة'}</div>
       </div>
       <div className="card-arrow" style={{color: '#be123c'}}><svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg></div>
     </div>
@@ -337,7 +337,7 @@ export default function SHome({ active }: { active?: boolean }) {
         <div id="home-section-action" onClick={() => go('tourist')} style={{fontSize: '11px', fontWeight: '800', color: rvAds.length ? '#aaa' : '#0077b6', cursor: 'pointer'}}>{rvAds.length ? 'مسح ›' : 'عرض الكل ›'}</div>
       </div>
       <div id="home-featured-scroll" style={{display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px', scrollSnapType: 'x proximity', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none'}}>
-        {(rvAds.length ? rvAds.map((x) => ({ ad: x.ad, badge: rvTimeLabel(x.ts) })) : latestAds.map((a) => ({ ad: a, badge: a.featured ? 'مميز' : 'جديد' }))).map(({ ad, badge }, i) => {
+        {(rvAds.length ? rvAds.map((x) => ({ ad: x.ad, badge: rvTimeLabel(x.ts) })) : latestAds.map((a) => ({ ad: a, badge: a.featured ? '⭐ مميز' : 'جديد' }))).map(({ ad, badge }, i) => {
           const st = PROP_BG[ad.propType] || PROP_BG.apt;
           const dealColor = ad.dealType === 'sale' ? '#0a1628' : '#0077b6';
           const dealLabel = ad.dealType === 'sale' ? 'تمليك' : (ad.rentType || 'إيجار');
@@ -358,7 +358,7 @@ export default function SHome({ active }: { active?: boolean }) {
               </div>
               <div className="hf-body">
                 <div className="hf-name">{(PROP_LABEL[ad.propType] || 'عقار') + (ad.compoundName ? ' — ' + ad.compoundName : '') + ' — ' + (ad.subRegion ? ad.subRegion + '، ' + ad.region : ad.region)}</div>
-                <div className="hf-sea" style={{ visibility: ad.nearSea ? 'visible' : 'hidden' }}>{ad.nearSea || '_'}</div>
+                <div className="hf-sea" style={{ visibility: ad.nearSea ? 'visible' : 'hidden' }}>{ad.nearSea ? '🌊 ' + ad.nearSea : '_'}</div>
                 <div className="hf-tags">{tags.map((t, ti) => <span className="hf-tag hf-tag-blue" key={ti}>{t}</span>)}</div>
                 <div className="hf-footer">
                   <div className="hf-price">{Number(ad.price).toLocaleString('ar-EG')} <span>{priceUnit(ad)}</span></div>

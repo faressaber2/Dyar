@@ -17,7 +17,7 @@ export default function FavsScreen({ active }: { active?: boolean }) {
       <button className={BACK} onClick={() => go('home')}>← رجوع</button>
       <div className="sec-title text-center text-[22px] font-black [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">❤️ المفضلة</div>
       <div className="text-[13px] text-[#3d4a5c] text-center mt-[5px] mb-[28px]" id="favs-sub">{ads.length ? ads.length + ' عقار محفوظ' : ''}</div>
-      <div className="flex gap-[12px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-[18px] min-[1280px]:grid-cols-3 [&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_300px]" id="favs-grid">
+      <div className="flex flex-col gap-[12px] min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-[18px] min-[1280px]:grid-cols-3 [&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_300px]" id="favs-grid">
         {!ads.length ? (
           <div className="block w-full px-[20px] py-[50px] text-center text-[#3d4a5c]">
             <div className="text-[60px] mb-[12px]">🤍</div>
