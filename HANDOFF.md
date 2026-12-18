@@ -609,3 +609,13 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
 و`renderSubAdminHome` + `applySubAdminTabVisibility` + `saOpenTab` في admin.ts.
 الفورم معظمه inline styles (خلفية ذهبية شفافة، حقول غامقة، مربعات اختيار للصلاحيات)، فالنقل
 محتاج تحويل الـ inline styles لأدوات Tailwind بنفس القيم — مش مجرد تبديل أصناف.
+
+**تنظيف بيانات الحساب السابق (p7) — نفس الأصل حرفيًا:**
+`cleanupPreviousAccount(phone)` في storage.ts: بتقرا `sessionStorage.fares_prev_user`، ولو مختلف
+بتمسح `fares_favs_<الرقم القديم>` و`fares_recently_viewed_<الرقم القديم>`، وبعدين بتكتب الرقم الجديد.
+**مش بتلمس `fares_favs` المشترك ولا بتمسح `fares_prev_user`** — ده بالظبط اللي app.js 1640-1647 بيعمله.
+متصلة في مسارَي الدخول (أدمن فرعي + مستخدم عادي) بعد ما المستخدم يتثبت.
+**اتأكدت منها وقت التشغيل** بـ tests/probe-acctswitch.mjs: قبل الدخول prevFavs=['old-user-fav'] وprevRv=['old-rv']
+وprevUser='01111111111'، وبعد الدخول برقم تاني: الاتنين بقوا null، وprevUser اتغير للرقم الجديد،
+و`fares_favs` المشترك فضل زي ما هو. الاختبار بيمنع كتابة Firestore على مستوى الشبكة،
+فلو ظهر مستخدم تجريبي بالرقم 01000000001 في القاعدة يبقى اتكتب من غير ما أقصد ويتشال.

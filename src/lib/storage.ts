@@ -425,3 +425,17 @@ export function saveBrokerProfileLocal(p: any) {
     else localStorage.removeItem('fares_broker_profile');
   } catch (e) {}
 }
+
+/* ── تنظيف بيانات الحساب السابق وقت الدخول بحساب تاني — نفس app.js 1640-1647 حرفيًا:
+      بيقرا fares_prev_user، ولو مختلف بيمسح مفضلة/مشاهدات الرقم القديم، وبعدين بيثبت الرقم الجديد.
+      ملاحظة: مش بيلمس fares_favs المشترك ولا بيمسح fares_prev_user — نفس سلوك الأصل بالظبط. ── */
+export function cleanupPreviousAccount(phone: string) {
+  try {
+    const prevUser = sessionStorage.getItem('fares_prev_user');
+    if (prevUser && prevUser !== phone) {
+      localStorage.removeItem('fares_favs_' + prevUser);
+      localStorage.removeItem('fares_recently_viewed_' + prevUser);
+    }
+    sessionStorage.setItem('fares_prev_user', phone);
+  } catch (e) {}
+}

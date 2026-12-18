@@ -5,8 +5,7 @@ import {
   loadDBAsync, loadDB, loadUsers, fetchUserByPhone, saveUserToSB, upsertUserCache,
   savePhone, getSavedPhones, loadSettings, loadSettingsAsync, loadSubAdminsAsync, saveSubAdmins,
   serverAdminCheck, setAdminToken, loadBrokerProfile, saveBrokerProfileLocal,
-  loadFavs, saveFavs, loadFavsFromDB, resetFavsCache, loadRecentlyViewedFromDB, resetRVCache,
-} from '../lib/storage';
+  loadFavs, saveFavs, loadFavsFromDB, resetFavsCache, loadRecentlyViewedFromDB, resetRVCache, cleanupPreviousAccount } from '../lib/storage';
 import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/crypto';
 import { normPhone } from '../lib/storage';
 import { osIdentifyUser, osLogoutUser } from '../services/onesignal';
@@ -332,6 +331,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         const nextUser: AppUser = { phone, isAdmin: true, isSubAdmin: true, adminPermissions: sa.permissions || [] };
         localStorage.setItem(LS.currentUser, JSON.stringify(nextUser));
+    cleanupPreviousAccount(phone);
         setUser(nextUser);
         savePhone(phone); setSavedPhones(getSavedPhones());
         setLoginOpen(false);
@@ -367,6 +367,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const nextUser: AppUser = { phone, isAdmin: adminAccount };
     setUser(nextUser);
     localStorage.setItem(LS.currentUser, JSON.stringify(nextUser));
+    cleanupPreviousAccount(phone);
     osIdentifyUser(phone, (loadBrokerProfile() || {}).accountType);
     /* نفس الأصل: نسأل عن الإشعارات بشيت مخصص (مش requestPermission على طول) */
     maybeAskPushPermission();
