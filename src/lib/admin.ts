@@ -11,7 +11,7 @@ import {
 import { escapeHTML, waClean } from '../utils/arabic';
 import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/crypto';
 import { sendPushToUser, osMarkAdminDevice } from '../services/onesignal';
-import { renderUsersPanel } from './adminUsers';
+import { renderUsersPanel, renderBrokersPanel } from './adminUsers';
 import { renderSettingsPanel } from './adminSettings';
 import { renderStatsPanel } from './adminStats';
 import { renderNotifyPanel, ensureNotifyTab } from './adminNotify';
@@ -254,6 +254,7 @@ export async function switchAdminTab(tab: string, btn?: HTMLElement) {
 function renderTabContent(tab: string) {
   if (tab === 'ads') { renderAdminPanel(); return; }
   if (tab === 'users') { renderUsersPanel(); return; }
+  if (tab === 'brokers') { renderBrokersPanel(); return; }
   if (tab === 'settings') { renderSettingsPanel(); return; }
   if (tab === 'featured') { renderFeaturedTab(); return; }
   if (tab === 'stats') { renderStatsPanel(); return; }

@@ -588,3 +588,13 @@ REF_URL="http://localhost:4301/index.html" PORT=4271 node tests/metrics-diff.mjs
 featured، ads، وsubadmin-home (admin.ts).
 الخطوة الجاية: نقل renderBrokersPanel وrenderSubAdminsPanel من app.js زي ما هما، التحقق منهما
 بالمقارنة مع ref2 (بيانات حقيقية، BLOCK_WRITES)، وبعدها تحويلهم لـ Tailwind.
+
+**تبويب السماسرة (p6): اتنقل واتحوّل مع بعض.**
+`renderBrokersPanel` اتضاف في `src/lib/adminUsers.ts` منقول حرفيًا من app.js:6986 (نفس منطق
+تجميع السماسرة: users اللي عندهم profile_type + الأرقام اللي في الإعلانات بس)، وماركبه اتحوّل
+Tailwind في نفس الخطوة (broker-row/avatar/info/name/phone/type/actions + bk-btn/bk-verify/
+bk-block/bk-del + verified-badge بـ before:content-['✓']). اتوصل في renderTabContent:
+`if (tab === 'brokers') { renderBrokersPanel(); return; }`.
+النتيجة مقابل الأصل ببيانات حقيقية: 13 عنصر، 1469px، نص متطابق، صفر فروق في المقاييس.
+ملاحظة: الدوال اللي بينادي عليها الماركب (adminVerifyBroker/adminDeleteBroker/toggleBlockUser/
+adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمحتاجناش نضيف غير الريندرر.

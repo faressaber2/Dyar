@@ -4,7 +4,7 @@
    _closeBrokerAdsAdminBtn، adminBaaDeleteAd، adminDeleteAllBrokerAds، adminBaaEditAd */
 import { el, setHtml } from './dom';
 import {
-  loadDB, saveDB, loadUsers, saveUsers, saveUserToSB, loadSubAdmins, saveSubAdmins,
+  loadDB, saveDB, loadUsers, loadUsersAsync, saveUsers, saveUserToSB, loadSubAdmins, saveSubAdmins,
   deleteAdFromSB, invalidateDBCache,
 } from './storage';
 import { escapeHTML } from '../utils/arabic';
@@ -355,3 +355,66 @@ export function adminBaaEditAd(id: string) {
 }
 
 export { setHtml };
+
+/* ── تبويب السماسرة — منقول من app.js: renderBrokersPanel (6986) ── */
+export async function renderBrokersPanel() {
+  const holder = el('brokers-list');
+  if (!holder) return;
+  holder.innerHTML = '<div style="text-align:center;padding:40px;color:#8a9ab8"><div style="font-size:32px;margin-bottom:10px">⏳</div><div style="font-size:13px;font-weight:700">جاري تحميل بيانات السماسرة...</div></div>';
+  try { await loadUsersAsync(); } catch (e) {}
+  const users = loadUsers();
+  const db = loadDB();
+  const phonesInAds: Record<string, any> = {};
+  ((db.approved || []) as any[]).concat((db.pending || []) as any[]).forEach((ad: any) => {
+    const phone = ad.submitterPhone || ad.phone;
+    if (phone && !phonesInAds[phone]) {
+      phonesInAds[phone] = {
+        phone,
+        profile_name: ad.ownerName || phone,
+        profile_type: ad.brokerType || 'مالك',
+        profile_phone: phone,
+        profile_photo: ad.brokerPhoto || '',
+        _fromAds: true,
+      };
+    }
+  });
+  const brokers: any[] = (users as any[]).filter((u: any) => u.profile_type);
+  Object.keys(phonesInAds).forEach((phone) => {
+    const exists = brokers.find((b: any) => b.phone === phone);
+    if (!exists) brokers.push(phonesInAds[phone]);
+  });
+
+  if (!brokers.length) {
+    holder.innerHTML = '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">🏢 لا يوجد سماسرة أو ملاك مسجلون بعد</div>';
+    return;
+  }
+
+  holder.innerHTML = '<div class="flex items-center justify-between mb-[14px] py-[4px]"><div class="text-[15px] font-black text-[#1a2744] flex items-center gap-[8px]">🏢 السماسرة والملاك <span class="px-[12px] py-[4px] rounded-[50px] text-[12px] font-extrabold bg-[#dcfce7] text-[#166534]">' + brokers.length + '</span></div></div>' +
+    brokers.map((u: any) => {
+      const isVerified = !!u.verified;
+      const isBlocked = !!u.blocked;
+      const typeClass = u.profile_type === 'سمسار' ? 'bg-[#eff6ff] text-[#2563eb]' : 'bg-[#f0fdf4] text-[#16a34a]';
+      const avatarHtml = u.profile_photo
+        ? '<img src="' + escapeHTML(u.profile_photo) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'
+        : (u.profile_type === 'سمسار' ? '🤝' : '🏠');
+      return '<div class="flex items-center gap-[12px] p-[14px] bg-white rounded-[16px]! mb-[10px] border border-[rgba(10,22,40,.07)]! shadow-[0_1px_4px_rgba(10,22,40,.06)]!">' +
+        '<div class="w-[50px] h-[50px] rounded-full bg-[linear-gradient(135deg,#e0f2fe,#bae6fd)] flex items-center justify-center text-[22px] overflow-hidden shrink-0">' + avatarHtml + '</div>' +
+        '<div class="flex-1 min-w-0">' +
+          '<div class="text-[14px] font-extrabold text-[#0f1f3d]">' + (isVerified ? '✓ ' : '') + escapeHTML(u.profile_name || u.phone || '') +
+            (isVerified ? '<span class="inline-flex items-center gap-[4px] bg-[linear-gradient(135deg,#0ea5e9,#0369a1)]! text-white text-[10px]! font-extrabold px-[9px]! py-[3px]! rounded-[50px] mr-[6px] shadow-[0_2px_8px_rgba(3,105,161,.3)]! tracking-[.3px] before:content-[\'✓\'] before:text-[10px] before:font-black" style="margin-right:4px">موثق</span>' : '') +
+          '</div>' +
+          '<div class="text-[11px] text-[#3d4a5c] mt-[2px]">📞 ' + escapeHTML(u.profile_phone || u.phone) + '</div>' +
+          '<span class="text-[10px] font-bold px-[8px] py-[2px] rounded-[50px] inline-block mt-[3px] ' + typeClass + '">' + escapeHTML(u.profile_type || 'مستخدم') + '</span>' +
+          (isBlocked ? '<span style="font-size:10px;color:#dc2626;margin-right:6px">🚫 محظور</span>' : '') +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
+          '<div class="flex gap-[6px] flex-wrap">' +
+            '<button class="border-0 px-[10px] py-[6px] rounded-[8px] font-[Cairo,sans-serif] font-bold text-[11px] cursor-pointer bg-[#ecfdf5] text-[#059669]" onclick="adminVerifyBroker(this.dataset.phone)" data-phone="' + escapeHTML(u.phone) + '">' + (isVerified ? '✓ موثق' : 'توثيق') + '</button>' +
+            '<button class="border-0 px-[10px] py-[6px] rounded-[8px] font-[Cairo,sans-serif] font-bold text-[11px] cursor-pointer bg-[#fef3c7] text-[#d97706]" onclick="toggleBlockUser(this.dataset.phone)" data-phone="' + escapeHTML(u.phone) + '">' + (isBlocked ? 'رفع حظر' : 'حظر') + '</button>' +
+            '<button class="border-0 px-[10px] py-[6px] rounded-[8px] font-[Cairo,sans-serif] font-bold text-[11px] cursor-pointer bg-[#fee2e2] text-[#dc2626]" onclick="adminDeleteBroker(this.dataset.phone)" data-phone="' + escapeHTML(u.phone) + '">' + 'حذف' + '</button>' +
+          '</div>' +
+          '<button onclick="adminViewBrokerAds(\'' + escapeHTML(u.phone || '') + '\',\'' + escapeHTML(u.profile_name || u.phone || '') + '\',\'' + escapeHTML(u.profile_type || '') + '\')" style="background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;border-radius:10px;padding:7px 14px;font-family:Cairo,sans-serif;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap">📋 عرض إعلاناته</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+}
