@@ -3794,3 +3794,106 @@ body.prop-modal-open #ai-fab{ display:none !important; }
 /* فقاعة «أنا مساعدك الذكي» بتختفي على شاشة النجاح — كانت بتغطي زرار «الرئيسية»
    (مقاسة: الفقاعة 610–686 والزرارين 567–626 عند 390 و360). زر المساعد العائم بيفضل موجود. */
 body:has(#s-success.active) #ai-welcome-bubble{ display:none !important; }
+
+
+
+/* ══════════════════════════════════════════════════════════════════
+   نظام الحركة — تغيير مقصود بطلب فارس (١٩ ديسمبر ٢٠٢٦): «ضيف تأثيرات حركة في كل شيء»
+   وبعدها: «لازم يكون ناعم» — easing هادي، مفيش bounce ولا elastic ولا overshoot،
+   ومدد أطول شوية من UI سريع عشان يقرأ كهدوء مش نطر.
+   القواعد: مفيش layout shift — بنحرّك transform و opacity بس (مفيش width/height/top/left)،
+   مفيش تأخير على اللمس، ومفيش أنيميشن أطول من ~300ms غير انتقال الشاشة.
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --dur-1: 130ms;      /* ضغط زرار */
+  --dur-2: 200ms;      /* عنصر بيتفتح/يتقفل */
+  --dur-3: 260ms;      /* دخول كروت/قوايم */
+  --dur-screen: 320ms; /* انتقال بين الشاشات */
+  --ease-out: cubic-bezier(.25,.8,.3,1);      /* دخول هادي */
+  --ease-in-out: cubic-bezier(.45,.05,.55,.95); /* انتقال قصير */
+}
+
+/* ١) انتقال الشاشات */
+.screen.active{ animation: fadeUp var(--dur-screen) var(--ease-out) !important; }
+.screen.screen-out{ animation: fadeDown 110ms var(--ease-in-out) forwards !important; }
+
+/* ٢) رد فعل اللمس — transform بس */
+button, .nav-item, .sub-btn, .choice-card, .nc-card, .my-ad-card, .listing-card,
+.bp-btn, .bp-ad-mini, .back-btn, .cat-chip, .filter-chip{
+  transition: transform var(--dur-1) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+/* الشريط السفلي عنده transition:all بـ!important في قاعدة أقدم — بنضيّقه لـtransform+color */
+.bottom-nav .nav-item{ transition: transform var(--dur-1) var(--ease-out), color var(--dur-2) var(--ease-out) !important; }
+button:not(:disabled):active, .nav-item:active, .sub-btn:active, .choice-card:active,
+.nc-card:active, .my-ad-card:active, .listing-card:active, .bp-ad-mini:active,
+.cat-chip:active, .filter-chip:active{
+  transform: scale(.978);
+}
+.back-btn:active, .bp-btn:active{ transform: scale(.97); }
+
+/* ٣) دخول الكروت والقوايم — متدرّج بس قصير (٣٠ms بين كل واحد) */
+@keyframes cardIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+.screen.active .listing-grid > *, .screen.active #myads-grid > *, .screen.active #favs-grid > *,
+.screen.active .btn-grid > *, .screen.active .sub-btn, .screen.active .choice-card,
+.screen.active #home-featured-scroll > *, .screen.active .bp-ad-mini{
+  animation: cardIn var(--dur-3) var(--ease-out) both;
+}
+.screen.active :is(.listing-grid,#myads-grid,#favs-grid,.btn-grid,#home-featured-scroll) > *:nth-child(1){ animation-delay: 0ms; }
+.screen.active :is(.listing-grid,#myads-grid,#favs-grid,.btn-grid,#home-featured-scroll) > *:nth-child(2){ animation-delay: 30ms; }
+.screen.active :is(.listing-grid,#myads-grid,#favs-grid,.btn-grid,#home-featured-scroll) > *:nth-child(3){ animation-delay: 60ms; }
+.screen.active :is(.listing-grid,#myads-grid,#favs-grid,.btn-grid,#home-featured-scroll) > *:nth-child(4){ animation-delay: 90ms; }
+.screen.active :is(.listing-grid,#myads-grid,#favs-grid,.btn-grid,#home-featured-scroll) > *:nth-child(5){ animation-delay: 120ms; }
+.screen.active :is(.listing-grid,#myads-grid,#favs-grid,.btn-grid,#home-featured-scroll) > *:nth-child(n+6){ animation-delay: 150ms; }
+
+/* ٤) المودالات والشيتس — transform/opacity بس */
+@keyframes overlayIn{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes panelIn{ from{ opacity:0; transform:translateY(14px) scale(.99); } to{ opacity:1; transform:none; } }
+.prop-modal-overlay.open{ animation: overlayIn var(--dur-2) var(--ease-out) both; }
+.prop-modal-overlay.open .prop-modal{ animation: panelIn var(--dur-3) var(--ease-out) both; }
+#diyar-sheet.open, #diyar-sheet.show{ animation: panelIn var(--dur-3) var(--ease-out) both; }
+#ai-chat-panel.open, #ai-chat-panel.show{ animation: panelIn var(--dur-3) var(--ease-out) both; }
+.otp-overlay{ animation: overlayIn var(--dur-2) var(--ease-out) both; }
+
+/* ٥) مؤشر الشريط السفلي بيتحرك بين التابات — transform بس (عرضه ثابت) */
+.nav-indicator{
+  position:absolute; top:0; height:3px; width:24px; border-radius:0 0 3px 3px;
+  background:var(--gold); pointer-events:none;
+  transition: transform var(--dur-3) var(--ease-out);
+  will-change: transform;
+}
+.bottom-nav.has-indicator .nav-item.active::before{ display:none !important; }
+
+/* ٦) فقاعة المساعد وزرّه — من غير spring */
+@keyframes fabIn{ from{ opacity:0; transform:scale(.86); } to{ opacity:1; transform:none; } }
+@keyframes bubbleIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+#ai-fab{ animation: fabIn var(--dur-3) var(--ease-out) both; }
+#ai-fab:active{ transform:scale(.95); }
+#ai-welcome-bubble{ animation: bubbleIn var(--dur-3) var(--ease-out) both; }
+
+/* ٧) التوست */
+.toast{ transition: transform var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out) !important; }
+
+/* ٨) احترام تقليل الحركة — كله يتقفل */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .screen.active .listing-grid > *, .screen.active #myads-grid > *, .screen.active #favs-grid > *,
+  .screen.active .btn-grid > *, .screen.active .sub-btn, .screen.active .choice-card,
+  .screen.active #home-featured-scroll > *, .screen.active .bp-ad-mini{ animation: none !important; }
+  /* الشريط السفلي عنده transition:all بـ!important في قاعدة أقدم — بنضيّقه لـtransform+color */
+.bottom-nav .nav-item{ transition: transform var(--dur-1) var(--ease-out), color var(--dur-2) var(--ease-out) !important; }
+button:not(:disabled):active, .nav-item:active, .sub-btn:active, .choice-card:active,
+  .nc-card:active, .my-ad-card:active, .listing-card:active, .bp-ad-mini:active,
+  .cat-chip:active, .filter-chip:active, #ai-fab:active{ transform: none !important; }
+  /* قواعد أقدم بـ!important وسبيسيفيسيتي أعلى — بتتقفل هنا صريح */
+  .bottom-nav .nav-item, .bottom-nav, .toast, #ai-fab, .nav-indicator, .screen.active,
+  .bp-btn, .back-btn, .sub-btn, .choice-card, .nc-card, .my-ad-card, .listing-card{
+    transition: none !important;
+  }
+}
