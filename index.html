@@ -40,11 +40,63 @@
   }
   input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
 </style>
+<style>
+  /* هيكل البداية — نفس ألوان وخطوط الشاشة الأولى عشان الانتقال يبان متصل */
+  #boot-shell{position:fixed;inset:0;background:#f5f2ea;z-index:5;display:flex;flex-direction:column}
+  #boot-shell .bs-hero{background:linear-gradient(160deg,#060e1c 0%,#0a1628 40%,#0d3a6e 100%);height:262px;box-sizing:border-box;padding:28px 18px 0;text-align:center;border-radius:0 0 34px 34px}
+  #boot-shell .bs-badge{display:inline-block;border:1px solid rgba(201,168,76,.45);color:#e8d08a;background:rgba(255,255,255,.06);border-radius:50px;padding:7px 16px;font-size:11.5px;font-weight:800;font-family:'Cairo','Cairo Fallback',sans-serif}
+  #boot-shell .bs-brand{color:#fff;font-size:34px;font-weight:900;margin:14px 0 6px;font-family:'Cairo','Cairo Fallback',sans-serif;letter-spacing:.5px}
+  #boot-shell .bs-sub{color:rgba(255,255,255,.6);font-size:11.5px;font-weight:600;font-family:'Cairo','Cairo Fallback',sans-serif}
+  #boot-shell .bs-pill{margin:16px auto 0;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.18);color:#dbe6f3;background:rgba(255,255,255,.07);border-radius:50px;padding:8px 16px;font-size:11.5px;font-weight:700;font-family:'Cairo','Cairo Fallback',sans-serif}
+  #boot-shell .bs-dot{width:8px;height:8px;border-radius:50%;background:#c9a84c;display:inline-block;animation:bsPulse 1.4s ease-in-out infinite}
+  @keyframes bsPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  #boot-shell .bs-nav{position:absolute;left:0;right:0;bottom:0;height:90px;background:rgba(255,255,255,.98);border-top:1px solid rgba(10,22,40,.08);display:flex;align-items:center;justify-content:space-around;box-shadow:0 -4px 24px rgba(10,22,40,.10)}
+  #boot-shell .bs-nav span{width:26px;height:26px;border-radius:8px;background:#e8e2d4}
+  #boot-shell .bs-body{padding-bottom:96px;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+  #boot-shell .bs-card{background:#fff;border-radius:20px;height:190px;box-shadow:0 6px 22px rgba(10,22,40,.07);padding:18px;display:flex;flex-direction:column;gap:10px}
+  #boot-shell .bs-line{height:14px;border-radius:8px;background:linear-gradient(90deg,#f0ece0 25%,#e8e2d4 50%,#f0ece0 75%);background-size:936px 104px;animation:bsShimmer 2.2s infinite linear}
+  #boot-shell .bs-line.w70{width:70%} #boot-shell .bs-line.w60{width:60%} #boot-shell .bs-line.w40{width:40%} #boot-shell .bs-line.w30{width:30%}
+  @keyframes bsShimmer{0%{background-position:-468px 0}100%{background-position:468px 0}}
+  @media (prefers-reduced-motion: reduce){#boot-shell .bs-dot,#boot-shell .bs-line{animation:none !important}}
+</style>
 </head>
 <body>
-<div id="native-splash"><img src="/native-splash.png" alt="ديار" width="2432" height="4320" style="width:100%;height:100vh;object-fit:cover"></div>
-<div id="native-splash-2"><img src="/native-splash.png" alt="ديار" width="2432" height="4320" style="width:100%;height:100vh;object-fit:cover"></div>
-<div id="root"></div>
+<div id="root">
+  <!-- هيكل ثابت يرسم فورًا من الـHTML قبل ما الجافاسكريبت يوصل (FCP من غير انتظار JS).
+       React بيستبدله أول ما يعمل mount، فمفيش وميض حالة غلط: نفس الكحلي ونفس التخطيط. -->
+  <div id="boot-shell" aria-hidden="true">
+    <div class="bs-hero">
+      <div class="bs-badge">🏖️ مرسى مطروح — ساحل المتوسط</div>
+      <div class="bs-brand">ديار</div>
+      <div class="bs-sub">منصتك الأولى للعقارات على البحر</div>
+      <div class="bs-pill"><span class="bs-dot"></span> جاري التحميل…</div>
+    </div>
+    <div class="bs-nav"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="bs-body">
+      <div class="bs-card"><div class="bs-line w70"></div><div class="bs-line w40"></div></div>
+      <div class="bs-card"><div class="bs-line w60"></div><div class="bs-line w30"></div></div>
+    </div>
+  </div>
+</div>
 <script type="module" src="/src/main.tsx"></script>
+<script>
+  /* صور السبلاش كانت بتتحمّل وهي مخفية (≈300KB). بقت تتحقن بعد أول رسم، وفي وضع standalone بس. */
+  (function(){
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || window.matchMedia('(display-mode: fullscreen)').matches
+      || window.navigator.standalone === true;
+    function add(){
+      if (!isStandalone) return;
+      if (document.getElementById('native-splash-2')) return;
+      var d=document.createElement('div'); d.id='native-splash-2';
+      d.style.cssText='position:fixed;inset:0;z-index:9999;background:#0a1628';
+      var i=document.createElement('img'); i.src='/native-splash.png'; i.alt='ديار';
+      i.style.cssText='width:100%;height:100vh;object-fit:cover';
+      d.appendChild(i); document.body.appendChild(d);
+      window.addEventListener('load', function(){ setTimeout(function(){ d.remove(); }, 900); });
+    }
+    if (document.readyState === 'complete') add(); else window.addEventListener('load', add);
+  })();
+</script>
 </body>
 </html>

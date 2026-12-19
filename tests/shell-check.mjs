@@ -1,0 +1,21 @@
+/* الهيكل الثابت: لقطة أثناءه ولقطة بعد التحميل + تأكيد إنه اتشال */
+import puppeteer from 'puppeteer-core';
+const [url]=process.argv.slice(2);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--force-device-scale-factor=2','--font-render-hinting=none']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.evaluateOnNewDocument(()=>{ try{ localStorage.clear(); localStorage.setItem('fares_current_user',JSON.stringify({phone:'01012345678'})); localStorage.setItem('diar_push_ask_n','3'); localStorage.setItem('diar_push_ask_ts',String(Date.now())); }catch(e){} });
+await p.setRequestInterception(true);
+p.on('request',r=>{const u=r.url(); if(/firestore\.googleapis\.com.*(Write|Commit)/.test(u)||/onesignal\.com/.test(u)) return r.abort(); r.continue();});
+const cdp=await p.createCDPSession(); await cdp.send('Network.enable');
+await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1.6*1024*1024/8,uploadThroughput:750*1024/8});
+await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+p.goto(url,{waitUntil:'domcontentloaded',timeout:120000}).catch(()=>{});
+await new Promise(r=>setTimeout(r,900));
+const shellState = await p.evaluate(()=>{ const s=document.getElementById('boot-shell'); return {exists:!!s, rect: s?[Math.round(s.getBoundingClientRect().width),Math.round(s.getBoundingClientRect().height)]:null}; });
+await p.screenshot({path:'/downloads/boot-shell.png'});
+await p.waitForFunction(()=>!document.getElementById('boot-shell'),{timeout:60000}).catch(()=>{});
+await new Promise(r=>setTimeout(r,2500));
+const after = await p.evaluate(()=>({ shell:!!document.getElementById('boot-shell'), homeLen:(document.querySelector('#s-home')||{innerText:''}).innerText.trim().length }));
+await p.screenshot({path:'/downloads/boot-after.png'});
+console.log(JSON.stringify({shellState, after}));
+await b.close(); process.exit(0);

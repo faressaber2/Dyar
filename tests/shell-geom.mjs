@@ -1,0 +1,20 @@
+/* مقارنة هندسة الهيكل بالشاشة الحقيقية: ارتفاع الهيرو والشريط */
+import puppeteer from 'puppeteer-core';
+const [url]=process.argv.slice(2);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--force-device-scale-factor=2']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.evaluateOnNewDocument(()=>{ try{ localStorage.clear(); localStorage.setItem('fares_current_user',JSON.stringify({phone:'01012345678'})); localStorage.setItem('diar_push_ask_n','3'); localStorage.setItem('diar_push_ask_ts',String(Date.now())); }catch(e){} });
+await p.setRequestInterception(true);
+p.on('request',r=>{const u=r.url(); if(/firestore\.googleapis\.com.*(Write|Commit)/.test(u)||/onesignal\.com/.test(u)) return r.abort(); r.continue();});
+const cdp=await p.createCDPSession(); await cdp.send('Network.enable');
+await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1.6*1024*1024/8,uploadThroughput:750*1024/8});
+await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+p.goto(url,{waitUntil:'domcontentloaded',timeout:120000}).catch(()=>{});
+await new Promise(r=>setTimeout(r,800));
+const shell = await p.evaluate(()=>{ const h=document.querySelector('#boot-shell .bs-hero'); const n=document.querySelector('#boot-shell .bs-nav'); return {hero: h?Math.round(h.getBoundingClientRect().height):null, nav: n?Math.round(n.getBoundingClientRect().height):null}; });
+await p.screenshot({path:'/downloads/boot-shell2.png'});
+await p.waitForFunction(()=>!document.getElementById('boot-shell'),{timeout:60000}).catch(()=>{});
+await new Promise(r=>setTimeout(r,2500));
+const real = await p.evaluate(()=>{ const h=document.querySelector('#s-home .hero, #s-home header, #s-home > div'); const nav=document.querySelector('.bottom-nav'); return {hero: h?Math.round(h.getBoundingClientRect().height):null, nav: nav?Math.round(nav.getBoundingClientRect().height):null}; });
+console.log(JSON.stringify({shell, real}));
+await b.close(); process.exit(0);
