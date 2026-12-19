@@ -3793,7 +3793,8 @@ body.prop-modal-open #ai-fab{ display:none !important; }
    الفقاعة ثابتة فوق كل حاجة (z-index 7000)، فبنرفع الأزرار عشان محدش يغطي التاني. */
 /* فقاعة «أنا مساعدك الذكي» بتختفي على شاشة النجاح — كانت بتغطي زرار «الرئيسية»
    (مقاسة: الفقاعة 610–686 والزرارين 567–626 عند 390 و360). زر المساعد العائم بيفضل موجود. */
-body:has(#s-success.active) #ai-welcome-bubble{ display:none !important; }
+body:has(#s-success.active) #ai-welcome-bubble,
+body:has(#s-account.active) #ai-welcome-bubble{ display:none !important; }
 
 
 
@@ -3921,3 +3922,7 @@ button:not(:disabled):active, .nav-item:active, .sub-btn:active, .choice-card:ac
 
 /* حشوة الصفحة تتبع ارتفاع الشريط المقاس (--nav-h) عشان مفيش محتوى يستخبّى تحته */
 body{ padding-bottom: var(--nav-h, 72px) !important; }
+
+
+/* حسابي: حشوة سفلية تخلّي آخر المحتوى يعدّي زر المساعد العائم (كان بيغطي «تغيير كلمة المرور») */
+#s-account.fullpage.active{ padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
