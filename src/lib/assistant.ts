@@ -1,6 +1,7 @@
 /* المساعد الذكي — منقول من ai-assistant.js (الجزء العام للمستخدم).
    نفس الرسائل، نفس البرومبت، نفس شكل بطاقات العقار، ونفس مفاتيح التخزين. */
 import { loadDB, loadDBAsync } from './storage';
+import { db } from '../services/firebase';
 import type { Ad } from '../types';
 
 const OPENROUTER_URL = '/api/chat';
@@ -43,9 +44,34 @@ function _aiStorageKey(phone?: string | null) { return 'diyar_ai_history_' + (ph
 function _aiSaveHistory() {
   if (!_aiCurrentUserPhone) return;
   try {
-    const toSave = _aiMessages.slice(-40);
+    const toSave = _aiMessages.slice(-40); // آخر 40 رسالة بس
+    /* localStorage كـ fallback */
     localStorage.setItem(_aiStorageKey(_aiCurrentUserPhone), JSON.stringify(toSave));
+    /* Firestore في الخلفية — نفس الأصل */
+    try {
+      db.collection('users_data').doc(_aiCurrentUserPhone)
+        .set({ ai_history: toSave, ai_updated: new Date().toISOString() }, { merge: true })
+        .catch(() => {});
+    } catch (e) {}
   } catch (e) {}
+}
+
+/* تحميل تاريخ AI من Firestore — نفس الأصل: أي فشل يرجّع [] */
+function _aiLoadHistoryFromDB(phone: string): Promise<any[]> {
+  return new Promise((resolve) => {
+    if (!phone) { resolve([]); return; }
+    try {
+      db.collection('users_data').doc(phone).get()
+        .then((doc: any) => {
+          if (doc.exists && doc.data().ai_history && doc.data().ai_history.length > 0) {
+            resolve(doc.data().ai_history);
+          } else {
+            resolve([]);
+          }
+        })
+        .catch(() => { resolve([]); });
+    } catch (e) { resolve([]); }
+  });
 }
 
 function _aiLoadHistory(phone?: string | null) {
@@ -57,6 +83,14 @@ function _aiLoadHistory(phone?: string | null) {
 
 function _aiClearHistoryForUser(phone?: string | null) {
   try { localStorage.removeItem(_aiStorageKey(phone)); } catch (e) {}
+  /* مسح من Firestore كمان — نفس الأصل */
+  if (phone) {
+    try {
+      db.collection('users_data').doc(phone)
+        .set({ ai_history: [], ai_updated: new Date().toISOString() }, { merge: true })
+        .catch(() => {});
+    } catch (e) {}
+  }
 }
 
 export function aiOnLogin(phone: string) {
@@ -67,16 +101,29 @@ export function aiOnLogin(phone: string) {
     _aiMessages = [];
     const list = $('ai-messages');
     if (list) list.innerHTML = '';
-    _aiGetAds();
-    const history = _aiLoadHistory(phone);
-    if (history.length > 0) {
-      _aiMessages = history;
-      const listEl = $('ai-messages');
-      if (listEl) {
-        history.forEach((m: any) => _aiAppendMessage(m.role, m.text));
-        if (listEl.parentElement) listEl.parentElement.scrollTop = listEl.parentElement.scrollHeight;
+    const adsReady = _aiGetAds();
+    /* أولاً Firestore، ولو فاضي أو فشل → localStorage (نفس ترتيب الأصل) */
+    const fallback = () => {
+      const history = _aiLoadHistory(phone);
+      if (history.length > 0) {
+        _aiMessages = history;
+        const listEl = $('ai-messages');
+        if (listEl) history.forEach((m: any) => _aiAppendMessage(m.role, m.text));
       }
-    }
+    };
+    Promise.all([_aiLoadHistoryFromDB(phone), Promise.resolve(adsReady)]).then((res) => {
+      const dbHistory = res[0];
+      if (dbHistory && dbHistory.length > 0) {
+        _aiMessages = dbHistory;
+        const listEl = $('ai-messages');
+        if (listEl) {
+          dbHistory.forEach((m: any) => _aiAppendMessage(m.role, m.text));
+          if (listEl.parentElement) listEl.parentElement.scrollTop = listEl.parentElement.scrollHeight;
+        }
+      } else {
+        fallback();
+      }
+    }).catch(() => { fallback(); });
   }
   _aiShowFab();
   const seenKey = 'diyar_ai_bubble_seen_' + phone;
