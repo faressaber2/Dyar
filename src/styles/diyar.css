@@ -3955,3 +3955,11 @@ body:has(#s-account.active) #ai-fab{ display:none !important; }
   .modal-slide{ animation:none !important; }
   .pm-img{ transition:none !important; opacity:1 !important; }
 }
+
+
+/* فقاعة المساعد كانت بتغطي محتوى (رقم المعلن في مودال العقار مثلًا).
+   بتختفي لما أي طبقة مفتوحة تكون فوق الشاشة. */
+body:has(.prop-modal-overlay.open) #ai-welcome-bubble,
+body:has(#admin-overlay:not(.hidden)) #ai-welcome-bubble,
+body:has(#diyar-sheet.open) #ai-welcome-bubble,
+body:has(#ai-chat-panel.open) #ai-welcome-bubble{ display:none !important; }
