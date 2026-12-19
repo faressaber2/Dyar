@@ -116,7 +116,16 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
 
   const srcLabels: Record<string, string> = { tourist: 'المصيف ⛱️', resident: 'الإقامة 🏡', home: 'الرئيسية 🏠' };
 
-  return (
+    /* نفس _renderShopTypeChips في الأصل: أعداد شرائح نوع المحل */
+  const shopAll = (db.approved || []).filter((a) => a.propType === 'shop');
+  const shopSaleN = shopAll.filter((a) => a.dealType === 'sale').length;
+  const shopChips = [
+    { v: 'الكل', l: 'الكل (' + shopAll.length + ')' },
+    { v: 'sale', l: 'تمليك (' + shopSaleN + ')' },
+    { v: 'rent', l: 'إيجار سنوي (' + (shopAll.length - shopSaleN) + ')' },
+  ];
+
+return (
     <div id="s-listings" className={'screen' + (active ? ' active' : '')}>
       <button className={BACK} onClick={() => go(listingsSource || 'home')}>← {(srcLabels[listingsSource] || 'رجوع')}</button>
       <div className={TITLE} id="listings-title">{getCatLabel(cat)}</div>
@@ -160,7 +169,7 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
         style={{ display: cat === 'محل' ? '' : 'none' }}>🏪 نوع المحل</button>
       <div className={PF_BAR} id="shop-type-bar" style={{ display: cat === 'محل' && shopOpen ? 'block' : 'none' }}>
         <div className="flex gap-[8px] flex-wrap justify-center py-[2px]" id="shop-type-chips">
-          {cat === 'محل' && [{ v: 'الكل', l: 'الكل' }, { v: 'sale', l: 'تمليك' }, { v: 'rent', l: 'إيجار سنوي' }].map((o) => (
+          {cat === 'محل' && shopChips.map((o) => (
             <button key={o.v} className={'filter-btn ' + FILTER_BTN + (shopType === o.v ? ' on' : '')} onClick={() => setShopType(o.v)}>{o.l}</button>
           ))}
         </div>

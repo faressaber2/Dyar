@@ -75,13 +75,34 @@ export function saveDB(next: { pending: Ad[]; approved: Ad[] }) {
 
 export function invalidateDBCache() { dbCacheTime = 0; }
 
+/* نفس _withTimeout في الأصل: مهلة زمنية برسالة واضحة بدل تعليق للأبد */
+function withTimeout<T>(p: Promise<T>, ms: number, timeoutMsg: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(timeoutMsg));
+    }, ms);
+    p.then((v) => { if (!settled) { settled = true; clearTimeout(timer); resolve(v); } })
+     .catch((e) => { if (!settled) { settled = true; clearTimeout(timer); reject(e); } });
+  });
+}
+
+/* نفس _SAVE_AD_TIMEOUT_MS في الأصل */
+const SAVE_AD_TIMEOUT_MS = 25000;
+
 async function upsertAdSB(ad: Ad, status = 'pending') {
   const id = String(ad.id || ('ad_' + Date.now()));
   const payload = Object.assign({}, ad);
   delete payload._sbStatus;
   /* ⚠️ القواعد المنشورة بترفض أي كتابة من غير المفاتيح الأربعة دي على المستوى الأعلى:
      id + data (map) + status (pending|approved) + updated_at — نفس شكل _upsertAdSB في الأصل */
-  await fbSet('ads', id, adDoc(id, payload, status));
+  await withTimeout(
+    fbSet('ads', id, adDoc(id, payload, status)),
+    SAVE_AD_TIMEOUT_MS,
+    'تعذّر إرسال الإعلان، تحقق من اتصال الإنترنت وحاول مجدداً'
+  );
   return id;
 }
 

@@ -74,6 +74,7 @@ export function useAddForm() {
 
   /* نفس validateForm في الأصل: تحقق من الحقول ثم بناء الإعلان — بدون أي كتابة */
   const buildAd = useCallback((): any | null => {
+   try {
     const ownerName = val('owner-name');
     const phone = normPhone(val('phone'));
     const region = val('region');
@@ -129,6 +130,12 @@ export function useAddForm() {
       _codeIsTemp: true,
       photos: [] as string[],
     };
+   } catch (e: any) {
+     /* نفس validateForm في الأصل */
+     console.error('validateForm error:', e);
+     toast('❌ حدث خطأ أثناء التحقق من البيانات');
+     return null;
+   }
   }, [featured, toast, user]);
 
   /* نفس openPreview في الأصل: يعرض المعاينة بنص buildAdMsg قبل أي إرسال */
@@ -239,7 +246,8 @@ export function useAddForm() {
       inProgress.current = false;
       setSubmitBtnBusy(false);
       /* نفس submitAdDirect في الأصل: رسالة الخطأ أو «حدث خطأ غير معروف»، وأخطاء الشبكة ليها نص مختلف */
-      let msg = err?.message || 'حدث خطأ غير معروف';
+      /* نفس الأصل: رسالة مختلفة لكل مسار — submitAdDirect بتقول «حدث خطأ غير معروف»، وconfirmSend «حدث خطأ أثناء إرسال الإعلان» */
+      let msg = err?.message || (mode === 'direct' ? 'حدث خطأ غير معروف' : 'حدث خطأ أثناء إرسال الإعلان');
       if (String(msg).includes('network') || String(msg).includes('fetch')) msg = 'تحقق من اتصال الإنترنت';
       toast('❌ ' + msg);
     }
