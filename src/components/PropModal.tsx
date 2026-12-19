@@ -155,6 +155,8 @@ export default function PropModal() {
             className="prop-modal-imgs" id="modal-imgs-wrap"
             ref={wrapRef}
             onMouseDown={onMouseDown}
+            onDragStart={(e) => e.preventDefault()}
+            onClickCapture={(e) => { if (justDragged.current) { e.preventDefault(); e.stopPropagation(); } }}
             onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
             onTouchEnd={(e) => {
               if (!touch.current) return;
@@ -169,7 +171,7 @@ export default function PropModal() {
             <div
               className="modal-slides-track" id="modal-slides-track"
               ref={trackRef}
-              style={{ transform: `translateX(${idx * 100}%)`, transition: 'transform .3s ease' }}
+              style={{ transform: `translateX(${idx * 100}%)` }}
             >
               {photos.map((url, i) => (
                 <div className="modal-slide" data-idx={i} key={i}>
