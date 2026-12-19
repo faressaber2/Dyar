@@ -23,6 +23,9 @@ import {
   copyPhone, adminLogout, adminSearchAds, renderAdminPanel, saOpenTab, updateNotifDot, adminFab,
 } from '../lib/admin';
 import {
+  configureAdminSubAdmins, saToggleAll, saTogglePerm, createSubAdmin, deleteSubAdmin, editSubAdminPerms, doRenderSubAdmins,
+} from '../lib/adminSubAdmins';
+import {
   configureAdminUsers, toggleBlockUser, adminGrantFullAdmin, adminTogglePass, adminResetPass,
   adminViewUserAds, adminViewBrokerAds, closeBrokerAdsAdmin, closeBrokerAdsAdminBtn,
   adminBaaDeleteAd, adminDeleteAllBrokerAds, adminBaaEditAd,
@@ -492,6 +495,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     registerGlobals({
       openAdmin: () => setAdminOpen(true),
       adminFab: () => adminFab(),
+      _saToggleAll: () => saToggleAll(),
+      _saTogglePerm: (k: string) => saTogglePerm(k),
+      createSubAdmin: () => createSubAdmin(),
+      deleteSubAdmin: (p: string) => deleteSubAdmin(p),
+      editSubAdminPerms: (i: number) => editSubAdminPerms(i),
+      _doRenderSubAdmins: (l: any[]) => doRenderSubAdmins(l),
       closeAdmin: () => setAdminOpen(false),
       adminLogin, switchAdminTab, approveAd, rejectAd, deleteAd: adminDeleteAd,
       toggleFeaturedAd, copyPhone, adminLogout, adminSearchAds, renderAdminPanel,
@@ -505,6 +514,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     configureAdminUsers({ toast, confirm, refreshDB: () => refreshDB(true) });
     configureAdminSettings({ toast });
+    configureAdminSubAdmins({ toast, confirm });
     registerGlobals({
       saveSettings, testDBConnection, setStatsChartMode,
       renderNotifyPanel, sendAdminNotification, setPushSecretPrompt,

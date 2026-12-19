@@ -12,6 +12,7 @@ import { escapeHTML, waClean } from '../utils/arabic';
 import { hashPassword, verifyPassword, verifyPasswordDetailed } from '../utils/crypto';
 import { sendPushToUser, osMarkAdminDevice } from '../services/onesignal';
 import { renderUsersPanel, renderBrokersPanel } from './adminUsers';
+import { renderSubAdminsPanel } from './adminSubAdmins';
 import { renderSettingsPanel } from './adminSettings';
 import { renderStatsPanel } from './adminStats';
 import { renderNotifyPanel, ensureNotifyTab } from './adminNotify';
@@ -255,6 +256,7 @@ function renderTabContent(tab: string) {
   if (tab === 'ads') { renderAdminPanel(); return; }
   if (tab === 'users') { renderUsersPanel(); return; }
   if (tab === 'brokers') { renderBrokersPanel(); return; }
+  if (tab === 'subadmins') { renderSubAdminsPanel(); return; }
   if (tab === 'settings') { renderSettingsPanel(); return; }
   if (tab === 'featured') { renderFeaturedTab(); return; }
   if (tab === 'stats') { renderStatsPanel(); return; }

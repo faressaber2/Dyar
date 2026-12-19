@@ -652,3 +652,12 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
 (تعريف بس، والنداء الوحيد لـ `hide` جوه `cancelAdSubmit`) — يعني الأوفرلايين دول كود ميت في الأصل
 كمان، ومش ناقصين في النسخة. فاللي ناقص فعليًا بعد الشاشة والزر = حقول الحسابات الفرعية فقط
 (ومعاها ريندرر التبويب نفسه).
+
+**تبويب الحسابات الفرعية (p10) — اتنقل واتقيس:**
+`src/lib/adminSubAdmins.ts`: `ALL_PERMISSIONS` + `renderSubAdminsPanel` + `doRenderSubAdmins` +
+`saToggleAll` + `saTogglePerm` + `createSubAdmin` + `deleteSubAdmin` + `editSubAdminPerms`،
+منقولين حرفيًا من app.js (8661-8930) بنفس الماركب والـ inline styles. اتوصلوا في `renderTabContent`
+(`if (tab === 'subadmins')`) واتعرضوا عالميًا في `registerGlobals`، و`configureAdminSubAdmins({toast, confirm})`.
+القياس مقابل الأصل ببيانات حقيقية (2 حساب فرعي مزروعين): 73 عقدة، ارتفاع 1095، **صفر فروق في المقاييس**،
+وفرق بكسل 283 من 1,316,640 كله anti-aliasing لشريحة صلاحية واحدة عرضها اتقاس 97.8 مقابل 97.7 (فرق 0.1px
+على عنصر واحد والباقي مطابق — مقبول بقاعدة الـ 1px).
