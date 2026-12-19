@@ -48,7 +48,10 @@ export async function loadDBAsync(forceRefresh?: boolean) {
           if (saved) dbCache = JSON.parse(saved);
         } catch (_e) {}
       }
-      return dbCache || { pending: [], approved: [] };
+      /* مفيش كاش ومفيش شبكة → ده خطأ حقيقي، لازم يوصل للواجهة (حالة خطأ بزر إعادة محاولة)
+         بدل ما نرجّع فاضي ونقول للمستخدم «مفيش إعلانات» وهو عنده إعلانات. */
+      if (!dbCache) throw e;
+      return dbCache;
     } finally {
       dbFetchPromise = null;
     }

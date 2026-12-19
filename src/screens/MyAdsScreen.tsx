@@ -30,7 +30,7 @@ const ADD_BTN =
 
 
 export default function MyAdsScreen({ active }: { active?: boolean }) {
-  const { user, db, dbLoading, go, toast, confirm, refreshDB } = useApp();
+  const { user, db, dbLoading, dbError, go, toast, confirm, refreshDB } = useApp();
   const [q, setQ] = useState('');
   /* آخر عمليات البحث — نفس renderMyAdsRecentSearches في الأصل: تظهر بس والخانة فاضية */
   const [recent, setRecent] = useState<string[]>([]);
@@ -124,6 +124,13 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
       <div id="myads-grid">
         {dbLoading && !filtered.length ? (
           <SkeletonCards count={4} />
+        ) : dbError && !filtered.length ? (
+          <div className={EMPTY}>
+            <div className={EICO}>📡</div>
+            <div className={EMPTY_TITLE}>تعذّر تحميل إعلاناتك</div>
+            <div className={EMPTY_TEXT + ' mb-[16px]'}>اتأكد من اتصال الإنترنت وجرّب تاني</div>
+            <button onClick={() => refreshDB(true)} className={ADD_BTN}>🔄 حاول تاني</button>
+          </div>
         ) : !filtered.length ? (
           q ? (
             <div className={EMPTY}>
