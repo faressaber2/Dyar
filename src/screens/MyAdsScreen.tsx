@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import SkeletonCards from '../components/SkeletonCards';
 import { escapeHTML, getMyAds, matchMyAdSearch, PROP_ICON, PROP_LABEL } from '../lib/ads';
 import { deleteAdFromSB, saveDB, loadDB, saveAdToSB } from '../lib/storage';
 import { openEditModal, requestFeaturedFromMyAds } from '../lib/editAd';
@@ -29,7 +30,7 @@ const ADD_BTN =
 
 
 export default function MyAdsScreen({ active }: { active?: boolean }) {
-  const { user, db, go, toast, confirm, refreshDB } = useApp();
+  const { user, db, dbLoading, go, toast, confirm, refreshDB } = useApp();
   const [q, setQ] = useState('');
   /* آخر عمليات البحث — نفس renderMyAdsRecentSearches في الأصل: تظهر بس والخانة فاضية */
   const [recent, setRecent] = useState<string[]>([]);
@@ -121,7 +122,9 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
         ) : null}
       </div>
       <div id="myads-grid">
-        {!filtered.length ? (
+        {dbLoading && !filtered.length ? (
+          <SkeletonCards count={4} />
+        ) : !filtered.length ? (
           q ? (
             <div className={EMPTY}>
               <div className={EICO}>🔍</div>

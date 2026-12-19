@@ -3926,3 +3926,17 @@ body{ padding-bottom: var(--nav-h, 72px) !important; }
 
 /* حسابي: حشوة سفلية تخلّي آخر المحتوى يعدّي زر المساعد العائم (كان بيغطي «تغيير كلمة المرور») */
 #s-account.fullpage.active{ padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   سكيلتون لود — طلب فارس (١٩ ديسمبر ٢٠٢٦): بدل الفراغ أو السبينر،
+   هيكل بنفس مقاس العنصر الحقيقي عشان مفيش قفزة لما البيانات توصل.
+   الشيمر ناعم وبطيء، وبيتقفل مع prefers-reduced-motion (قاعدة عامة فوق).
+   ══════════════════════════════════════════════════════════════════ */
+.sk-hf{ width:210px; height:270px; }
+.sk-hf-img{ height:118px; border-radius:0; }
+.sk-hf-body{ padding:12px; display:flex; flex-direction:column; gap:8px; }
+.skeleton{ animation-duration:2.2s !important; }   /* أبطأ من الأصل (1.4s) — أهدى */
+@media (prefers-reduced-motion: reduce){
+  .skeleton{ animation: none !important; }
+}

@@ -11,7 +11,7 @@ const HF_ICON: Record<string, string> = { apt: '🏠', house: '🏡', chalet: '�
 
 export default function SHome({ active }: { active?: boolean }) {
 
-  const { user, brokerProfile, db, favs, go, toast, openPropModal, toggleFav, updateBrokerHomeCard } = useApp();
+  const { user, brokerProfile, db, dbLoading, favs, go, toast, openPropModal, toggleFav, updateBrokerHomeCard } = useApp();
 
   /* كارت الحساب/الزائر — نفس updateBrokerHomeCard في الأصل */
   useEffect(() => { if (active) updateBrokerHomeCard(); }, [active, updateBrokerHomeCard, brokerProfile, user]);
@@ -38,7 +38,7 @@ export default function SHome({ active }: { active?: boolean }) {
       const ad = (db.approved || []).find((a) => a.id === (rv && rv.id));
       return ad ? { ad, ts: (rv && rv.ts) || 0 } : null;
     }).filter(Boolean) as { ad: any; ts: number }[];
-  const showFeatured = !hasBrokerProfile && !isAdm && (rvAds.length > 0 || latestAds.length > 0);
+  const showFeatured = !hasBrokerProfile && !isAdm && (dbLoading || rvAds.length > 0 || latestAds.length > 0);
   const brokerStats = {
     approved: myAds.approved.length,
     pending: myAds.pending.length,
@@ -337,6 +337,20 @@ export default function SHome({ active }: { active?: boolean }) {
         <div id="home-section-action" onClick={() => go('tourist')} style={{fontSize: '11px', fontWeight: '800', color: rvAds.length ? '#aaa' : '#0077b6', cursor: 'pointer'}}>{rvAds.length ? 'مسح ›' : 'عرض الكل ›'}</div>
       </div>
       <div id="home-featured-scroll" style={{display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px', scrollSnapType: 'x proximity', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none'}}>
+        {dbLoading && latestAds.length === 0 ? (
+          /* سكيلتون بنفس مقاس كارت العروض الحقيقي (210×270) — مفيش قفزة لما البيانات توصل */
+          [0, 1, 2].map((i) => (
+            <div className="hf-card sk-hf" key={'sk' + i} aria-hidden="true">
+              <div className="sk-hf-img skeleton" />
+              <div className="sk-hf-body">
+                <div className="sk-line w80 h16 skeleton" />
+                <div className="sk-line w60 skeleton" />
+                <div className="sk-line w40 skeleton" />
+                <div className="sk-line w100 h20 skeleton" style={{ marginTop: 'auto' }} />
+              </div>
+            </div>
+          ))
+        ) : null}
         {(rvAds.length ? rvAds.map((x) => ({ ad: x.ad, badge: rvTimeLabel(x.ts) })) : latestAds.map((a) => ({ ad: a, badge: a.featured ? '⭐ مميز' : 'جديد' }))).map(({ ad, badge }, i) => {
           const st = PROP_BG[ad.propType] || PROP_BG.apt;
           const dealColor = ad.dealType === 'sale' ? '#0a1628' : '#0077b6';
