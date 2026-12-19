@@ -7,7 +7,7 @@
 /* لازم يكون أول سطر فعلي في الملف عشان OneSignal يشتغل صح */
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-var SW_VERSION = 'diyar-sw-v4-onesignal';
+var SW_VERSION = 'diyar-sw-v5-onesignal';
 
 /* ملفات ثقيلة وبتتغيّر نادرًا: كاش أولًا (cache-first). لو غيّرت واحد منهم، غيّر SW_VERSION فوق. */
 var STATIC_CACHE_PATHS = ['/fonts.css', '/native-splash.png', '/icon-192.png', '/icon-512.png'];
@@ -63,7 +63,12 @@ self.addEventListener('fetch', function(event){
   /* للتنقل بين الصفحات (navigation) */
   if(event.request.mode === 'navigate'){
     event.respondWith(
-      fetch(event.request).catch(function(){
+      /* لو الجهاز أوفلاين، متجربش الشبكة خالص: الـHTTP cache ممكن يرجّع هيكل HTML
+         من غير الـJS فيطلع للمستخدم صفحة بيضا. نروح لصفحة الأوفلاين على طول. */
+      (self.navigator && self.navigator.onLine === false
+        ? Promise.reject(new Error('offline'))
+        : fetch(event.request)
+      ).catch(function(){
         return caches.match('/offline.html').then(function(cached){
           if(cached) return cached;
           /* لو مش موجودة في الكاش لأي سبب — حاول تجيبها مباشرة كملاذ أخير

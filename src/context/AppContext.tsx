@@ -247,9 +247,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (bp && user && (bp.linkedPhone === user.phone || bp.phone === user.phone)) resolved = 'broker-account';
     }
     setScreenState(resolved);
-    /* كل انتقال شاشة entry — فالرجوع بيرجع للشاشة اللي قبلها */
-    if (!applyingHistory.current) pushScreen(resolved);
-    try { sessionStorage.setItem('_diyar_last_screen', resolved); } catch (e) {}
+    /* نفس app.js:1972 — شاشة النجاح مش بتتحفظ ولا بتتدفع في الـhistory،
+       فالرجوع بعد الريلود بيرجع للشاشة اللي قبلها مش للنجاح */
+    if (resolved !== 'success') {
+      if (!applyingHistory.current) pushScreen(resolved);
+      try { sessionStorage.setItem('_diyar_last_screen', resolved); } catch (e) {}
+    }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [user]);
 
