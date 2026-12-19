@@ -544,7 +544,7 @@ export default function SAdd({ active }: { active?: boolean }) {
         </div>
 
         <div className={SUBMIT_WRAP} id="submit-btn-wrap">
-          <button className={SUBMIT_BTN} id="submit-ad-btn" onClick={() => form.openPreview()} disabled={form.busy}>
+          <button className={SUBMIT_BTN} id="submit-ad-btn" onClick={() => form.submitDirect()} disabled={form.busy}>
             <svg width={20} height={20} viewBox="0 0 24 24" fill="white" style={{flexShrink: '0'}}><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
             إرسال الإعلان
           </button>

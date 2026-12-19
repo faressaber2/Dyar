@@ -173,11 +173,10 @@ export function useAddForm() {
     if (cancelBtn) cancelBtn.classList.toggle('hidden', !on);
   }, []);
 
-  /* نفس confirmSend في الأصل: نجاح فوري للمستخدم والحفظ/الرفع في الخلفية */
-  const submit = useCallback(async () => {
+  /* المسارين منفصلين زي الأصل:
+     submitAdDirect = زر «إرسال الإعلان» (من غير معاينة) · confirmSend = زر الإرسال جوه المعاينة */
+  const doSubmit = useCallback(async (ad: any, mode: 'direct' | 'review') => {
     if (busy) return;
-    const ad: any = pendingAd.current || buildAd();
-    if (!ad) return;
     closePreview();
 
     setBusy(true);
@@ -190,7 +189,7 @@ export function useAddForm() {
       setLastAd(ad);
       setPhotos([]); setPreviews([]); setBusy(false); setPct(0); setFeatured(false);
       resetAddFlags();
-      toast('✅ تم إرسال إعلانك للمراجعة!');
+      toast(mode === 'direct' ? '✅ تم إرسال إعلانك بنجاح!' : '✅ تم إرسال إعلانك للمراجعة!');
       go('success');
 
       const photoFiles = photos.slice();
@@ -219,13 +218,30 @@ export function useAddForm() {
         inProgress.current = false;
         setSubmitBtnBusy(false);
       })();
-    } catch (e: any) {
+    } catch (err: any) {
       setBusy(false);
       inProgress.current = false;
       setSubmitBtnBusy(false);
-      toast('❌ ' + (e?.message || 'حدث خطأ'));
+      /* نفس submitAdDirect في الأصل: رسالة الخطأ أو «حدث خطأ غير معروف»، وأخطاء الشبكة ليها نص مختلف */
+      let msg = err?.message || 'حدث خطأ غير معروف';
+      if (String(msg).includes('network') || String(msg).includes('fetch')) msg = 'تحقق من اتصال الإنترنت';
+      toast('❌ ' + msg);
     }
-  }, [busy, buildAd, closePreview, featured, go, photos, refreshDB, setLastAd, setSubmitBtnBusy, toast, user]);
+  }, [busy, closePreview, go, photos, refreshDB, setLastAd, setSubmitBtnBusy, toast]);
+
+  /* زر «إرسال الإعلان» في الأصل بينادي submitAdDirect — من غير معاينة */
+  const submitDirect = useCallback(() => {
+    const ad: any = buildAd();
+    if (!ad) return;
+    return doSubmit(ad, 'direct');
+  }, [buildAd, doSubmit]);
+
+  /* زر الإرسال جوه المعاينة في الأصل بينادي confirmSend */
+  const submit = useCallback(() => {
+    const ad: any = pendingAd.current;
+    if (!ad) return;
+    return doSubmit(ad, 'review');
+  }, [doSubmit]);
 
   /* نفس cancelAdSubmit في الأصل */
   const cancelAdSubmit = useCallback(() => {
@@ -332,7 +348,7 @@ export function useAddForm() {
 
   return {
     photos, previews, addPhotos, removePhoto,
-    buildAd, openPreview, closePreview, submit, cancelAdSubmit,
+    buildAd, openPreview, closePreview, submit, submitDirect, cancelAdSubmit,
     busy, pct, featured, setFeatured, settings, aiGenerateDesc, aiBusy,
   };
 }
