@@ -635,3 +635,11 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
 فالناقص الحقيقي = شاشة البداية للتطبيق المثبّت، مش للمتصفح.
 ماركبها في الأصل: `<div id="native-splash-2"><img src="native-splash.png" alt="ديار" width="2432" height="4320" style="width:100%;height:100vh;object-fit:cover"></div>`
 والملف `native-splash.png` موجود في `public/`.
+
+**شاشة البداية (p8) — اتعملت واتقاست:**
+`native-splash` + `native-splash-2` اتضافوا في `index.html` بنفس ماركب الأصل، والقرار بالإظهار
+في `<head>` قبل الرسم (نفس سكربت الأصل حرفيًا)، والتوقيت في `bootSplash()` جوه `pwaBoot.ts`
+(2000ms + fade 650ms، وبيبدأ بعد DOMContentLoaded زي ما app.js كان في آخر الـ body).
+التحقق: في المتصفح العادي مخفية دايمًا (زي الأصل)، وفي وضع standalone بتظهر وتختفي بنفس التوقيت،
+وفرق البكسل مقابل الأصل = **0 من 1,316,640**.
+ملاحظة: ref2 كان ناقصه `native-splash.png` فكانت صورة الأصل مكسورة في المقارنة — اتنسخ في ref2.

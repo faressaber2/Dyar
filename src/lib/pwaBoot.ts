@@ -1,7 +1,25 @@
 /* تسجيل Service Worker + OneSignal + اكتشاف انقطاع النت — منقول من legacy/index.html (نفس السلوك) */
 import { ONESIGNAL_APP_ID } from '../constants';
 
+/* ── شاشة البداية في وضع التطبيق المثبّت — نفس app.js سطر 5-25:
+      القرار بالإظهار/الإخفاء بيتاخد في <head> قبل الرسم، وهنا بس توقيت الإخفاء (2000ms + fade 650ms). ── */
+function bootSplash() {
+  const run = () => {
+    const splash2 = document.getElementById('native-splash-2');
+    if (!splash2) return;
+    if (window.getComputedStyle(splash2).display === 'none') return;
+    setTimeout(() => {
+      splash2.classList.add('hide');
+      setTimeout(() => { splash2.style.display = 'none'; }, 650);
+    }, 2000);
+  };
+  /* الأصل بيبدأ العدّاد بعد ما الصفحة تخلص تحميل الـ DOM (app.js في آخر الـ body) */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+}
+
 export function bootPWA() {
+  bootSplash();
   /* ── 1. تسجيل Service Worker ──
      OneSignal بيسجّل sw.js بنفسه برابط فيه ?appId=… — لو سجّلناه إحنا كمان بالرابط العادي
      الاتنين بيبدّلوا بعض ورا ورا (skipWaiting) فالتطبيق يفضل يعمل ريفريش. فبنسيبه يسجّله،
