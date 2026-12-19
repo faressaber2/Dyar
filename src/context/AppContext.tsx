@@ -140,6 +140,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [dbLoading, setDbLoading] = useState(true);
   /* نفس showListings في الأصل: فشل تحميل + مفيش أي بيانات محلية → حالة خطأ واضحة */
   const [dbError, setDbError] = useState(false);
+  const welcomedRef = useRef(false);
   const [settings, setSettings] = useState<any>(loadSettings);
   const [adminOpen, setAdminOpen] = useState(false);
   const [listingsCat, setListingsCat] = useState('');
@@ -190,6 +191,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const phone = user && (user as any).phone ? String((user as any).phone) : '';
     if (!phone || (user as any).isAdmin) return;
+    /* نفس الأصل (app.js:5449): ترحيب مرة واحدة عند استرجاع جلسة محفوظة */
+    if (!welcomedRef.current) { welcomedRef.current = true; toast('🎉 مرحباً بعودتك!'); }
     let cancelled = false;
     (async () => {
       try {
