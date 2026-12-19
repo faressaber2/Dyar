@@ -166,6 +166,9 @@ export default function SAdd({ active }: { active?: boolean }) {
     ['btn-shop-sale','btn-shop-rent'].forEach((id) => {
       const b = document.getElementById(id); if (b) b.classList.toggle('on', id === 'btn-shop-' + val);
     });
+    /* نفس الأصل: تسمية السعر بتتغير حسب نوع معاملة المحل */
+    const priceLbl = document.getElementById('price-lbl');
+    if (priceLbl) priceLbl.textContent = val === 'sale' ? 'سعر التمليك (ج.م)' : 'الإيجار السنوي (ج.م)';
   }
 
   function onRentTypeChange() {
