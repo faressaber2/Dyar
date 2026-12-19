@@ -189,7 +189,7 @@ export async function changeUserPassword() {
   const newPass = String(np.value || '').trim();
   const confPass = String(cp.value || '').trim();
   if (!newPass || newPass.length < 4) { d.toast('⚠️ كلمة المرور يجب أن تكون ٤ أحرف على الأقل'); return; }
-  if (newPass !== confPass) { d.toast('❌ كلمتا المرور غير متطابقتين'); return; }
+  if (newPass !== confPass) { d.toast('❌ كلمتا المرور غير متطابقتان'); return; }
   const hashed = await hashPassword(newPass);
   const me = await fetchUserByPhone(myPhone());
   if (!me) { d.toast('❌ لم يُعثر على حسابك'); return; }
@@ -309,7 +309,7 @@ export async function bacChangePassword() {
   const newPass = String(np.value || '').trim();
   const confPass = String(cp.value || '').trim();
   if (!newPass || newPass.length < 4) { d.toast('⚠️ كلمة المرور يجب أن تكون ٤ أحرف على الأقل'); return; }
-  if (newPass !== confPass) { d.toast('❌ كلمتا المرور غير متطابقتين'); return; }
+  if (newPass !== confPass) { d.toast('❌ كلمتا المرور غير متطابقتان'); return; }
   const hashed = await hashPassword(newPass);
   const me = await fetchUserByPhone(myPhone());
   if (!me) { d.toast('❌ لم يُعثر على حسابك'); return; }
