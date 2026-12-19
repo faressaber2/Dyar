@@ -1,10 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 /* الشريط السفلي — نفس عناصر وأصناف التطبيق الأصلي (renderBottomNav في app.js) */
 export default function BottomNav() {
   const { screen, go, isAdmin, isBroker, setAdminOpen, user } = useApp();
   const [tapped, setTapped] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement | null>(null);
+
+  /* ارتفاع الشريط بيتقاس ويتحط في --nav-h — شاشة النجاح بتاخد المساحة فوقه بالظبط */
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const apply = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--nav-h', h + 'px');
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    window.addEventListener('orientationchange', apply);
+    return () => {
+      window.removeEventListener('resize', apply);
+      window.removeEventListener('orientationchange', apply);
+    };
+  }, []);
 
   const navMap = isAdmin
     ? [
@@ -42,7 +60,7 @@ export default function BottomNav() {
   }
 
   return (
-    <div className="bottom-nav" id="bottom-nav">
+    <div className="bottom-nav" id="bottom-nav" ref={navRef}>
       {navMap.map((it) => (
         <button
           key={it.id}

@@ -3737,3 +3737,54 @@ body.prop-modal-open #ai-fab{ display:none !important; }
 /* 🏪 صف أزرار فلتر نوع المحل (تمليك / إيجار سنوي) */
 .shop-type-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:2px 0; }
 
+
+
+
+/* ══════════════════════════════════════════════════════════════════
+   شاشة النجاح بتاخد كل المساحة فوق الشريط السفلي — تغيير مقصود بطلب فارس
+   (١٩ ديسمبر ٢٠٢٦: «الشريط يظهر عادي»، بس الشاشة تملأ المساحة اللي فوقه،
+   من غير إطار صفحة ولا بلوك جوه صفحة متحوّطة، والحواف توصل لآخر الشاشة يمين وشمال).
+   الأصل: `#s-success` بلوك static جوه `.wrap` (حشوة 16px/14px) فبيبان كجزء من صفحة.
+   هنا: الشاشة مثبّتة من أول الشاشة لآخر مساحة فوق الشريط (`--nav-h` بيتقاس من الشريط نفسه)،
+   full-bleed، وبتسكرول جواها لو المحتوى أطول. الشريط السفلي زي ما هو.
+   الخروج: زرار «الرئيسية» و«متابعة إعلاناتي» في آخر الشاشة (نفس الأصل) + رجوع الموبايل.
+   ══════════════════════════════════════════════════════════════════ */
+#s-success.active{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:var(--nav-h, 72px);
+  z-index:49;              /* تحت الشريط السفلي (50) — أي فرق تقريب بيختفي وراه */
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding-top:env(safe-area-inset-top,0px);
+  background:radial-gradient(circle at 50% 0%, #16274a 0%, var(--navy) 55%, #060d18 100%);
+}
+#s-success.active .bp-wrap{ min-height:100%; }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   صفحات كاملة بدل بلوك جوه الصفحة — تغيير مقصود بطلب فارس (١٩ ديسمبر ٢٠٢٦):
+   «أي حاجة مبنية كبلوك جوه الصفحة اجعلها صفحة كاملة».
+   الشاشة اللي عليها كلاس `fullpage` بتاخد كل المساحة فوق الشريط السفلي:
+   من أول الشاشة لآخر مساحة فوق الشريط (`--nav-h` مقاس من الشريط نفسه)،
+   الحواف توصل لآخر الشاشة يمين وشمال، المحتوى يبدأ من فوق، وبتسكرول جواها.
+   مطبّق لحد الآن على: شاشة النجاح، مصيف، إعلاناتي (باقي الشاشات مستنية موافقته).
+   ══════════════════════════════════════════════════════════════════ */
+.screen.fullpage.active{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:var(--nav-h, 72px);
+  z-index:45;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  background:#f5f2ea;                     /* نفس خلفية الصفحة، بس الشاشة بقت هي الصفحة */
+  padding:calc(16px + env(safe-area-inset-top, 0px)) 14px calc(20px + env(safe-area-inset-bottom, 0px));
+}

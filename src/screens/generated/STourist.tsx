@@ -13,7 +13,7 @@ const ICO = 'text-[28px] flex items-center justify-center min-w-[28px]';
 
 export default function STourist({ active }: { active?: boolean }) {
   return (
-    <div id="s-tourist" className={'screen' + (active ? ' active' : '')}>
+    <div id="s-tourist" className={'screen fullpage' + (active ? ' active' : '')}>
       <button className={BACK} onClick={(e) => act("go('home')")(e)}>
         ← رجوع
       </button>

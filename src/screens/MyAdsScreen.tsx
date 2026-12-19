@@ -96,7 +96,7 @@ export default function MyAdsScreen({ active }: { active?: boolean }) {
       : all.length + ' إعلان (' + mine.approved.length + ' منشور · ' + mine.pending.length + ' في الانتظار)';
 
   return (
-    <div id="s-myads" className={'screen' + (active ? ' active' : '')}>
+    <div id="s-myads" className={'screen fullpage' + (active ? ' active' : '')}>
       <button className={BACK} onClick={() => go('home')}>← رجوع</button>
       <div className="sec-title text-center text-[22px] font-black mb-[4px] [text-rendering:optimizeLegibility] [-webkit-font-smoothing:antialiased]">📋 إعلاناتي</div>
       <div className="inline-flex items-center gap-[6px] bg-[rgba(201,168,76,.10)] text-center text-[#7a5c00] border border-[rgba(201,168,76,.25)] px-[14px] py-[6px] rounded-[50px] text-[12px] font-extrabold mt-[5px] mb-[20px]" id="myads-sub">{subText || 'إعلاناتك المرسلة والمنشورة'}</div>
