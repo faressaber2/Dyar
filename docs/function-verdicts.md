@@ -44,3 +44,12 @@
 | `sbFetch` | `services/firebase.ts`. |
 | `clearUploadedMedia` | حالة `photos` في فورم الإضافة. |
 | `_normalizeArabic` | `normalizeAr` في `utils/arabic.ts`. |
+
+## فقاعة تثبيت PWA — مش موجودة في الأصل أصلًا
+
+`pwa-install-wrap` و`pwa-stars-bg` و`pwa-bubble-kf` مذكورين في app.js بس **مفيش أي عنصر بالـids دي في أي HTML** (لا `index.html` ولا `legacy/index.html` ولا `ref2/index.html`).
+- `#pwa-install-wrap` مذكور مرة واحدة بس (app.js:6442) — سطر بيخفيه بعد التثبيت.
+- `#pwa-stars-bg` في IIFE (app.js:6188) بتبني 6 دوائر و30 نقطة… وبترجع فورًا `if(!bg) return;` لأن العنصر مش موجود.
+- `#pwa-bubble-kf` و`@keyframes pwaBubble` مش بيتحقنوا أبدًا لنفس السبب.
+
+يعني «الفقاعة بالنجوم والأنيميشن» كود ميت. اللي بيظهر للمستخدم فعلًا هو `_pwaShellOpen` (app.js:6294) — نفس الأوفرلاي اللي النسخة عندها (`pwa-overlay` + `installPWAFromOverlay`). **مفيش حاجة تتبني، ومش هخترع فقاعة مش موجودة في الأصل.**
