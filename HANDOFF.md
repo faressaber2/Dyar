@@ -682,3 +682,6 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
 الناقص المؤكد: dragStart/dragMove/dragEnd (ترتيب الصور بالسحب)، _normalizeArabic (تطبيع البحث العربي)،
 _aiLoadHistoryFromDB (تاريخ محادثة المساعد)، updateUserBadge (شارة المستخدم)،
 _deleteCollectionVerified/_deleteDocsInBatches (حذف مجموعات Firestore على دفعات).
+
+**النصوص العربية:** من الـ110 اللي الجرد سردهم (40)، صفر فراغ حقيقي: 27 أجزاء كود، 5 في كود ميت، 3 تعليقات، 5 موجودة بلفظ مطابق.
+الـ70 الباقيين محتاجين توليد من الأصل كامل — جزء من إعادة الجرد النهائية.
