@@ -704,3 +704,12 @@ _deleteCollectionVerified/_deleteDocsInBatches (حذف مجموعات Firestore 
 
 **تغيير مقصود عن الأصل (سكرول «أحدث العروض»):** `#home-featured-scroll` بقى `overscroll-behavior-x: contain; overscroll-behavior-y: auto;`.
 السبب: الأصل بيحط `overscroll-behavior: contain` على الاتجاهين، فالسحب الرأسي اللي يبدأ فوق بطاقات العروض بيتحبس جوه الصف والصفحة مش بتتزحلق (شكوى فارس، ووافقت عليها ماين). الأصل نفسه فيه نفس السلوك — يعني ده تحسين على الأصل مش مطابقة. الشكل مش اتغير.
+
+**تغيير مقصود عن الأصل (الشريط السفلي — طلب فارس، ١٩ ديسمبر ٢٠٢٦):** الشريط بقى **عائم بزوايا مدورة وبلور**.
+الأصل: `.bottom-nav` ملتصق بالحواف (`bottom:0;left:0;right:0`)، بدون زوايا مدورة، والبلور متشال منه بقصد للسرعة (بلوك `backdrop-filter:none` في الأصل).
+دلوقتي: `left/right:10px`، `bottom:calc(10px + safe-area-inset-bottom)`، `border-radius:22px`، `background:rgba(255,255,255,.66)`، `backdrop-filter:blur(22px) saturate(1.8)` (نفس وصفة البلور الأصلية للشريط)، إطار `rgba(201,168,76,.38)` (الذهبي)، ظل `0 10px 30px rgba(10,22,40,.18)`.
+كمان: مؤشر الصفحة النشطة بقى حبّة (pill) ذهبية شفافة `rgba(201,168,76,.18)` بدل الشريط الذهبي فوق الحافة، والمسافات اتظبطت (`padding:6px` للشريط، `3px 10px` للعنصر، أيقونة 21px بـ line-height 1.15).
+تعديلات تابعة لازم بسبب الطفو: `body` padding-bottom 96px · `#s-register`/`#s-favs` نفس المسافة · `.toast` 118px · `.smart-toast` 122px · `#ai-fab` 116px (كان هيتغطى بحافة الشريط).
+ديسكتوب (`min-width:900px`): عرض `calc(var(--col) - 24px)` ومتمركز. الـsafe-area محفوظة في كل الحالات.
+القياس (390×844، Chrome headless، dsf=2): الشريط 370×65.6 عند y=768.4، آخره 834 = 844−10 · radius 22px · blur `blur(22px) saturate(1.8)` · العنصر النشط 51.6px بارتفاع الحبّة الذهبية.
+**مش منشور:** التغيير ده لسه commit محلي على `react-vite-tailwind`، مستني موافقة فارس على السكرين شوت.
