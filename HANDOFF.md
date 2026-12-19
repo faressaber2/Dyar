@@ -676,3 +676,9 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
 **تبويب الإحصائيات (p12):** المحتوى اللي بيولّده `adminStats.ts` كان بيستخدم `settings-section` و
 `settings-section-title` بس (6 + 7)، فاتحوّلوا لنفس أدوات تبويب الإعدادات.
 النتيجة: صفر فرق بكسل في الشاشة (1,316,640) قبل التحويل وبعده — القسم كان مطابق أصلًا والتحويل حافظ عليه.
+
+**أحكام الدوال (p13) — 116 اسمًا مش موجود بالاسم:**
+58 مستبدلة بدليل · 23 ميتة في الأصل · 5 ناقصة مؤكدة · 30 محتاجة تأكيد فردي (مدرجة في الجرد).
+الناقص المؤكد: dragStart/dragMove/dragEnd (ترتيب الصور بالسحب)، _normalizeArabic (تطبيع البحث العربي)،
+_aiLoadHistoryFromDB (تاريخ محادثة المساعد)، updateUserBadge (شارة المستخدم)،
+_deleteCollectionVerified/_deleteDocsInBatches (حذف مجموعات Firestore على دفعات).
