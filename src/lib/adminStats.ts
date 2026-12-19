@@ -231,8 +231,8 @@ export function renderStatsPanel() {
   const holder = el('stats-content');
   if (!holder) return;
   holder.innerHTML =
-    '<div class="settings-section">' +
-      '<div class="settings-section-title">📊 نظرة عامة</div>' +
+    '<div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">' +
+      '<div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">📊 نظرة عامة</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
         statCard('📋', 'إجمالي الإعلانات', approved.length + pending.length, '#023e8a') +
         statCard('✅', 'منشورة', approved.length, '#0a7a4a') +
@@ -243,7 +243,7 @@ export function renderStatsPanel() {
       '</div>' +
     '</div>' +
     '<div class="settings-section finance-section" style="background:linear-gradient(135deg,#0a1628,#0d1e40);border-radius:16px;padding:16px">' +
-      '<div class="settings-section-title" style="color:#e8d08a;display:flex;align-items:center;gap:6px">💵 الإحصائيات المالية <span style="font-size:9px;font-weight:700;color:rgba(232,208,138,.7);background:rgba(201,168,76,.15);padding:2px 8px;border-radius:50px;border:1px solid rgba(201,168,76,.3)">تقديري</span></div>' +
+      '<div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase" style="color:#e8d08a;display:flex;align-items:center;gap:6px">💵 الإحصائيات المالية <span style="font-size:9px;font-weight:700;color:rgba(232,208,138,.7);background:rgba(201,168,76,.15);padding:2px 8px;border-radius:50px;border:1px solid rgba(201,168,76,.3)">تقديري</span></div>' +
       '<div style="background:linear-gradient(135deg,#c9a84c,#e8d08a);border-radius:14px;padding:16px;text-align:center;margin:10px 0 12px;box-shadow:0 6px 20px rgba(201,168,76,.25)">' +
         '<div style="font-size:11px;font-weight:800;color:#5a4712;margin-bottom:4px">إجمالي الدخل التقديري</div>' +
         '<div style="font-size:26px;font-weight:900;color:#0a1628">' + totalRevenue.toLocaleString('ar-EG') + ' <span style="font-size:14px">ج.م</span></div>' +
@@ -258,8 +258,8 @@ export function renderStatsPanel() {
         financeCard('🏘️', 'إجمالي قيمة السوق', totalMarketValue, approved.length + ' عقار معروض', '#a78bfa') +
       '</div>' +
     '</div>' +
-    '<div class="settings-section">' +
-      '<div class="settings-section-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+    '<div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">' +
+      '<div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">' +
         '<span>📈 النشاط على مر الوقت</span>' +
         '<div style="display:flex;align-items:center;gap:8px">' +
           '<span style="font-size:9px;font-weight:700;color:#9aaabb;text-transform:none;letter-spacing:0">' + chartUnitLabel + '</span>' +
@@ -274,27 +274,27 @@ export function renderStatsPanel() {
       chartCard('🏠', 'إعلانات جديدة', adsNewPerDay, '#0a7a4a') +
       chartCard('💵', 'الدخل التقديري ' + (_statsChartMode === 'months' ? 'الشهري' : 'اليومي'), revenuePerDay, '#c9a84c', { isMoney: true }) +
     '</div>' +
-    (valueRegionRows.length ? '<div class="settings-section">' +
-      '<div class="settings-section-title">💎 أعلى المناطق قيمةً (إجمالي أسعار العقارات)</div>' +
+    (valueRegionRows.length ? '<div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">' +
+      '<div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">💎 أعلى المناطق قيمةً (إجمالي أسعار العقارات)</div>' +
       valueRegionRows.map((r: any) => valueBar(r[0], r[1], maxRegionValue, '#c9a84c')).join('') +
     '</div>' : '') +
-    '<div class="settings-section">' +
-      '<div class="settings-section-title">🏠 الإعلانات حسب النوع</div>' +
+    '<div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">' +
+      '<div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">🏠 الإعلانات حسب النوع</div>' +
       typeBar('🏠 شقق', byType.apt || 0, approved.length, '#0077b6') +
       typeBar('🏡 بيوت', byType.house || 0, approved.length, '#d97706') +
       typeBar('🏖️ شاليهات', byType.chalet || 0, approved.length, '#0891b2') +
       typeBar('🌍 أراضي', byType.land || 0, approved.length, '#16a34a') +
       typeBar('🏪 محلات', byType.shop || 0, approved.length, '#7c3aed') +
     '</div>' +
-    (totalAccTyped ? '<div class="settings-section">' +
-      '<div class="settings-section-title">🧑‍💼 الحسابات حسب النوع</div>' +
+    (totalAccTyped ? '<div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">' +
+      '<div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">🧑‍💼 الحسابات حسب النوع</div>' +
       typeBar('🤝 سماسرة', byAccType['سمسار'] || 0, totalAccTyped, '#0077b6') +
       typeBar('🏠 ملاك', byAccType['مالك'] || 0, totalAccTyped, '#16a34a') +
       typeBar('🏢 شركات تسويق', byAccType['شركة تسويق عقاري'] || 0, totalAccTyped, '#7c3aed') +
       '<div style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:#5b21b6;font-weight:700">🏅 ' + verifiedCount + ' من ' + users.length + ' حساب موثّق</div>' +
     '</div>' : '') +
-    (regionRows.length ? '<div class="settings-section">' +
-      '<div class="settings-section-title">📍 أكثر المناطق إعلانات</div>' +
+    (regionRows.length ? '<div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">' +
+      '<div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">📍 أكثر المناطق إعلانات</div>' +
       regionRows.map((r: any) => typeBar(r[0], r[1], approved.length, '#0077b6')).join('') +
     '</div>' : '');
 }
