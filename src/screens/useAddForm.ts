@@ -198,6 +198,7 @@ export function useAddForm() {
           const code = await getNextAdCode();
           if (code) { ad.adCode = code; ad._codeIsTemp = false; }
         } catch (e) { }
+        let uploadFailed = false;
         try {
           const urls: string[] = [];
           for (let i = 0; i < photoFiles.length; i++) {
@@ -206,13 +207,28 @@ export function useAddForm() {
           }
           ad.photos = urls;
         } catch (e: any) {
+          uploadFailed = true;
           console.warn('[submit-bg] فشل رفع الصور:', e?.message);
         }
         const db2 = loadDB();
         db2.pending = (db2.pending || []).map((x) => (x.id === ad.id ? ad : x));
         saveDB(db2);
         setLastAd((prev) => (prev && prev.id === ad.id ? { ...ad } : prev));
-        try { await saveAdToSB(ad, 'pending'); } catch (e: any) { console.error('[submit-bg] حفظ Firebase:', e?.message); }
+        try {
+          await saveAdToSB(ad, 'pending');
+          /* نفس الأصل: الإعلان اتحفظ لكن من غير صوره — تحذير واضح بدل الصمت */
+          if (uploadFailed && photoFiles.length > 0 && (!ad.photos || !ad.photos.length)) {
+            toast('⚠️ تم حفظ الإعلان لكن فشل رفع الصور — راجع "إعلاناتي" لإعادة المحاولة');
+          }
+        } catch (e: any) {
+          /* نفس الأصل: فشل الحفظ النهائي — الإعلان محلي بس، والمستخدم لازم يعرف */
+          console.error('[submit-bg] فشل حفظ الإعلان نهائياً:', e?.message);
+          ad._sendFailed = true;
+          const db3 = loadDB();
+          db3.pending = (db3.pending || []).map((x) => (x.id === ad.id ? ad : x));
+          saveDB(db3);
+          toast('⚠️ تعذّر إرسال إعلانك (' + (ad.adCode || '') + ') — تحقق من الاتصال وأعد المحاولة من "إعلاناتي"');
+        }
         notifyAdminNewAd(ad).catch(() => {});
         try { await refreshDB(true); } catch (e) {}
         inProgress.current = false;

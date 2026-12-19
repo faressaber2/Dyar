@@ -35,6 +35,7 @@ import { setStatsChartMode } from '../lib/adminStats';
 import { configureAdminNotify, renderNotifyPanel, sendAdminNotification, setPushSecretPrompt, ntState } from '../lib/adminNotify';
 import { configureAdminDummy, addDummyProperties, clearDummyProperties } from '../lib/adminDummy';
 import { configureAdminClear, clearAllData } from '../lib/adminClear';
+import { setUploadToast } from '../services/cloudinary';
 import {
   configurePushAsk, maybeAskPushPermission, pushAskAccept, pushAskLater, schedulePushAsk,
   showPushAskSheet, closePushAskSheet, injectPushAskCss, pushAskCanShow,
@@ -418,12 +419,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try { await refreshDB(true); } catch (e) {}
   }, [refreshDB, toast]);
 
-  const logout = useCallback(async () => {
-    const ok = await confirm({
-      icon: '🚪', title: 'تسجيل الخروج', msg: 'هل تريد الخروج من حسابك الحالي؟',
-      okText: 'خروج', cancelText: 'إلغاء', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
-    });
-    if (!ok) return;
+  /* نفس logout في الأصل — من غير تأكيد، بيتنادى بعد ما المستخدم يوافق */
+  const doLogout = useCallback(async () => {
     const keep: Record<string, string | null> = {
       'fares_saved_phones': localStorage.getItem('fares_saved_phones'),
       'fares_db_cache': localStorage.getItem('fares_db_cache'),
@@ -441,7 +438,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setLoginOpen(true);
     toast('👋 تم تسجيل الخروج بأمان');
     go('home');
-  }, [confirm, go, toast]);
+  }, [go, toast]);
+
+  const logout = useCallback(async () => {
+    const ok = await confirm({
+      icon: '🚪', title: 'تسجيل الخروج', msg: 'هل تريد الخروج من حسابك الحالي؟',
+      okText: 'خروج', cancelText: 'إلغاء', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
+    });
+    if (!ok) return;
+    await doLogout();
+  }, [confirm, doLogout]);
+
+  /* نفس logoutBroker في الأصل: نص تأكيد مختلف لحساب المكتب */
+  const logoutBroker = useCallback(async () => {
+    const ok = await confirm({
+      icon: '🚪', title: 'تسجيل الخروج', msg: 'هل تريد الخروج من حساب المكتب؟',
+      okText: 'خروج', cancelText: 'إلغاء', okColor: 'linear-gradient(135deg,#dc2626,#b91c1c)',
+    });
+    if (!ok) return;
+    await doLogout();
+  }, [confirm, doLogout]);
 
   const guestBrowse = useCallback(() => {
     setLoginOpen(false);
@@ -527,6 +543,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     /* الأصل فيه openPropModal عامّة (app.js:7302) وبتتنادى من onclick نصي */
     registerGlobals({ openPropModal: (id: string) => openPropModal(id) });
     configureAdminClear({ toast, confirm });
+    setUploadToast(toast);
     registerGlobals({ clearAllData: () => clearAllData() });
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
@@ -569,7 +586,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         window.open('https://wa.me/' + ADMIN_PHONE + '?text=' + encodeURIComponent(msg), '_blank');
       },
       showListings: (cat: string, source: string) => showListings(cat, source),
-      logoutBroker: () => logout(),
+      logoutBroker: () => logoutBroker(),
       showUserMenu: () => logout(),
       closePropModal: () => closePropModal(),
       toggleFav: (id: string) => toggleFav(id),

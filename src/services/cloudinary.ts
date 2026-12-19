@@ -2,6 +2,10 @@
 import { CLOUDINARY_UPLOAD_URL, CLOUDINARY_UPLOAD_PRESET } from '../constants';
 
 export const activeUploads: any[] = [];
+
+/* نفس toast في الأصل — بيتوصّل من AppContext */
+let toastFn: (m: string) => void = () => {};
+export function setUploadToast(fn: (m: string) => void) { toastFn = fn; }
 export function abortActiveUploads() {
   activeUploads.forEach((t) => { try { if (typeof t.cancel === 'function') t.cancel(); else t.abort(); } catch (e) {} });
   activeUploads.length = 0;
@@ -77,6 +81,8 @@ export async function uploadFile(file: File, onProgress?: (pct: number) => void)
       const isAbort = msg.includes('إلغاء');
       const isClientErr = ['400', '401', '403', '404', '500', '502'].some((c) => msg.includes(c));
       if (isAbort || isClientErr || attempt >= MAX_RETRIES) break;
+      /* نفس الأصل: توست إعادة المحاولة */
+      toastFn('🔄 إعادة رفع... (محاولة ' + (attempt + 2) + '/' + (MAX_RETRIES + 1) + ')');
       await new Promise((r) => setTimeout(r, RETRY_DELAYS[attempt] || 20000));
     }
   }
@@ -125,6 +131,15 @@ export async function uploadAllPhotos(files: File[], onProgress?: (pct: number, 
 
   const workers = Math.min(getAdaptiveConcurrency(), total);
   await Promise.all(Array.from({ length: workers }, () => worker()));
-  if (errors.length) throw errors[0];
-  return results;
+  const urls = results.filter(Boolean);
+  const failedCount = total - urls.length;
+  /* نفس الأصل: كل الملفات فشلت → رسالة واحدة فيها السبب */
+  if (urls.length === 0 && total > 0) {
+    const mainReason = errors[0]?.message || 'تحقق من اتصال الإنترنت';
+    throw new Error('فشل رفع جميع الملفات — ' + mainReason);
+  }
+  if (failedCount > 0) {
+    toastFn('⚠️ تعذّر رفع ' + failedCount + ' ملف (تم رفع ' + urls.length + ' بنجاح)');
+  }
+  return urls;
 }

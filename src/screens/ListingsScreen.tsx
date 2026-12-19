@@ -205,6 +205,15 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
         {dbLoading && !shown.length ? (
           <SkeletonCards count={5} />
         ) : !shown.length ? (
+          appliedPrice ? (
+            /* نفس applyPriceFilter في الأصل: رسالة مخصصة للنطاق السعري + زر مسح الفلتر */
+            <div className={NO_LISTINGS}>
+              <div className={NL_ICO}>🔍</div>
+              <div className="font-bold text-[16px] text-[#1a2744] mb-[8px]">لا توجد إعلانات بهذا النطاق السعري</div>
+              <button onClick={() => { setAppliedPrice(null); setPriceMin(''); setPriceMax(''); }}
+                style={{ background: 'linear-gradient(135deg,#023e8a,#0077b6)', color: 'white', border: 'none', padding: '12px 24px', borderRadius: '12px', fontFamily: 'Cairo,sans-serif', fontWeight: 700, cursor: 'pointer', fontSize: '14px', marginTop: '10px' }}>✕ مسح الفلتر</button>
+            </div>
+          ) : (
           <div className={NO_LISTINGS}>
             <div className={NL_ICO}>🔍</div>
             <div className="font-bold text-[16px] text-[#1a2744] mb-[8px]">
@@ -212,6 +221,7 @@ export default function ListingsScreen({ active }: { active?: boolean }) {
             </div>
             <div className="text-[13px] text-[#3d4a5c]">كن أول من يضيف إعلان!</div>
           </div>
+          )
         ) : visible.map((ad) => (
           <ListingCard
             key={ad.id}
