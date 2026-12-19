@@ -86,6 +86,7 @@ interface AppCtx {
 
   db: { pending: Ad[]; approved: Ad[] };
   dbLoading: boolean;
+  dbError: boolean;
   refreshDB: (force?: boolean) => Promise<void>;
   settings: any;
 
@@ -137,6 +138,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [db, setDb] = useState<{ pending: Ad[]; approved: Ad[] }>(loadDB);
   /* نفس سلوك الأصل: skeleton وقت أول تحميل للبيانات (مفيش كاش) */
   const [dbLoading, setDbLoading] = useState(true);
+  /* نفس showListings في الأصل: فشل تحميل + مفيش أي بيانات محلية → حالة خطأ واضحة */
+  const [dbError, setDbError] = useState(false);
   const [settings, setSettings] = useState<any>(loadSettings);
   const [adminOpen, setAdminOpen] = useState(false);
   const [listingsCat, setListingsCat] = useState('');
@@ -277,6 +280,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       const next = await loadDBAsync(force);
       setDb({ pending: next.pending || [], approved: next.approved || [] });
+      setDbError(false);
+    } catch (e) {
+      setDbError(true);
     } finally {
       setDbLoading(false);
     }
@@ -670,14 +676,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toast, toastText, toastShow,
     confirm, confirmState, resolveConfirm,
     favs, toggleFav,
-    db, dbLoading, refreshDB, settings,
+    db, dbLoading, dbError, refreshDB, settings,
     listingsCat, listingsSource, showListings,
     lastAd, setLastAd,
     loadRegisterForm, loadAccountScreen, loadBrokerAccountScreen, updateBrokerHomeCard, openRateBrokerPage, shareRatingLink,
     adminOpen, setAdminOpen, propModalId, openPropModal, closePropModal,
   }), [lastAd, listingsCat, listingsSource, showListings,screen, go, user, isAdmin, isBroker, brokerProfile, saveBrokerProfile, loginOpen, savedPhones,
     login, logout, guestBrowse, toast, toastText, toastShow, confirm, confirmState, resolveConfirm,
-    favs, toggleFav, db, dbLoading, refreshDB, settings, adminOpen, propModalId, openPropModal, closePropModal]);
+    favs, toggleFav, db, dbLoading, dbError, refreshDB, settings, adminOpen, propModalId, openPropModal, closePropModal]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

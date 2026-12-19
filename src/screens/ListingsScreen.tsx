@@ -52,7 +52,7 @@ const PAGE_SIZE = 25; /* _vsPageSize في الأصل */
 
 /* شاشة الإعلانات — نفس markup وأصناف index.html الأصلي، والفلترة منقولة من renderListings/renderCards */
 export default function ListingsScreen({ active }: { active?: boolean }) {
-  const { listingsCat, listingsSource, db, dbLoading, favs, toggleFav, openPropModal, go, toast } = useApp();
+  const { listingsCat, listingsSource, db, dbLoading, dbError, refreshDB, favs, toggleFav, openPropModal, go, toast } = useApp();
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState('الكل');
   const [subregion, setSubregion] = useState('الكل');
@@ -213,6 +213,15 @@ return (
       <div className={GRID} id="listings-grid">
         {dbLoading && !shown.length ? (
           <SkeletonCards count={5} />
+        ) : dbError && !shown.length && !(db.approved || []).length && !(db.pending || []).length ? (
+          /* نفس showListings في الأصل: فشل التحميل ومفيش أي بيانات محلية */
+          <div className={NO_LISTINGS}>
+            <div className={NL_ICO}>📡</div>
+            <div className="font-bold text-[16px] text-[#1a2744] mb-[8px]">تعذّر تحميل الإعلانات</div>
+            <div className="text-[13px] text-[#3d4a5c] mb-[16px]">تحقق من الاتصال وحاول مرة أخرى</div>
+            <button onClick={() => refreshDB(true)}
+              style={{ background: '#1a2f5e', color: '#fff', border: 'none', padding: '10px 28px', borderRadius: '50px', fontFamily: 'Cairo,sans-serif', fontSize: '14px', cursor: 'pointer' }}>🔄 إعادة المحاولة</button>
+          </div>
         ) : !shown.length ? (
           appliedPrice ? (
             /* نفس applyPriceFilter في الأصل: رسالة مخصصة للنطاق السعري + زر مسح الفلتر */

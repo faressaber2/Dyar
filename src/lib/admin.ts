@@ -615,6 +615,29 @@ export function saOpenTab(tabKey: string) {
   const tabEl = el('atab-' + tabKey);
   if (tabEl) tabEl.classList.add('active');
   renderTabContent(tabKey);
+  /* نفس _injectSubAdminBackBtn في الأصل: زر رجوع للوحة الأدمن الفرعي */
+  injectSubAdminBackBtn(tabKey);
+}
+
+function injectSubAdminBackBtn(tabKey: string) {
+  const old = document.getElementById('sa-back-btn');
+  if (old) old.remove();
+  const tabEl = el('atab-' + tabKey);
+  if (!tabEl) return;
+  const btn = document.createElement('button');
+  btn.id = 'sa-back-btn';
+  btn.innerHTML = '← رجوع للوحتي';
+  btn.style.cssText = 'display:flex;align-items:center;gap:6px;background:rgba(201,168,76,.12);border:1.5px solid rgba(201,168,76,.3);color:#92400e;border-radius:50px;padding:8px 16px;font-family:Cairo,sans-serif;font-weight:800;font-size:12px;cursor:pointer;margin:0 16px 4px;';
+  btn.onclick = () => {
+    btn.remove();
+    const bar = document.getElementById('admin-tabs-bar');
+    if (bar) bar.style.display = 'none';
+    document.querySelectorAll('.admin-tab-content').forEach((c) => c.classList.remove('active'));
+    const home = document.getElementById('subadmin-home');
+    if (home) { home.style.display = ''; home.classList.remove('hidden'); }
+    renderSubAdminHome();
+  };
+  tabEl.insertBefore(btn, tabEl.firstChild);
 }
 
 export function adminFab() { const f = el('admin-fab'); if (f) f.style.display = 'flex'; }
