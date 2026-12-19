@@ -3788,3 +3788,9 @@ body.prop-modal-open #ai-fab{ display:none !important; }
   background:#f5f2ea;                     /* نفس خلفية الصفحة، بس الشاشة بقت هي الصفحة */
   padding:calc(16px + env(safe-area-inset-top, 0px)) 14px calc(20px + env(safe-area-inset-bottom, 0px));
 }
+
+/* شاشة النجاح: رفع زرارين الإجراءات فوق فقاعة المساعد العائمة (طلب ماين ١٩ ديسمبر ٢٠٢٦)
+   الفقاعة ثابتة فوق كل حاجة (z-index 7000)، فبنرفع الأزرار عشان محدش يغطي التاني. */
+/* فقاعة «أنا مساعدك الذكي» بتختفي على شاشة النجاح — كانت بتغطي زرار «الرئيسية»
+   (مقاسة: الفقاعة 610–686 والزرارين 567–626 عند 390 و360). زر المساعد العائم بيفضل موجود. */
+body:has(#s-success.active) #ai-welcome-bubble{ display:none !important; }
