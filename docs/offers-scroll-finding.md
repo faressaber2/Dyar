@@ -29,3 +29,10 @@
 سطرين CSS، من غير أي تغيير في الشكل.
 
 **حدود القياس:** محاكاة اللمس في المتصفح بلا واجهة (headless) مش بتنقل الصفحة أصلًا (0 حركة حتى فوق جسم الصفحة)، فمقدرتش أعيد إنتاج الإيماءة. الدليل هنا هو تطابق الـcomputed styles والقواعد، مش تسجيل حي.
+
+## التنفيذ (موافقة ماين، جولة لاحقة)
+اتطبق الإصلاح المقترح في `src/styles/diyar.css`:
+```css
+#home-featured-scroll { overscroll-behavior-x: contain; overscroll-behavior-y: auto; }
+```
+**مقاس بعد التطبيق:** النسخة `overscrollX: contain / overscrollY: auto` — الأصل لسه `contain / contain`. ده **تغيير مقصود عن الأصل**، مسجّل في `HANDOFF.md` مع السبب. الشكل مش اتغير.
