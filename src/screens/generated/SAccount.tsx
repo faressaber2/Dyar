@@ -47,7 +47,7 @@ export default function SAccount({ active }: { active?: boolean }) {
   useEffect(() => { if (active) loadAccountScreen(); }, [active, loadAccountScreen]);
 
   return (
-    <div id="s-account" className={'screen' + (active ? ' active' : '')}>
+    <div id="s-account" className={'screen fullpage' + (active ? ' active' : '')}>
       <button className={BACK} onClick={(e) => act("go('home')")(e)}>← رجوع</button>
 
       <div id="acc-user-header" className={HEADER}>

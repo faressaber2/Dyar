@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const [url]=process.argv.slice(2);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--force-device-scale-factor=2','--font-render-hinting=none']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.evaluateOnNewDocument(()=>{ try{ localStorage.clear(); localStorage.setItem('fares_current_user',JSON.stringify({phone:'01012345678'})); localStorage.setItem('diar_push_ask_n','3'); localStorage.setItem('diar_push_ask_ts',String(Date.now())); }catch(e){} });
+await p.setRequestInterception(true);
+p.on('request',r=>{const u=r.url(); if(/firestore\.googleapis\.com.*(Write|Commit)/.test(u)||/onesignal\.com/.test(u)) return r.abort(); r.continue();});
+await p.goto(url,{waitUntil:'networkidle2',timeout:90000});
+await new Promise(r=>setTimeout(r,4200));
+await p.addStyleTag({content:`@font-face{font-family:'NCE';src:url('/emoji.woff2') format('woff2');font-display:block}\nbody, body *{font-family:'Cairo','NCE',sans-serif !important}`});
+await p.evaluate(()=>window.go('account'));
+await new Promise(r=>setTimeout(r,2200));
+const m=await p.evaluate(()=>{
+  const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),bottom:+r.bottom.toFixed(1)}};
+  const el=document.querySelector('.screen.active'); const nav=document.querySelector('.bottom-nav'); const s=getComputedStyle(el);
+  return {id:el.id, rect:R(el), position:s.position, bg:s.backgroundColor, navRect:R(nav), navDisplay:getComputedStyle(nav).display, bodyPB:getComputedStyle(document.body).paddingBottom, navH:getComputedStyle(document.documentElement).getPropertyValue('--nav-h').trim(), fullBleed:Math.abs(R(el).x)<0.6&&R(el).w===390, touchesNav:Math.abs(R(el).bottom-R(nav).y)<0.6, scrollable:el.scrollHeight>el.clientHeight+1};
+});
+await p.screenshot({path:'/downloads/account-full.png'});
+console.log(JSON.stringify(m));
+await b.close(); process.exit(0);

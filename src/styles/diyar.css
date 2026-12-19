@@ -3897,3 +3897,27 @@ button:not(:disabled):active, .nav-item:active, .sub-btn:active, .choice-card:ac
     transition: none !important;
   }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   إصلاحات وصول/وضوح مقاسة — طلب فارس (١٩ ديسمبر ٢٠٢٦): «عالج المشاكل الحقيقية»
+   القياس قبل: ١١ هدف لمس أصغر من 44×44 · ١٩ نص أصغر من 12px · تباين 2.5:1 في تابات الشريط و2.34:1 في «ماذا تريد اليوم؟»
+   ══════════════════════════════════════════════════════════════════ */
+/* أهداف اللمس 44×44 */
+.bottom-nav .nav-item{ min-width:44px !important; min-height:44px !important; }
+.ai-header-btn{ width:44px !important; height:44px !important; }
+.ai-quick-btn{ min-height:44px !important; display:inline-flex !important; align-items:center !important; }
+.back-btn, .bp-btn, .cat-search-clear{ min-height:44px; }
+/* تباين النصوص الفاتحة (كان 2.5:1 و2.34:1) */
+.bottom-nav .nav-item{ color:#5b6b86 !important; }
+.bottom-nav .nav-item.active{ color:var(--navy-mid) !important; }
+.home-label{ color:#5b6b86 !important; }
+.card-sub{ color:#5b6b86 !important; }
+/* خطوط أصغر من 12px */
+.bottom-nav .nav-item{ font-size:12px !important; }
+.home-label{ font-size:12px !important; }
+.card-sub{ font-size:12px !important; }
+
+
+/* حشوة الصفحة تتبع ارتفاع الشريط المقاس (--nav-h) عشان مفيش محتوى يستخبّى تحته */
+body{ padding-bottom: var(--nav-h, 72px) !important; }
