@@ -1,11 +1,12 @@
-/* شاشة «لا يوجد اتصال» على المعاينة المنشورة نفسها (مش محليًا).
-   node tests/offline-deployed.mjs "<bypass url>"
-   البداية domcontentloaded + استناهات ثابتة، ومؤقّت قاتل 75 ثانية عشان ميعلقش. */
+/* شاشة «لا يوجد اتصال» على المعاينة المنشورة نفسها.
+   node tests/offline-deployed.mjs "<base url>" "<token>"
+   الخطوة ١: نزور رابط set-bypass-cookie (بيحط _vercel_jwt) وبعدها / — زي متصفح عادي.
+   الخطوة ٢: نستنى الـSW يتسجل ويعمل precache. الخطوة ٣: نقفل الشبكة ونـreload. */
 import puppeteer from 'puppeteer-core';
 
-const [url] = process.argv.slice(2);
-const out = { step: 'start' };
-const kill = setTimeout(() => { console.log(JSON.stringify({ ...out, killed: true }, null, 1)); process.exit(0); }, 75000);
+const [base, token] = process.argv.slice(2);
+const out = {};
+const kill = setTimeout(() => { console.log(JSON.stringify({ ...out, killed: true }, null, 1)); process.exit(0); }, 95000);
 
 const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 const page = await b.newPage();
@@ -24,32 +25,46 @@ page.on('request', (r) => {
   r.continue();
 });
 
-out.step = 'goto';
-await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
-await new Promise((r) => setTimeout(r, 6000));
-out.online = await page.evaluate(() => ({ title: document.title, hasRoot: !!document.getElementById('root'), text: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 70) }));
+/* ١) كوكي البايباس */
+out.step = 'cookie';
+await page.goto(`${base}/?x-vercel-protection-bypass=${token}&x-vercel-set-bypass-cookie=true`, { waitUntil: 'domcontentloaded', timeout: 40000 });
+await new Promise((r) => setTimeout(r, 1500));
+out.afterCookieUrl = page.url();
+const cookies = await page.cookies();
+out.cookies = cookies.map((c) => c.name);
 
+/* ٢) الصفحة نفسها بالكوكي */
+out.step = 'app';
+await page.goto(`${base}/`, { waitUntil: 'domcontentloaded', timeout: 40000 });
+await new Promise((r) => setTimeout(r, 7000));
+out.online = await page.evaluate(() => ({
+  title: document.title,
+  textLen: (document.body.innerText || '').trim().length,
+  head: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+  hasNav: !!document.querySelector('.bottom-nav'),
+}));
+
+/* ٣) الـSW */
 out.step = 'sw';
-await page.evaluate(async () => { try { await navigator.serviceWorker.ready; } catch (e) {} });
 await new Promise((r) => setTimeout(r, 4000));
 out.reg = await page.evaluate(async () => {
-  const r = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
+  const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
   const keys = window.caches ? await caches.keys() : [];
   let cached = [];
-  for (const k of keys) { const c = await caches.open(k); cached = cached.concat((await c.keys()).map((x) => x.url)); }
-  return { hasSW: !!r, active: !!(r && r.active), script: r && r.active ? r.active.scriptURL : null, caches: keys, cached: cached.map((u) => u.replace(/^https?:\/\/[^/]+/, '')).slice(0, 25) };
+  for (const k of keys) { const c = await caches.open(k); cached = cached.concat((await c.keys()).map((x) => x.url.replace(location.origin, ''))); }
+  return { count: regs.length, active: regs.map((r) => r.active && r.active.state), script: regs.map((r) => r.active && r.active.scriptURL), caches: keys, cached: cached.slice(0, 30) };
 });
 
+/* ٤) أوفلاين */
 out.step = 'offline';
 await page.setOfflineMode(true);
-try { await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 }); } catch (e) { out.reloadErr = String(e).slice(0, 100); }
-await new Promise((r) => setTimeout(r, 3500));
+try { await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 }); } catch (e) { out.reloadErr = String(e).slice(0, 90); }
+await new Promise((r) => setTimeout(r, 3000));
 out.after = await page.evaluate(() => {
   const t = (document.body && document.body.innerText || '').replace(/\s+/g, ' ').trim();
-  return { len: t.length, head: t.slice(0, 90), offlineText: /لا يوجد اتصال/.test(t), blank: t.length === 0 };
+  return { len: t.length, head: t.slice(0, 80), offlineText: /لا يوجد اتصال/.test(t), blank: t.length === 0, title: document.title };
 });
 await page.screenshot({ path: '/downloads/offline-deployed.png' });
 clearTimeout(kill);
 console.log(JSON.stringify(out, null, 1));
-await b.close();
-process.exit(0);
+await b.close(); process.exit(0);
