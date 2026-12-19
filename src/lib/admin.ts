@@ -582,6 +582,12 @@ export function renderSubAdminHome() {
         + '<div><div class="sa-card-title">' + t.label + '</div>'
         + '<div class="sa-card-desc">' + t.desc + '</div></div></div>').join('')
     + '</div>';
+  /* بطاقة مساعد AI — دايماً متاحة (نفس الأصل) */
+  const aiHtml = '<div class="sa-ai-card" onclick="_saOpenTab(\'adminai\')">'
+    + '<div class="sa-ai-ico">🤖</div>'
+    + '<div><div class="sa-ai-title">مساعد ديار الذكي</div>'
+    + '<div class="sa-ai-sub">اسأل عن الإعلانات، الإحصائيات والمستخدمين</div></div>'
+    + '</div>';
   const canSettings = hasAll || perms.indexOf('settings_edit') !== -1;
   const settingsBtnHtml = canSettings ? '<button class="sa-hero-settings-btn" onclick="_saOpenTab(\'settings\')" title="الإعدادات">⚙️</button>' : '';
   holder.innerHTML =
@@ -590,7 +596,7 @@ export function renderSubAdminHome() {
       '<div class="sa-hero-name">مرحباً، ' + saPhone + ' 👋</div>' +
       '<div class="sa-hero-sub">لوحة تحكمك المخصصة — ' + allowed.length + ' قسم متاح</div>' +
       '<div class="sa-perms-row">' + permsHtml + '</div>' +
-    '</div>' + statsHtml +
+    '</div>' + statsHtml + aiHtml +
     (allowed.length ? cardsHtml : '<div class="text-center px-[20px] py-[36px] text-[#3d4a5c] text-[14px] bg-white rounded-[16px] border-2 border-dashed border-[#e8f0f8]">⚠️ لا توجد صلاحيات مخصصة لحسابك — تواصل مع الأدمن الرئيسي</div>');
 }
 
