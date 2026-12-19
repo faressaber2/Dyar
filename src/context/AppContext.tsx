@@ -20,7 +20,7 @@ import {
 import {
   configureAdmin, openAdmin as openAdminPanel, closeAdmin as closeAdminPanel, adminLogin,
   switchAdminTab, approveAd, rejectAd, deleteAd as adminDeleteAd, toggleFeaturedAd,
-  copyPhone, adminLogout, adminSearchAds, renderAdminPanel, saOpenTab, updateNotifDot,
+  copyPhone, adminLogout, adminSearchAds, renderAdminPanel, saOpenTab, updateNotifDot, adminFab,
 } from '../lib/admin';
 import {
   configureAdminUsers, toggleBlockUser, adminGrantFullAdmin, adminTogglePass, adminResetPass,
@@ -293,6 +293,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setBrokerProfile(p);
   }, []);
 
+  /* زر الأدمن العائم: يظهر لما المستخدم يكون أدمن — نفس app.js (1668/3544)، وبيتخفي في adminLogout */
+  useEffect(() => {
+    if (user && (user as any).isAdmin) adminFab();
+  }, [user]);
+
   /* ── login (منقولة من loginWithPhone في app.js) ── */
   const login = useCallback(async (phoneRaw: string, password: string) => {
     const phone = normPhone(phoneRaw);
@@ -486,6 +491,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     registerGlobals({
       openAdmin: () => setAdminOpen(true),
+      adminFab: () => adminFab(),
       closeAdmin: () => setAdminOpen(false),
       adminLogin, switchAdminTab, approveAd, rejectAd, deleteAd: adminDeleteAd,
       toggleFeaturedAd, copyPhone, adminLogout, adminSearchAds, renderAdminPanel,
@@ -527,6 +533,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       go: (id: string) => go(id),
       toast: (m: string) => toast(m),
       openAdmin: () => setAdminOpen(true),
+      adminFab: () => adminFab(),
       _guestBrowseStart: () => guestBrowse(),
       loginWithPhone: () => {
         const p = (document.getElementById('otp-phone') as HTMLInputElement)?.value || '';

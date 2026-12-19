@@ -62,6 +62,11 @@ export default function App() {
       {/* حاوية التوست الذكي — موجودة في index.html الأصلي بنفس المكان */}
       <div className="smart-toast" id="smart-toast-container" />
       <LegacyBlock html={BROKER_ADS_ADMIN_HTML} />
+      {/* زر الأدمن العائم — نفس ماركب الأصل في legacy/index.html سطر 1245 */}
+      <button className="admin-fab" id="admin-fab" onClick={() => (window as any).openAdmin && (window as any).openAdmin()}>
+        ⚙️
+        <span className="notif-dot hidden" id="notif-dot">0</span>
+      </button>
       <LegacyBlock html={ADMIN_OVERLAY_HTML} />
 
       {/* المساعد الذكي */}
