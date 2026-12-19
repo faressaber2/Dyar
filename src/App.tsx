@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useApp } from './context/AppContext';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
@@ -5,16 +6,6 @@ import Toast from './components/Toast';
 import ConfirmModal from './components/ConfirmModal';
 import OtpOverlay from './screens/generated/OtpOverlay';
 import SHome from './screens/generated/SHome';
-import SSuccess from './screens/generated/SSuccess';
-import MyAdsScreen from './screens/MyAdsScreen';
-import STourist from './screens/generated/STourist';
-import SResident from './screens/generated/SResident';
-import ListingsScreen from './screens/ListingsScreen';
-import SAdd from './screens/generated/SAdd';
-import SRegister from './screens/generated/SRegister';
-import SBrokerAccount from './screens/generated/SBrokerAccount';
-import SAccount from './screens/generated/SAccount';
-import FavsScreen from './screens/FavsScreen';
 import PropModal from './components/PropModal';
 import DiyarSheet from './components/DiyarSheet';
 import BrokerAdsMarkup from './screens/generated/BrokerAdsMarkup';
@@ -24,6 +15,17 @@ import Assistant from './components/Assistant';
 import PwaOverlay from './components/PwaOverlay';
 import { VERIFY_CARD_HTML, EDIT_OVERLAY_HTML, PAY_OVERLAY_HTML, PREVIEW_OVERLAY_HTML, BROKER_ADS_ADMIN_HTML, ADMIN_OVERLAY_HTML } from './screens/generated/legacy-blocks';
 
+const SSuccess = lazy(() => import('./screens/generated/SSuccess'));
+const MyAdsScreen = lazy(() => import('./screens/MyAdsScreen'));
+const STourist = lazy(() => import('./screens/generated/STourist'));
+const SResident = lazy(() => import('./screens/generated/SResident'));
+const ListingsScreen = lazy(() => import('./screens/ListingsScreen'));
+const SAdd = lazy(() => import('./screens/generated/SAdd'));
+const SRegister = lazy(() => import('./screens/generated/SRegister'));
+const SBrokerAccount = lazy(() => import('./screens/generated/SBrokerAccount'));
+const SAccount = lazy(() => import('./screens/generated/SAccount'));
+const FavsScreen = lazy(() => import('./screens/FavsScreen'));
+
 export default function App() {
   const { screen, loginOpen, toastText, toastShow } = useApp();
 
@@ -32,6 +34,7 @@ export default function App() {
       <Header visible={screen === 'home'} />
 
       <div className="wrap">
+        <Suspense fallback={null}>
         <SHome active={screen === 'home'} />
         <SSuccess active={screen === 'success'} />
         <MyAdsScreen active={screen === 'myads'} />
@@ -43,6 +46,7 @@ export default function App() {
         <SBrokerAccount active={screen === 'broker-account'} />
         <SAccount active={screen === 'account'} />
         <FavsScreen active={screen === 'favs'} />
+        </Suspense>
       </div>
 
       <BottomNav />

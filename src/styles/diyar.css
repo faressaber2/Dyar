@@ -21,7 +21,7 @@ body{padding-top:env(safe-area-inset-top,0px);background:#0a1628}
   --text:#1a2744;--muted:#5a6a8a;
   --green:#25d366;--green2:#1da851;
 }*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:'Cairo',sans-serif;background:#f5f2ea;min-height:100vh;padding-bottom:0;direction:rtl;color:#1a2744;overflow-x:hidden;max-width:100%;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-x:none}
+body{font-family:'Cairo','Cairo Fallback',sans-serif;background:#f5f2ea;min-height:100vh;padding-bottom:0;direction:rtl;color:#1a2744;overflow-x:hidden;max-width:100%;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-x:none}
 .header{background:linear-gradient(160deg,#0a1628 0%,#1a2f5e 45%,#0d3a6e 75%,#0a2550 100%);color:white;text-align:center;position:relative;overflow:hidden;cursor:pointer}
 .header-inner{padding:18px 16px 44px;position:relative;z-index:2}
 /* ── Compact Header ── */
@@ -30,7 +30,7 @@ body{font-family:'Cairo',sans-serif;background:#f5f2ea;min-height:100vh;padding-
 .header-compact-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .header-compact-brand{display:flex;align-items:center;gap:8px}
 .header-compact-divider{width:1px;height:16px;background:rgba(201,168,76,.45);border-radius:2px}
-.header-compact-sub{font-size:12px;font-weight:600;color:rgba(232,208,138,.8);font-family:'Cairo',sans-serif}
+.header-compact-sub{font-size:12px;font-weight:600;color:rgba(232,208,138,.8);font-family:'Cairo','Cairo Fallback',sans-serif}
 .header-compact-pill{margin:0;font-size:10px;padding:4px 10px;flex-shrink:0;max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,.18);border:1px solid rgba(201,168,76,.45);padding:5px 12px;border-radius:50px;margin-bottom:8px;font-size:12px;font-weight:600;color:#e8d08a}
 .h1{font-size:26px;font-weight:700;margin-bottom:3px;letter-spacing:2px}
@@ -58,12 +58,12 @@ body{font-family:'Cairo',sans-serif;background:#f5f2ea;min-height:100vh;padding-
 .card-title{font-size:16px;font-weight:800;color:#1a2744;margin-bottom:2px}
 .card-sub{font-size:11px;color:#3d4a5c}
 .card-arrow{font-size:22px;opacity:.5}
-.back-btn{display:inline-flex;align-items:center;gap:8px;background:white;border:1.5px solid #e8e2d4;color:#0a1628;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;font-size:14px;padding:10px 18px;border-radius:50px;box-shadow:0 2px 10px rgba(10,22,40,.07);margin-bottom:24px;transition:all .3s}
+.back-btn{display:inline-flex;align-items:center;gap:8px;background:white;border:1.5px solid #e8e2d4;color:#0a1628;font-weight:700;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:14px;padding:10px 18px;border-radius:50px;box-shadow:0 2px 10px rgba(10,22,40,.07);margin-bottom:24px;transition:all .3s}
 .back-btn:hover{background:var(--navy);color:white;border-color:var(--navy)}
-.sec-title{font-size:24px;font-weight:900;text-align:center;font-family:'Cairo',sans-serif}
+.sec-title{font-size:24px;font-weight:900;text-align:center;font-family:'Cairo','Cairo Fallback',sans-serif}
 .sec-sub{font-size:13px;color:#3d4a5c;text-align:center;margin-top:5px;margin-bottom:28px}
 .btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.sub-btn{background:white;color:#1a2744;border:2px solid #e8f0f8;padding:20px 10px;border-radius:18px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;font-size:14px;box-shadow:0 10px 30px rgba(0,119,182,.08);display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .3s}
+.sub-btn{background:white;color:#1a2744;border:2px solid #e8f0f8;padding:20px 10px;border-radius:18px;font-weight:700;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:14px;box-shadow:0 10px 30px rgba(0,119,182,.08);display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .3s}
 .sub-btn:hover{background:linear-gradient(135deg,#023e8a,#0077b6);color:white;transform:translateY(-3px)}
 .sub-btn.wide{grid-column:span 2}
 .sub-btn .ico{font-size:28px;display:flex;align-items:center;justify-content:center;min-width:28px}
@@ -71,7 +71,7 @@ body{font-family:'Cairo',sans-serif;background:#f5f2ea;min-height:100vh;padding-
 .form-title{font-size:22px;font-weight:900;text-align:center;margin-bottom:24px}
 .f-group{margin-bottom:16px}
 label{display:block;font-size:13px;font-weight:700;color:#023e8a;margin-bottom:7px;text-align:right}
-input,select,textarea{width:100%;padding:12px 14px;border:2px solid #e8f0f8;border-radius:12px;font-family:'Cairo',sans-serif;font-size:14px;background:#f7faff;outline:none;text-align:right;color:#1a2744;transition:border-color .25s,box-shadow .25s,background .25s}
+input,select,textarea{width:100%;padding:12px 14px;border:2px solid #e8f0f8;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:14px;background:#f7faff;outline:none;text-align:right;color:#1a2744;transition:border-color .25s,box-shadow .25s,background .25s}
 input:focus,select:focus,textarea:focus{border-color:#00b4d8;box-shadow:0 0 0 4px rgba(0,180,216,.12);background:#ffffff}
 textarea{resize:vertical;min-height:85px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
@@ -85,15 +85,15 @@ textarea{resize:vertical;min-height:85px}
 .tog-row5{grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:5px}
 .tog-row5 .tog-btn{padding:8px 2px;font-size:10px;border-radius:10px}
 .tog-row5 .tog-btn .ticon{font-size:17px;min-width:17px}
-.tog-btn{padding:15px 8px;border-radius:14px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;color:#3d4a5c;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .25s}
+.tog-btn{padding:15px 8px;border-radius:14px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:13px;color:#3d4a5c;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .25s}
 .tog-btn .ticon{font-size:26px;display:flex;align-items:center;justify-content:center;min-width:26px}
 .tog-btn.on{border-color:#0077b6;background:linear-gradient(135deg,#e0f0ff,#c8e6ff);color:#023e8a;box-shadow:0 4px 15px rgba(0,119,182,.2)}
-.tog-btn2{padding:14px 8px;border-radius:14px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:14px;color:#3d4a5c;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s}
+.tog-btn2{padding:14px 8px;border-radius:14px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:14px;color:#3d4a5c;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s}
 .tog-btn2.on{border-color:#0077b6;background:linear-gradient(135deg,#e0f0ff,#c8e6ff);color:#023e8a;box-shadow:0 4px 15px rgba(0,119,182,.2)}
-.sea-btn{padding:12px 8px;border-radius:14px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;color:#3d4a5c;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .25s}
+.sea-btn{padding:12px 8px;border-radius:14px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;color:#3d4a5c;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .25s}
 .sea-btn .sico{font-size:22px}
 .sea-btn.on{border-color:#0077b6;background:linear-gradient(135deg,#e0f0ff,#c8e6ff);color:#023e8a;box-shadow:0 4px 15px rgba(0,119,182,.2)}
-.finish-btn{padding:10px 12px;border-radius:12px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;color:#3d4a5c;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .25s}
+.finish-btn{padding:10px 12px;border-radius:12px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;color:#3d4a5c;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .25s}
 .finish-btn .fico{font-size:20px}
 .finish-btn.on{border-color:#7c3aed;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#5b21b6;box-shadow:0 4px 15px rgba(124,58,237,.2)}
 .info-box{background:linear-gradient(135deg,#eef7ff,#e8f4ff);border:1px solid #d0e8ff;padding:12px 16px;border-radius:14px;margin-bottom:18px;font-size:13px;color:#0077b6;font-weight:700;text-align:center}
@@ -103,12 +103,12 @@ textarea{resize:vertical;min-height:85px}
 .finish-box{background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid #ddd6fe;border-radius:18px;padding:18px 16px;margin-bottom:18px}
 .finish-box label{color:#5b21b6;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:50px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-size:13px;font-weight:700;color:#3d4a5c;font-family:'Cairo',sans-serif;transition:all .2s;white-space:nowrap}
+.chip{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:50px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-size:13px;font-weight:700;color:#3d4a5c;font-family:'Cairo','Cairo Fallback',sans-serif;transition:all .2s;white-space:nowrap}
 .chip .cico{font-size:16px}
 .chip.on{border-color:#0077b6;background:linear-gradient(135deg,#e0f0ff,#c8e6ff);color:#023e8a;box-shadow:0 3px 10px rgba(0,119,182,.18)}
 .svc-summary{margin-top:12px;font-size:12px;color:#0a7a4a;font-weight:600}
 .finish-summary{margin-top:10px;font-size:12px;color:#5b21b6;font-weight:600}
-.submit-btn{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:18px;width:100%;border-radius:16px;font-weight:700;font-size:17px;cursor:pointer;font-family:'Cairo',sans-serif;box-shadow:0 10px 30px rgba(37,211,102,.35);display:flex;align-items:center;justify-content:center;gap:10px;transition:all .3s;margin-top:4px}
+.submit-btn{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:18px;width:100%;border-radius:16px;font-weight:700;font-size:17px;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;box-shadow:0 10px 30px rgba(37,211,102,.35);display:flex;align-items:center;justify-content:center;gap:10px;transition:all .3s;margin-top:4px}
 .submit-btn:hover{transform:translateY(-2px);box-shadow:0 15px 40px rgba(37,211,102,.45)}
 .submit-btn-wrap{position:relative;margin-top:4px}
 .submit-btn-wrap .submit-btn{margin-top:0}
@@ -125,7 +125,7 @@ textarea{resize:vertical;min-height:85px}
 .photo-del{position:absolute;top:-6px;right:-6px;background:#e74c3c;color:white;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700}
 /* LISTINGS */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
-.filter-btn{padding:8px 16px;border-radius:50px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;color:#3d4a5c;transition:all .25s;white-space:nowrap;flex-shrink:0}
+.filter-btn{padding:8px 16px;border-radius:50px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:13px;color:#3d4a5c;transition:all .25s;white-space:nowrap;flex-shrink:0}
 .filter-btn.on{border-color:#0077b6;background:linear-gradient(135deg,#e0f0ff,#c8e6ff);color:#023e8a}
 .listing-grid{display:flex;flex-direction:column;gap:16px;contain:layout}
 .listing-card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(10,22,40,.07);border:1px solid #e8e2d4;transition:transform .18s,box-shadow .18s;display:flex;gap:0;will-change:transform;contain:layout style}
@@ -142,7 +142,7 @@ textarea{resize:vertical;min-height:85px}
 .listing-price span{font-size:11px;font-weight:500;color:#8a95a8}
 .listing-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .listing-tag{background:#f5f7fa;color:#3d4a5c;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600}
-.listing-wa{background:#25d366;color:white;border:none;padding:8px 12px;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;width:100%;transition:opacity .2s}
+.listing-wa{background:#25d366;color:white;border:none;padding:8px 12px;border-radius:8px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;width:100%;transition:opacity .2s}
 .listing-wa:hover{opacity:.88}
 .no-listings{text-align:center;padding:50px 20px;color:#3d4a5c}
 .no-listings .nl-ico{font-size:60px;margin-bottom:16px}
@@ -160,7 +160,7 @@ textarea{resize:vertical;min-height:85px}
 
 .admin-tabs{display:flex;background:white;border-bottom:1px solid #eef2f9;overflow-x:auto;overflow-y:hidden;position:sticky;top:calc(118px + env(safe-area-inset-top,0px));z-index:9;box-shadow:0 3px 14px rgba(10,22,40,.06);-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x mandatory;gap:2px;padding:4px 4px 0}
 .admin-tabs::-webkit-scrollbar{display:none}
-.atab{flex:0 0 auto;min-width:74px;padding:10px 8px 9px;border:none;border-radius:12px 12px 0 0;background:transparent;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:10.5px;color:#8a97ad;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;scroll-snap-align:start;white-space:nowrap;position:relative}
+.atab{flex:0 0 auto;min-width:74px;padding:10px 8px 9px;border:none;border-radius:12px 12px 0 0;background:transparent;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:10.5px;color:#8a97ad;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;scroll-snap-align:start;white-space:nowrap;position:relative}
 .atab .tico{font-size:19px;transition:transform .2s}
 .atab.on{color:#023e8a;background:linear-gradient(180deg,#f0f7ff,#f8fbff)}
 .atab.on::after{content:'';position:absolute;bottom:-1px;left:14%;right:14%;height:3px;background:linear-gradient(90deg,#0077b6,#c9a84c);border-radius:3px 3px 0 0}
@@ -175,9 +175,9 @@ textarea{resize:vertical;min-height:85px}
 .admin-login-ico{font-size:48px;margin-bottom:10px;filter:drop-shadow(0 4px 12px rgba(201,168,76,.35))}
 .admin-login-title{font-size:20px;font-weight:900;color:#0a1628;margin-bottom:6px}
 .admin-login-sub{font-size:13px;color:#5c6b8a;margin-bottom:22px}
-.admin-login-input{width:100%;padding:15px;border:1.8px solid #e4ecf9;background:#f6f9ff;border-radius:14px;font-family:'Cairo',sans-serif;font-size:15px;outline:none;text-align:center;direction:ltr;letter-spacing:3px;margin-bottom:14px;transition:all .25s;font-weight:700}
+.admin-login-input{width:100%;padding:15px;border:1.8px solid #e4ecf9;background:#f6f9ff;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:15px;outline:none;text-align:center;direction:ltr;letter-spacing:3px;margin-bottom:14px;transition:all .25s;font-weight:700}
 .admin-login-input:focus{border-color:#0077b6;background:white;box-shadow:0 0 0 4px rgba(0,119,182,.1)}
-.admin-login-btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628,#023e8a 45%,#0077b6);color:white;border:1px solid rgba(201,168,76,.4);padding:15px;width:100%;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(2,62,138,.32);transition:all .3s}
+.admin-login-btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628,#023e8a 45%,#0077b6);color:white;border:1px solid rgba(201,168,76,.4);padding:15px;width:100%;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(2,62,138,.32);transition:all .3s}
 .admin-login-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(2,62,138,.42)}
 .admin-stats-row{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;overflow-x:auto}
 .admin-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 6px;text-align:center}
@@ -198,8 +198,8 @@ textarea{resize:vertical;min-height:85px}
 .pending-info{font-size:15px;font-weight:900;color:#1a2744;margin-bottom:4px}
 .pending-sub{font-size:12px;color:#3d4a5c;margin-bottom:10px;line-height:1.85}
 .pending-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.btn-approve{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:13px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(37,211,102,.3)}
-.btn-reject{background:linear-gradient(135deg,#ef4444,#dc2626);color:white;border:none;padding:13px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(220,38,38,.25)}
+.btn-approve{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:13px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(37,211,102,.3)}
+.btn-reject{background:linear-gradient(135deg,#ef4444,#dc2626);color:white;border:none;padding:13px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(220,38,38,.25)}
 /* Approved cards */
 .approved-card{background:white;border-radius:16px;padding:14px;margin-bottom:10px;border:2px solid #e8f0f8;display:flex;align-items:center;gap:12px;transition:all .2s;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .approved-card.is-featured{border-color:#f5c518;background:linear-gradient(135deg,#fffbeb,white);box-shadow:0 4px 16px rgba(245,197,24,.2)}
@@ -224,7 +224,7 @@ textarea{resize:vertical;min-height:85px}
 .user-status{font-size:11px;font-weight:700;margin-top:3px}
 .user-status.blocked{color:#dc2626}
 .user-status.active{color:#0a7a4a}
-.btn-block{padding:9px 14px;border-radius:10px;border:none;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer}
+.btn-block{padding:9px 14px;border-radius:10px;border:none;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer}
 .btn-block.block{background:#fee2e2;color:#dc2626}
 .btn-block.unblock{background:#dcfce7;color:#166534}
 /* Settings */
@@ -234,9 +234,9 @@ textarea{resize:vertical;min-height:85px}
 .settings-row:last-child{border-bottom:none;padding-bottom:0}
 .settings-label{font-size:14px;font-weight:700;color:#1a2744}
 .settings-sub{font-size:11px;color:#3d4a5c;margin-top:2px}
-.settings-input{padding:10px 12px;border:2px solid #e8f0f8;border-radius:12px;font-family:'Cairo',sans-serif;font-size:14px;width:155px;text-align:center;outline:none;background:#f7faff;transition:border-color .2s}
+.settings-input{padding:10px 12px;border:2px solid #e8f0f8;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:14px;width:155px;text-align:center;outline:none;background:#f7faff;transition:border-color .2s}
 .settings-input:focus{border-color:#0077b6}
-.settings-save{background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;padding:14px;width:100%;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(2,62,138,.25);margin-top:6px}
+.settings-save{background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;padding:14px;width:100%;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(2,62,138,.25);margin-top:6px}
 
 /* ══ صفحات "حسابي" — مستخدم عادي / سمسار-مالك-شركة ══ */
 .profile-header{position:relative;overflow:hidden;background:linear-gradient(160deg,#060e1c 0%,#0d1e40 45%,#0d3a6e 100%);border-radius:0 0 30px 30px;padding:30px 20px 26px;margin-bottom:20px}
@@ -256,11 +256,11 @@ textarea{resize:vertical;min-height:85px}
 .profile-info-note{font-size:10px;color:#94a3b8;margin-top:5px}
 
 .profile-input-label{font-size:11px;font-weight:800;color:#475569;margin-bottom:6px;display:block}
-.profile-input{width:100%;box-sizing:border-box;border:1.8px solid #e4ecf6;border-radius:13px;padding:13px 15px;font-size:13.5px;font-family:'Cairo',sans-serif;outline:none;background:#f8fafc;transition:all .2s;font-weight:600}
+.profile-input{width:100%;box-sizing:border-box;border:1.8px solid #e4ecf6;border-radius:13px;padding:13px 15px;font-size:13.5px;font-family:'Cairo','Cairo Fallback',sans-serif;outline:none;background:#f8fafc;transition:all .2s;font-weight:600}
 .profile-input:focus{border-color:#0077b6;background:white;box-shadow:0 0 0 4px rgba(0,119,182,.08)}
-.profile-save-btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628,#023e8a 45%,#0077b6);color:white;border:1px solid rgba(201,168,76,.35);padding:15px;width:100%;border-radius:15px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:'Cairo',sans-serif;box-shadow:0 8px 22px rgba(2,62,138,.28);display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s}
+.profile-save-btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628,#023e8a 45%,#0077b6);color:white;border:1px solid rgba(201,168,76,.35);padding:15px;width:100%;border-radius:15px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;box-shadow:0 8px 22px rgba(2,62,138,.28);display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s}
 .profile-save-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(2,62,138,.38)}
-.profile-logout-btn{background:#fff0f0;color:#dc2626;border:1.5px solid #fecaca;padding:14px;width:100%;border-radius:15px;font-family:'Cairo',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.profile-logout-btn{background:#fff0f0;color:#dc2626;border:1.5px solid #fecaca;padding:14px;width:100%;border-radius:15px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
 .profile-logout-btn:hover{background:#fee2e2}
 .profile-promo-banner{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628 0%,#14243f 55%,#1a3a6e 100%);border-radius:18px;padding:18px 16px;cursor:pointer;box-shadow:0 8px 28px rgba(10,22,40,.32),0 0 0 1px rgba(201,168,76,.28);transition:transform .2s,box-shadow .2s;margin-bottom:14px}
 .profile-promo-banner:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(10,22,40,.42),0 0 0 1px rgba(201,168,76,.45)}
@@ -280,11 +280,11 @@ textarea{resize:vertical;min-height:85px}
 .preview-title{font-size:19px;font-weight:900;color:#1a2744;margin-bottom:4px}
 .preview-sub{font-size:13px;color:#3d4a5c;margin-bottom:14px}
 .preview-notice{background:linear-gradient(135deg,#fff8ee,#fff3e0);border:1px solid #fde68a;border-radius:12px;padding:11px 14px;font-size:12px;color:#92400e;margin-bottom:14px;line-height:1.7}
-.preview-msg{background:#f7faff;border:2px solid #e8f0f8;border-radius:14px;padding:16px;font-size:13px;line-height:2;color:#1a2744;white-space:pre-wrap;font-family:'Cairo',sans-serif;margin-bottom:18px;max-height:260px;overflow-y:auto;word-break:break-word}
+.preview-msg{background:#f7faff;border:2px solid #e8f0f8;border-radius:14px;padding:16px;font-size:13px;line-height:2;color:#1a2744;white-space:pre-wrap;font-family:'Cairo','Cairo Fallback',sans-serif;margin-bottom:18px;max-height:260px;overflow-y:auto;word-break:break-word}
 .preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.preview-send{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:16px;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(37,211,102,.3);transition:all .3s}
+.preview-send{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:16px;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(37,211,102,.3);transition:all .3s}
 .preview-send:active{transform:scale(.97)}
-.preview-edit{background:#f0f7ff;border:2px solid #e8f0f8;color:#0077b6;padding:16px;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:all .3s}
+.preview-edit{background:#f0f7ff;border:2px solid #e8f0f8;color:#0077b6;padding:16px;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:all .3s}
 .preview-edit:active{background:#e0f0ff}
 .price-hint{font-size:12px;color:#0077b6;font-weight:700;margin-top:5px;min-height:18px;transition:all .3s}
 .hidden{display:none!important}
@@ -311,12 +311,12 @@ textarea{resize:vertical;min-height:85px}
 .otp-welcome-sub{font-size:13px;color:#5c6b8a;margin-bottom:26px;line-height:1.7}
 .otp-input-wrap{position:relative;margin-bottom:16px;text-align:right}
 .otp-input-label{font-size:11.5px;font-weight:800;color:#5c6b8a;text-align:right;margin-bottom:7px;letter-spacing:.3px;display:flex;align-items:center;gap:5px}
-.otp-input{width:100%;padding:16px 48px 16px 16px;background:#f6f9ff;border:1.8px solid #e4ecf9;border-radius:14px;font-family:'Cairo',sans-serif;font-size:16px;outline:none;text-align:center;color:#0a1628;letter-spacing:2px;direction:ltr;transition:all .25s;font-weight:700}
+.otp-input{width:100%;padding:16px 48px 16px 16px;background:#f6f9ff;border:1.8px solid #e4ecf9;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:16px;outline:none;text-align:center;color:#0a1628;letter-spacing:2px;direction:ltr;transition:all .25s;font-weight:700}
 .otp-input::placeholder{color:#b0bdd6;letter-spacing:1px;font-size:14px;font-weight:500}
 .otp-input:focus{border-color:#0077b6;background:white;box-shadow:0 0 0 4px rgba(0,119,182,.1)}
 .otp-input-icon{position:absolute;right:16px;top:42px;font-size:17px;pointer-events:none;opacity:.75}
 .otp-input-wrap:has(.otp-input:focus) .otp-input-icon{opacity:1}
-.otp-btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628,#023e8a 45%,#0077b6);color:white;border:none;padding:17px;width:100%;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:900;font-size:16px;cursor:pointer;transition:all .3s;box-shadow:0 8px 24px rgba(2,62,138,.35);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;border:1px solid rgba(201,168,76,.4)}
+.otp-btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1628,#023e8a 45%,#0077b6);color:white;border:none;padding:17px;width:100%;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:900;font-size:16px;cursor:pointer;transition:all .3s;box-shadow:0 8px 24px rgba(2,62,138,.35);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;border:1px solid rgba(201,168,76,.4)}
 .otp-btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(120deg,transparent,rgba(201,168,76,.35),transparent);transform:skewX(-20deg);animation:otpBtnShine 3.2s ease-in-out infinite}
 @keyframes otpBtnShine{0%{left:-60%}45%{left:120%}100%{left:120%}}
 .otp-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(2,62,138,.45)}
@@ -324,13 +324,13 @@ textarea{resize:vertical;min-height:85px}
 .otp-divider{display:flex;align-items:center;gap:10px;margin:16px 0}
 .otp-divider::before,.otp-divider::after{content:'';flex:1;height:1px;background:#e8f0f8}
 .otp-divider span{font-size:11px;color:#a0aec0;white-space:nowrap;font-weight:600}
-.saved-phone-btn{width:100%;background:#f5f8ff;border:1.5px solid #e0eaff;border-radius:12px;padding:12px 16px;margin-bottom:8px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;color:#1a2744;cursor:pointer;display:flex;align-items:center;justify-content:space-between;direction:ltr;transition:all .2s}
+.saved-phone-btn{width:100%;background:#f5f8ff;border:1.5px solid #e0eaff;border-radius:12px;padding:12px 16px;margin-bottom:8px;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:14px;font-weight:700;color:#1a2744;cursor:pointer;display:flex;align-items:center;justify-content:space-between;direction:ltr;transition:all .2s}
 .saved-phone-btn:hover{background:#e8f0ff;border-color:#0077b6;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,119,182,.12)}
 .otp-footer-note{font-size:11px;color:#a0aec0;margin-top:20px;line-height:1.6;display:flex;align-items:center;justify-content:center;gap:5px}
 .otp-step{display:none}
 .otp-step.active{display:block}
 .otp-code-boxes{display:flex;gap:10px;justify-content:center;margin:16px 0}
-.otp-digit{width:50px;height:55px;border:2px solid #e8f0f8;border-radius:12px;font-size:22px;font-weight:700;text-align:center;font-family:'Cairo',sans-serif;outline:none;direction:ltr;transition:border-color .25s}
+.otp-digit{width:50px;height:55px;border:2px solid #e8f0f8;border-radius:12px;font-size:22px;font-weight:700;text-align:center;font-family:'Cairo','Cairo Fallback',sans-serif;outline:none;direction:ltr;transition:border-color .25s}
 .otp-digit:focus{border-color:#0077b6;box-shadow:0 0 0 3px rgba(0,119,182,.15)}
 
 /* ══ FEATURED ADS ══ */
@@ -352,7 +352,7 @@ textarea{resize:vertical;min-height:85px}
 .upload-transfer-area{background:white;border:2px dashed #fcd34d;border-radius:14px;padding:16px;cursor:pointer;text-align:center;transition:all .3s}
 .upload-transfer-area:hover{border-color:#f59e0b;background:#fffbeb}
 .transfer-preview{max-width:100%;border-radius:10px;margin-top:10px;border:2px solid #fcd34d}
-.btn-wa-confirm{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:14px;width:100%;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;box-shadow:0 6px 20px rgba(37,211,102,.3)}
+.btn-wa-confirm{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:14px;width:100%;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;box-shadow:0 6px 20px rgba(37,211,102,.3)}
 .featured-toggle-row{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #fcd34d;border-radius:16px;padding:16px;margin-bottom:16px;cursor:pointer;transition:all .3s}
 .featured-toggle-row:hover{border-color:#f5c518;box-shadow:0 4px 15px rgba(245,197,24,.2)}
 .toggle-switch{width:44px;height:24px;background:#e8f0f8;border-radius:50px;position:relative;transition:background .3s;flex-shrink:0}
@@ -369,7 +369,7 @@ textarea{resize:vertical;min-height:85px}
 .status-approved{background:#dcfce7;color:#166534;border:1px solid #86efac}
 .status-featured{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #f5c518}
 .my-ad-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 14px;border-top:1px solid #f0f7ff}
-.mya-btn{padding:10px 6px;border-radius:12px;border:none;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .25s}
+.mya-btn{padding:10px 6px;border-radius:12px;border:none;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .25s}
 .mya-btn .mico{font-size:18px}
 .mya-edit{background:#e0f0ff;color:#023e8a}
 .mya-edit:hover{background:#023e8a;color:white}
@@ -387,8 +387,8 @@ textarea{resize:vertical;min-height:85px}
 .listing-code{font-size:11px;color:#c0c8d8;font-weight:600}
 .fav-btn{background:none;border:none;cursor:pointer;font-size:20px;line-height:1;padding:2px 4px;flex-shrink:0}
 .fav-btn.on{filter:none}
-.share-btn{background:#f5f7fa;color:#3d4a5c;border:none;padding:10px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;flex:1}
-.call-btn{background:#f0f9ff;color:#0077b6;border:none;padding:10px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;flex:1}
+.share-btn{background:#f5f7fa;color:#3d4a5c;border:none;padding:10px;border-radius:10px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;flex:1}
+.call-btn{background:#f0f9ff;color:#0077b6;border:none;padding:10px;border-radius:10px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;flex:1}
 .action-row{display:flex;gap:8px;margin-top:8px}
 .nc-card{background:white;border-radius:20px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08);margin-bottom:0;cursor:pointer;transition:transform .22s,box-shadow .22s}
 .nc-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.12)}
@@ -413,7 +413,7 @@ textarea{resize:vertical;min-height:85px}
 .nc-price small{font-size:11px;font-weight:600;color:#8a9ab8;display:block;margin-top:2px}
 .nc-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .nc-tag{background:#f0f5fb;color:#4a6080;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:700;border:1px solid #e0eaf5}
-.nc-wa{background:linear-gradient(135deg,#25d366,#128c4a);color:white;border:none;padding:10px 15px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 10px rgba(18,140,74,.25);transition:opacity .18s}
+.nc-wa{background:linear-gradient(135deg,#25d366,#128c4a);color:white;border:none;padding:10px 15px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 10px rgba(18,140,74,.25);transition:opacity .18s}
 .nc-wa:active{opacity:.85}
 .nc-share{background:linear-gradient(135deg,#f0f7ff,#e0eeff);border:1.5px solid #93c5fd;border-radius:12px;cursor:pointer;transition:all .2s;flex-shrink:0}
 .nc-share:active{opacity:.8;transform:scale(.95)}
@@ -461,7 +461,7 @@ textarea{resize:vertical;min-height:85px}
 
 .broker-verify-box{background:linear-gradient(135deg,#c9a84c,#e8d08a);border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(201,168,76,.25)}
 .broker-verify-box:hover{transform:translateY(-1px)}
-.verify-wa-btn{background:white;color:#0f766e;border:none;padding:10px 16px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;cursor:pointer;width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px}
+.verify-wa-btn{background:white;color:#0f766e;border:none;padding:10px 16px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:13px;cursor:pointer;width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px}
 .verify-info{font-size:11px;opacity:.85;margin-top:8px;line-height:1.6}
 /* ══ BROKERS TAB ══ */
 .broker-row{display:flex;align-items:center;gap:12px;padding:14px;background:white;border-radius:16px;margin-bottom:10px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
@@ -473,14 +473,14 @@ textarea{resize:vertical;min-height:85px}
 .broker-type-samsar{background:#eff6ff;color:#2563eb}
 .broker-type-owner{background:#f0fdf4;color:#16a34a}
 .broker-actions{display:flex;gap:6px;flex-wrap:wrap}
-.bk-btn{border:none;padding:6px 10px;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:700;font-size:11px;cursor:pointer}
+.bk-btn{border:none;padding:6px 10px;border-radius:8px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:11px;cursor:pointer}
 .bk-verify{background:#ecfdf5;color:#059669}
 .bk-block{background:#fef3c7;color:#d97706}
 .bk-del{background:#fee2e2;color:#dc2626}
 /* ══ DELETE ACCOUNT ══ */
-.delete-account-btn{background:#fff0f0;color:#dc2626;border:2px solid #fecaca;padding:12px;width:100%;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;cursor:pointer;margin-top:12px}
+.delete-account-btn{background:#fff0f0;color:#dc2626;border:2px solid #fecaca;padding:12px;width:100%;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:13px;cursor:pointer;margin-top:12px}
 /* ══ ADMIN LOGOUT ══ */
-.admin-logout-btn{background:linear-gradient(135deg,#dc2626,#b91c1c);color:white;border:none;padding:12px 20px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;cursor:pointer;width:100%;margin-top:16px}
+.admin-logout-btn{background:linear-gradient(135deg,#dc2626,#b91c1c);color:white;border:none;padding:12px 20px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:13px;cursor:pointer;width:100%;margin-top:16px}
 .site-footer{background:linear-gradient(160deg,#080f1e 0%,#0a1628 60%,#12244a 100%);color:white;padding:20px 16px;text-align:center;margin-top:32px;border-top:1px solid rgba(201,168,76,.25)}
 .footer-logo{font-size:26px;font-weight:700;margin-bottom:4px;color:#e8d08a;letter-spacing:3px}
 .footer-sub{font-size:12px;opacity:.7;margin-bottom:18px}
@@ -500,7 +500,7 @@ textarea{resize:vertical;min-height:85px}
 .broker-info-bar{background:linear-gradient(135deg,#eef7ff,#e8f4ff);border:1px solid #c8e6ff;border-radius:16px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
 .broker-bar-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#e0f0ff,#c8e6ff);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden;border:2px solid #b8d4f0}
 .broker-bar-avatar img{width:100%;height:100%;object-fit:cover}
-.sort-btn{padding:7px 14px;border-radius:50px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;color:#3d4a5c;white-space:nowrap;flex-shrink:0;transition:all .2s}
+.sort-btn{padding:7px 14px;border-radius:50px;border:2px solid #e8f0f8;background:white;cursor:pointer;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;color:#3d4a5c;white-space:nowrap;flex-shrink:0;transition:all .2s}
 .sort-btn.on{border-color:#0077b6;background:#e0f0ff;color:#023e8a}
 /* Admin search */
 .admin-search-bar{display:flex;gap:8px;margin-bottom:16px}
@@ -514,16 +514,16 @@ textarea{resize:vertical;min-height:85px}
 .edit-box{background:white;border-radius:28px 28px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:28px 22px 40px;animation:slideUp .35s cubic-bezier(.22,1,.36,1)}
 .edit-title{font-size:19px;font-weight:900;color:#1a2744;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
 .edit-close{background:#f0f7ff;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
-.edit-save{background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;padding:15px;width:100%;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px}
+.edit-save{background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;padding:15px;width:100%;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px}
 
 /* ══ PRICE FILTER ══ */
 .price-filter-bar{background:white;border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,119,182,.08);border:1px solid #e8f0f8}
 .price-filter-row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center}
-.price-filter-input{padding:10px 12px;border:2px solid #e8f0f8;border-radius:12px;font-family:'Cairo',sans-serif;font-size:13px;background:#f7faff;outline:none;text-align:center;color:#1a2744;width:100%;transition:border-color .25s}
+.price-filter-input{padding:10px 12px;border:2px solid #e8f0f8;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:13px;background:#f7faff;outline:none;text-align:center;color:#1a2744;width:100%;transition:border-color .25s}
 .price-filter-input:focus{border-color:#0077b6}
 .price-filter-sep{font-size:16px;color:#3d4a5c;font-weight:700;padding:0 2px}
-.price-filter-btn{background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;padding:10px 16px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
-.price-filter-clear{background:#f0f7ff;color:#0077b6;border:2px solid #e8f0f8;padding:10px 12px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:none}
+.price-filter-btn{background:linear-gradient(135deg,#023e8a,#0077b6);color:white;border:none;padding:10px 16px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.price-filter-clear{background:#f0f7ff;color:#0077b6;border:2px solid #e8f0f8;padding:10px 12px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:none}
 
 /* ══ NEW BADGE ══ */
 .new-badge{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ef4444,#dc2626);color:white;padding:3px 8px;border-radius:50px;font-size:10px;font-weight:800;margin-right:6px;animation:pulse 2s infinite}
@@ -542,14 +542,14 @@ textarea{resize:vertical;min-height:85px}
 .img-counter{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:white;padding:3px 8px;border-radius:50px;font-size:11px;font-weight:700;z-index:5}
 
 /* ══ SHARE BUTTON ══ */
-.share-btn{background:#f0f7ff;color:#0077b6;border:2px solid #e8f0f8;padding:10px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .25s;flex:1}
+.share-btn{background:#f0f7ff;color:#0077b6;border:2px solid #e8f0f8;padding:10px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .25s;flex:1}
 .share-btn:hover{background:#0077b6;color:white;border-color:#0077b6}
-.call-btn{background:linear-gradient(135deg,#16a34a,#15803d);color:white;border:none;padding:10px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .25s;flex:1}
+.call-btn{background:linear-gradient(135deg,#16a34a,#15803d);color:white;border:none;padding:10px;border-radius:12px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .25s;flex:1}
 .call-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(22,163,74,.35)}
 .action-row{display:flex;gap:8px;margin-top:10px}
 
 /* ══ COPY NUMBER ══ */
-.copy-phone-btn{background:#f0f7ff;border:1px solid #d0e8ff;color:#023e8a;border-radius:8px;padding:5px 10px;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.copy-phone-btn{background:#f0f7ff;border:1px solid #d0e8ff;color:#023e8a;border-radius:8px;padding:5px 10px;font-family:'Cairo','Cairo Fallback',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
 .copy-phone-btn:hover{background:#023e8a;color:white}
 /* PWA Install Overlay */
 /* ══ PWA INSTALL OVERLAY — Dyar Blue Theme ══ */
@@ -675,7 +675,7 @@ textarea{resize:vertical;min-height:85px}
   width:100%;
   padding:17px 20px;
   border-radius:18px;
-  font-family:'Cairo',sans-serif;
+  font-family:'Cairo','Cairo Fallback',sans-serif;
   font-weight:900;
   font-size:17px;
   cursor:pointer;
@@ -857,9 +857,9 @@ textarea{resize:vertical;min-height:85px}
 .prop-broker-phone{font-size:12px;color:#e8d08a;margin-top:4px;font-weight:700}
 .prop-broker-verified{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;font-size:10px;font-weight:800;padding:3px 9px;border-radius:50px;margin-top:5px;box-shadow:0 2px 8px rgba(14,165,233,.35);letter-spacing:.3px}
 .prop-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.prop-action-wa{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:14px;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.prop-action-call{background:linear-gradient(135deg,#0a1628,#1a2f5e);color:white;border:none;padding:14px;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.prop-action-broker-ads{background:#f5f2ea;color:#0a1628;border:1.5px solid #e8e2d4;padding:12px;border-radius:14px;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.prop-action-wa{background:linear-gradient(135deg,#25d366,#1da851);color:white;border:none;padding:14px;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.prop-action-call{background:linear-gradient(135deg,#0a1628,#1a2f5e);color:white;border:none;padding:14px;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.prop-action-broker-ads{background:#f5f2ea;color:#0a1628;border:1.5px solid #e8e2d4;padding:12px;border-radius:14px;font-family:'Cairo','Cairo Fallback',sans-serif;font-weight:800;font-size:13px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
 .prop-modal-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);z-index:2}
 /* Broker Ads Screen */
 .broker-ads-header{background:linear-gradient(135deg,#0a1628,#1a2f5e);color:white;padding:20px 18px;border-radius:0 0 20px 20px;margin-bottom:16px}
@@ -888,7 +888,7 @@ body:not(.app-ready) #otp-overlay {
 /* pwa-overlay يتحكم فيه JS فقط — مش CSS */
 /* Bottom Navigation */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:8px 0 max(env(safe-area-inset-bottom,0px),8px);box-shadow:0 -2px 12px rgba(10,22,40,.08);z-index:50;border-top:1px solid #e8e2d4;will-change:transform;transform:translateZ(0)}
-.bottom-nav .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:10px;font-weight:700;color:#94a3b8;padding:6px 10px;transition:color .15s;border:none;background:none;font-family:'Cairo',sans-serif;position:relative;will-change:color}
+.bottom-nav .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:10px;font-weight:700;color:#94a3b8;padding:6px 10px;transition:color .15s;border:none;background:none;font-family:'Cairo','Cairo Fallback',sans-serif;position:relative;will-change:color}
 .bottom-nav .nav-item .nicon{font-size:22px}
 .bottom-nav .nav-item.tapped{animation:navTabBounce .26s cubic-bezier(.34,1.56,.64,1)}
 @keyframes navTabBounce{
@@ -1034,7 +1034,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)) !important}
 .ai-header-name {
   font-size: 14px; font-weight: 800;
   color: #f0d98a;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   letter-spacing: .2px;
 }
 .ai-header-status {
@@ -1089,7 +1089,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)) !important}
   border: 1.5px solid rgba(201,168,76,.5);
   background: white;
   color: #0a1628;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -1146,7 +1146,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)) !important}
   max-width: 80%;
   padding: 11px 14px;
   border-radius: 18px;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   font-size: 13px;
   line-height: 1.75;
   color: #1a2744;
@@ -1283,7 +1283,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)) !important}
   border: 1.5px solid #e0dbd0 !important;
   border-radius: 16px !important;
   padding: 10px 14px !important;
-  font-family: 'Cairo', sans-serif !important;
+  font-family: 'Cairo','Cairo Fallback', sans-serif !important;
   font-size: 13px !important;
   background: #f7f5f0 !important;
   color: #1a2744 !important;
@@ -1348,7 +1348,7 @@ body:has(#ai-chat-panel.open) #ai-fab {
 /* ── خلفية أساسية محسّنة ── */
 body {
   background: #f0ede6 !important;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1846,7 +1846,7 @@ label { color: var(--text-secondary) !important; font-size: 12px !important; fon
 /* ══════════════════════
    SECTION TITLES
 ══════════════════════ */
-.sec-title { font-family: 'Cairo', sans-serif !important; font-size: 22px !important; font-weight: 900 !important; }
+.sec-title { font-family: 'Cairo','Cairo Fallback', sans-serif !important; font-size: 22px !important; font-weight: 900 !important; }
 .home-label {
   font-size: 11px !important;
   font-weight: 700 !important;
@@ -2197,7 +2197,7 @@ body {
   border: 1.5px solid #e0dbd0;
   border-radius: 14px;
   padding: 10px 14px;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   font-size: 13px;
   background: #f7f5f0;
   color: #1a2744;
@@ -2240,7 +2240,7 @@ body {
 #ai-welcome-bubble-text {
   background: linear-gradient(135deg, #0d1f38, #023e8a);
   color: #e8d08a;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.6;
@@ -2565,7 +2565,7 @@ body {
 
 /* ── رأس اللوحة (العنوان) ── */
 #diyar-sheet-title {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   font-size: 16px;
   font-weight: 900;
   color: #0a1628;
@@ -2660,7 +2660,7 @@ body {
 }
 
 .ds-label {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   font-size: 14px;
   font-weight: 700;
   color: #0a1628;
@@ -2716,7 +2716,7 @@ body {
   border: 1.5px solid rgba(10, 22, 40, .10);
   border-radius: var(--radius-sm, 10px);
   cursor: pointer;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo','Cairo Fallback', sans-serif;
   font-size: 14px;
   transition: all .22s cubic-bezier(.22, 1, .36, 1);
   -webkit-tap-highlight-color: transparent;
@@ -3347,7 +3347,7 @@ select[style*="display:none"] {
 .bp-stub-code-label{ font-size:10px; color:rgba(232,208,138,.7); font-weight:700; margin-bottom:3px; }
 .bp-stub-code{
   font-size:19px; font-weight:900; color:var(--gold-light); letter-spacing:2px;
-  font-family:'Cairo',sans-serif; margin-bottom:10px;
+  font-family:'Cairo','Cairo Fallback',sans-serif; margin-bottom:10px;
 }
 .bp-stub-barcode{
   height:26px; margin:0 auto 12px; max-width:220px;
@@ -3395,7 +3395,7 @@ select[style*="display:none"] {
   margin-top:28px;
 }
 .bp-btn{
-  font-family:'Cairo',sans-serif; font-weight:800; font-size:13.5px;
+  font-family:'Cairo','Cairo Fallback',sans-serif; font-weight:800; font-size:13.5px;
   border:none; border-radius:14px; padding:15px 10px; cursor:pointer;
   display:flex; align-items:center; justify-content:center; gap:6px;
   transition:transform .15s ease, box-shadow .15s ease;
@@ -3458,7 +3458,7 @@ select[style*="display:none"] {
 .reg-type-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
 .reg-type-btn{
   padding:20px 10px; border-radius:16px; border:2px solid #eef1f6;
-  background:#fbfcfe; cursor:pointer; font-family:'Cairo',sans-serif;
+  background:#fbfcfe; cursor:pointer; font-family:'Cairo','Cairo Fallback',sans-serif;
   display:flex; flex-direction:column; align-items:center; gap:8px;
   transition:all .25s cubic-bezier(.22,1,.36,1);
 }
@@ -3511,7 +3511,7 @@ select[style*="display:none"] {
 .reg-save-btn{
   width:100%; margin-top:10px; padding:18px; border:none; border-radius:16px;
   background:linear-gradient(135deg,var(--navy-light),var(--navy));
-  color:#fff; font-family:'Cairo',sans-serif; font-weight:800; font-size:16px;
+  color:#fff; font-family:'Cairo','Cairo Fallback',sans-serif; font-weight:800; font-size:16px;
   cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;
   box-shadow:0 14px 30px rgba(10,22,40,.28), inset 0 0 0 1px rgba(201,168,76,.4);
   transition:transform .15s ease;
@@ -3520,7 +3520,7 @@ select[style*="display:none"] {
 .reg-logout-btn{
   width:100%; margin-top:12px; padding:14px; border-radius:16px;
   background:#fff3f2; color:#c0392b; border:1.5px solid #f6c9c4;
-  font-family:'Cairo',sans-serif; font-weight:800; font-size:14.5px;
+  font-family:'Cairo','Cairo Fallback',sans-serif; font-weight:800; font-size:14.5px;
   cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
 }
 
@@ -3555,7 +3555,7 @@ body.ai-login-hide #ai-welcome-bubble {
 .cat-search{position:relative;display:flex;align-items:center;margin-bottom:12px}
 .cat-search-ico{position:absolute;right:14px;font-size:16px;line-height:1;pointer-events:none}
 .cat-search-input{width:100%;padding:12px 44px 12px 40px;border:1.5px solid #e2dccb;border-radius:14px;background:#fff;
-  font-family:'Cairo',sans-serif;font-size:14px;font-weight:600;color:#1a2744;outline:none;-webkit-appearance:none;appearance:none;
+  font-family:'Cairo','Cairo Fallback',sans-serif;font-size:14px;font-weight:600;color:#1a2744;outline:none;-webkit-appearance:none;appearance:none;
   transition:border-color .15s,box-shadow .15s}
 .cat-search-input:focus{border-color:#0077b6;box-shadow:0 0 0 3px rgba(0,119,182,.12)}
 .cat-search-input::placeholder{color:#94a3b8;font-weight:600}
@@ -3729,7 +3729,7 @@ body.prop-modal-open #ai-fab{ display:none !important; }
 .price-filter-toggle{
   width:100%; display:flex; align-items:center; justify-content:center; gap:6px;
   background:#fff; border:1.5px solid #e2dccb; color:#0a1628;
-  font-family:'Cairo',sans-serif; font-weight:800; font-size:13px;
+  font-family:'Cairo','Cairo Fallback',sans-serif; font-weight:800; font-size:13px;
   padding:11px 14px; border-radius:14px; cursor:pointer; margin-bottom:10px;
 }
 .price-filter-toggle.open{ border-color:#0077b6; color:#0077b6; background:#eff6ff; }
