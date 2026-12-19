@@ -34,6 +34,7 @@ import { configureAdminSettings, saveSettings, testDBConnection } from '../lib/a
 import { setStatsChartMode } from '../lib/adminStats';
 import { configureAdminNotify, renderNotifyPanel, sendAdminNotification, setPushSecretPrompt, ntState } from '../lib/adminNotify';
 import { configureAdminDummy, addDummyProperties, clearDummyProperties } from '../lib/adminDummy';
+import { configureAdminClear, clearAllData } from '../lib/adminClear';
 import {
   configurePushAsk, maybeAskPushPermission, pushAskAccept, pushAskLater, schedulePushAsk,
   showPushAskSheet, closePushAskSheet, injectPushAskCss, pushAskCanShow,
@@ -523,6 +524,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (window as any)._ntState = ntState();
     configureAdminDummy({ toast, confirm });
     registerGlobals({ addDummyProperties, clearDummyProperties });
+    configureAdminClear({ toast, confirm });
+    registerGlobals({ clearAllData: () => clearAllData() });
     registerHandlers({
       'shareRatingLink(currentUser&&currentUser.phone)': () => shareRatingLink((user || {}).phone || ''),
     });
