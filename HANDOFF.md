@@ -701,3 +701,6 @@ _deleteCollectionVerified/_deleteDocsInBatches (حذف مجموعات Firestore 
 **فقاعة PWA:** `pwa-install-wrap`/`pwa-stars-bg`/`pwa-bubble-kf` كود ميت — مفيش أي عنصر بالـids دي في أي HTML، فالـIIFE بترجع فورًا. الظاهر فعلًا هو `_pwaShellOpen` اللي النسخة عندها بالفعل. مفيش حاجة اتبنت.
 
 **محاكي Firestore (للتجربة فقط):** `npm i --no-save firebase-tools@13.29.1` (Java 11). المحاكي على 8090 (`firebase.json`). التطبيق بيتوجّه للمحاكي لو `VITE_FIRESTORE_EMULATOR=8090`. لسه مش متحقق إن رسالة من المحاكي بتترسم — الطلبات فضلت رايحة للإنتاج.
+
+**تغيير مقصود عن الأصل (سكرول «أحدث العروض»):** `#home-featured-scroll` بقى `overscroll-behavior-x: contain; overscroll-behavior-y: auto;`.
+السبب: الأصل بيحط `overscroll-behavior: contain` على الاتجاهين، فالسحب الرأسي اللي يبدأ فوق بطاقات العروض بيتحبس جوه الصف والصفحة مش بتتزحلق (شكوى فارس، ووافقت عليها ماين). الأصل نفسه فيه نفس السلوك — يعني ده تحسين على الأصل مش مطابقة. الشكل مش اتغير.

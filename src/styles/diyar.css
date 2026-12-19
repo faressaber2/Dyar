@@ -2297,6 +2297,11 @@ body {
    المتصفح هيحدد الاتجاه المناسب حسب اتجاه إصبع المستخدم */
 #home-featured-scroll {
   touch-action: pan-x pan-y !important;
+  /* تغيير مقصود عن الأصل: الأصل بيعمل overscroll-behavior: contain على الاتجاهين،
+     فالسحب الرأسي اللي يبدأ فوق صف العروض بيتحبس في الصف والصفحة مش بتتزحلق.
+     هنا نسيب الأفقي محبوس (عشان الصف نفسه) والرأسي يتسلّل للصفحة. */
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
 }
 
 /* Prevent repaints on hover for buttons */

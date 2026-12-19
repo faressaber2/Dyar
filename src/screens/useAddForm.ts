@@ -206,13 +206,21 @@ export function useAddForm() {
           if (code) { ad.adCode = code; ad._codeIsTemp = false; }
         } catch (e) { }
         let uploadFailed = false;
+        /* نفس _withTimeout في الأصل: سقف زمني شامل 5 دقائق على رفع الصور */
+        const BG_FINISH_TIMEOUT_MS = 300000;
         try {
-          const urls: string[] = [];
-          for (let i = 0; i < photoFiles.length; i++) {
-            const u = await uploadFile(photoFiles[i], (p) => setPct(Math.round(((i + p / 100) / photoFiles.length) * 100)));
-            urls.push(u);
-          }
-          ad.photos = urls;
+          const uploadAll = (async () => {
+            const urls: string[] = [];
+            for (let i = 0; i < photoFiles.length; i++) {
+              const u = await uploadFile(photoFiles[i], (p) => setPct(Math.round(((i + p / 100) / photoFiles.length) * 100)));
+              urls.push(u);
+            }
+            return urls;
+          })();
+          ad.photos = await Promise.race([
+            uploadAll,
+            new Promise<string[]>((_, reject) => setTimeout(() => reject(new Error('انتهت مهلة رفع الصور')), BG_FINISH_TIMEOUT_MS)),
+          ]);
         } catch (e: any) {
           uploadFailed = true;
           console.warn('[submit-bg] فشل رفع الصور:', e?.message);
