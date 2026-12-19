@@ -256,6 +256,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const showListings = useCallback((cat: string, source?: string) => {
     setListingsCat(cat || '');
     setListingsSource(source || 'home');
+    /* نفس app.js:2002-2003 — الريلود بيرجع لنفس قائمة الإعلانات */
+    try {
+      sessionStorage.setItem('_diyar_listings_cat', cat || '');
+      sessionStorage.setItem('_diyar_listings_source', source || 'home');
+    } catch (e) {}
     setScreenState('listings');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
