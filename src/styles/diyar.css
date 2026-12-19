@@ -3944,3 +3944,14 @@ body{ padding-bottom: var(--nav-h, 72px) !important; }
 
 /* حسابي: زر المساعد العائم مخفي كمان عشان ما يغطيش صفوف الإعدادات (كان بيغطي «حذف الحساب») */
 body:has(#s-account.active) #ai-fab{ display:none !important; }
+
+
+/* سكيلتون صور مودال العقار — نفس مقاس الصورة، الشيمر بيتشال لما الصورة تتحمّل */
+.modal-slide{ position:relative; background:linear-gradient(90deg,#f0ece0 25%,#e8e2d4 50%,#f0ece0 75%); background-size:936px 104px; animation:shimmer 2.2s infinite linear; }
+.modal-slide:has(.pm-img-loaded){ animation:none; background:#f0ece0; }
+.pm-img{ opacity:0; transition:opacity var(--dur-2) var(--ease-out); }
+.pm-img.pm-img-loaded{ opacity:1; }
+@media (prefers-reduced-motion: reduce){
+  .modal-slide{ animation:none !important; }
+  .pm-img{ transition:none !important; opacity:1 !important; }
+}

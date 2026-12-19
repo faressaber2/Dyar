@@ -175,7 +175,15 @@ export default function PropModal() {
             >
               {photos.map((url, i) => (
                 <div className="modal-slide" data-idx={i} key={i}>
-                  <img src={url} alt={'صورة العقار ' + (i + 1)} loading={i <= 1 ? 'eager' : 'lazy'} />
+                  {/* سكيلتون بنفس مقاس الصورة لحد ما تتحمّل — مفيش وميض أبيض */}
+                  <img
+                    src={url}
+                    alt={'صورة العقار ' + (i + 1)}
+                    loading={i <= 1 ? 'eager' : 'lazy'}
+                    className="pm-img"
+                    onLoad={(e) => e.currentTarget.classList.add('pm-img-loaded')}
+                    onError={(e) => e.currentTarget.classList.add('pm-img-loaded')}
+                  />
                 </div>
               ))}
             </div>
