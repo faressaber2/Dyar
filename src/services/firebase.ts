@@ -6,6 +6,13 @@ import { FIREBASE_CONFIG } from '../constants';
 const app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(FIREBASE_CONFIG);
 export const db = firebase.firestore();
 
+/* للاختبار فقط: لو VITE_FIRESTORE_EMULATOR متظبط، اتوجّه للمحاكي المحلي بدل الإنتاج.
+   مش بيتفعّل في أي build عادي (المتغير مش موجود). */
+const _emulator = (import.meta as any)?.env?.VITE_FIRESTORE_EMULATOR;
+if (_emulator) {
+  try { (db as any).useEmulator('localhost', Number((import.meta as any)?.env?.VITE_FIRESTORE_EMULATOR) || 8090); } catch (e) { console.warn('emulator:', e); }
+}
+
 db.enablePersistence({ synchronizeTabs: true }).catch((err: any) => {
   if (err.code === 'failed-precondition') console.warn('[Firebase] persistence: multiple tabs open');
   else if (err.code === 'unimplemented') console.warn('[Firebase] persistence: not supported');
