@@ -691,3 +691,6 @@ _deleteCollectionVerified/_deleteDocsInBatches (حذف مجموعات Firestore 
 - `_normalizeArabic` — موجودة كـ `normalizeAr` في `src/utils/arabic.ts` (نفس القواعد) ومستخدمة في `matchMyAdSearch`/`matchListingSearch`.
 - `dragStart/dragMove/dragEnd` — دي سحب صور مودال العقار (مش ترتيب صور الإعلان)، والنسخة فيها سحب باللمس في `PropModal.tsx`؛ الفرق المتبقي: السحب بالماوس على الديسكتوب.
 - `_deleteCollectionVerified`/`_deleteDocsInBatches` — ناقصة فعلًا، وزر «مسح الكل» كان onclick بلا دالة. **اتنقلت** في `src/lib/adminClear.ts` (تحقق بعد الحذف + دفعات 500 + نفس الرسائل والخطوات)، و`window.clearAllData` اتسجل. متحقق: الزر بيفتح نافذة التأكيد الأصلية (العنوان «مسح كل البيانات»، الزر «امسح كل حاجة») — من غير تأكيد، فمفيش أي مسح حصل.
+
+**جولة السحب بالماوس (غير مكتمل التحقق):** اتضاف سحب بالماوس في `PropModal.tsx` بنفس ثوابت الأصل (عتبة 6px للبدء، 45px للتنقل، مقاومة حافة 0.3، كلاس `modal-imgs-dragging`، منع النقر 300ms)، و`openPropModal` اتسجلت كدالة عامة زي الأصل.
+**القياس:** على سحب يمين 120px بنفس العرض (1256px): الأصل بيتحرك 9.55% وبينتقل لـ2/5. النسخة بتتحرك 1.59% بس ومش بتنتقل. **يعني مش مطابق لسه** — في حاجة بتحسب dx أو العرض غلط.

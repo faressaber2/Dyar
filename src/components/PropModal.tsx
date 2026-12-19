@@ -14,6 +14,13 @@ export default function PropModal() {
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  /* سحب بالماوس (ديسكتوب) — نفس dragStart/dragMove/dragEnd في الأصل */
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const drag = useRef({ active: false, dragging: false, startX: 0, startY: 0, dx: 0 });
+  const justDragged = useRef(false);
+  const idxRef = useRef(0);
+  idxRef.current = idx;
   const ad = propModalId ? (db.approved || []).find((a) => a.id === propModalId) : null;
 
   useEffect(() => {
@@ -50,6 +57,68 @@ export default function PropModal() {
     } catch (e) { return false; }
   })();
 
+  /* ══ سحب بالماوس — منقول من dragStart/dragMove/dragEnd في app.js ══
+     مقاومة مطاطية عند الحافة (0.3)، عتبة تنقل 45px، حركة أفقية فقط، ومنع النقر اللي بعد السحب 300ms */
+  function onMouseDown(e: React.MouseEvent) {
+    if (photos.length < 2 || e.button !== 0) return;
+    drag.current = { active: true, dragging: false, startX: e.clientX, startY: e.clientY, dx: 0 };
+    document.addEventListener('mousemove', onDocMouseMove);
+    document.addEventListener('mouseup', onDocMouseUp);
+  }
+
+  function onDocMouseMove(ev: MouseEvent) {
+    const d = drag.current;
+    if (!d.active) return;
+    const rawDx = ev.clientX - d.startX;
+    const dy = ev.clientY - d.startY;
+    if (!d.dragging) {
+      if (Math.abs(rawDx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(rawDx)) { d.active = false; cleanup(); return; }
+      d.dragging = true;
+      if (wrapRef.current) wrapRef.current.classList.add('modal-imgs-dragging');
+    }
+    if (ev.cancelable) ev.preventDefault();
+    const i = idxRef.current || 0;
+    const total = photos.length;
+    const atEdge = (i === 0 && rawDx < 0) || (i === total - 1 && rawDx > 0);
+    const visualDx = atEdge ? rawDx * 0.3 : rawDx;
+    d.dx = atEdge ? 0 : rawDx;
+    const track = trackRef.current;
+    if (track) {
+      const wrapWidth = (wrapRef.current && wrapRef.current.offsetWidth) || 1;
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(' + (i * 100 + (visualDx / wrapWidth) * 100) + '%)';
+    }
+  }
+
+  function onDocMouseUp() {
+    const d = drag.current;
+    if (!d.active) { cleanup(); return; }
+    d.active = false;
+    const track = trackRef.current;
+    if (track) track.style.transition = '';
+    if (wrapRef.current) wrapRef.current.classList.remove('modal-imgs-dragging');
+    if (!d.dragging) { d.dx = 0; cleanup(); return; }
+    d.dragging = false;
+    const THRESHOLD = 45;
+    const dx = d.dx;
+    d.dx = 0;
+    justDragged.current = true;
+    setTimeout(() => { justDragged.current = false; }, 300);
+    if (Math.abs(dx) > THRESHOLD) {
+      if (dx > 0) setIdx((i) => Math.min(i + 1, photos.length - 1));
+      else setIdx((i) => Math.max(i - 1, 0));
+    } else if (track) {
+      track.style.transform = 'translateX(' + (idxRef.current || 0) * 100 + '%)';
+    }
+    cleanup();
+  }
+
+  function cleanup() {
+    document.removeEventListener('mousemove', onDocMouseMove);
+    document.removeEventListener('mouseup', onDocMouseUp);
+  }
+
   const details: { l: string; v: string }[] = [];
   if (ad.propType) details.push({ l: 'النوع', v: pLabel });
   if (ad.region) details.push({ l: 'المنطقة', v: '📍 ' + ad.region });
@@ -84,6 +153,8 @@ export default function PropModal() {
         {photos.length ? (
           <div
             className="prop-modal-imgs" id="modal-imgs-wrap"
+            ref={wrapRef}
+            onMouseDown={onMouseDown}
             onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
             onTouchEnd={(e) => {
               if (!touch.current) return;
@@ -97,6 +168,7 @@ export default function PropModal() {
           >
             <div
               className="modal-slides-track" id="modal-slides-track"
+              ref={trackRef}
               style={{ transform: `translateX(${idx * 100}%)`, transition: 'transform .3s ease' }}
             >
               {photos.map((url, i) => (
@@ -107,10 +179,10 @@ export default function PropModal() {
             </div>
             {photos.length > 1 && (
               <>
-                <button className="modal-nav-arrow modal-nav-prev" onClick={() => setIdx((i) => Math.min(i + 1, photos.length - 1))} aria-label="التالي">
+                <button className="modal-nav-arrow modal-nav-prev" onClick={() => { if (justDragged.current) return; setIdx((i) => Math.min(i + 1, photos.length - 1)); }} aria-label="التالي">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
                 </button>
-                <button className="modal-nav-arrow modal-nav-next" onClick={() => setIdx((i) => Math.max(i - 1, 0))} aria-label="السابق">
+                <button className="modal-nav-arrow modal-nav-next" onClick={() => { if (justDragged.current) return; setIdx((i) => Math.max(i - 1, 0)); }} aria-label="السابق">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                 </button>
               </>

@@ -524,6 +524,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (window as any)._ntState = ntState();
     configureAdminDummy({ toast, confirm });
     registerGlobals({ addDummyProperties, clearDummyProperties });
+    /* الأصل فيه openPropModal عامّة (app.js:7302) وبتتنادى من onclick نصي */
+    registerGlobals({ openPropModal: (id: string) => openPropModal(id) });
     configureAdminClear({ toast, confirm });
     registerGlobals({ clearAllData: () => clearAllData() });
     registerHandlers({
