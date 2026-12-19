@@ -661,3 +661,14 @@ adminViewBrokerAds) كانت موجودة أصلًا في adminUsers.ts، فمح
 القياس مقابل الأصل ببيانات حقيقية (2 حساب فرعي مزروعين): 73 عقدة، ارتفاع 1095، **صفر فروق في المقاييس**،
 وفرق بكسل 283 من 1,316,640 كله anti-aliasing لشريحة صلاحية واحدة عرضها اتقاس 97.8 مقابل 97.7 (فرق 0.1px
 على عنصر واحد والباقي مطابق — مقبول بقاعدة الـ 1px).
+
+**تبويب الإعدادات (p11):** الماركب الثابت اتحوّل Tailwind (settings-section/-title/-row/-label/-sub/-input/-save).
+فخّين اتصادوا بالقياس مش بالنظر:
+1. `.settings-row:last-child{border-bottom:none;padding-bottom:0}` — شيل الصنف كان بيخلي آخر صف في كل قسم
+   أطول 13px، فالأقسام كلها بقت أطول 13px. الحل `last:border-b-0 last:pb-0`.
+2. القسم الأخير عنده inline style فيه `border:2px` و`border-radius:16px`، والأصل كان بيغلبه بقاعدة
+   `.settings-section{border:1px !important; border-radius:var(--radius-lg) !important}`. شيل الصنف خلّى
+   الـ inline يكسب → 2px فرق. الحل `border-[1px]!` و`rounded-[22px]!`.
+النتيجة: صفر فرق بكسل في الشاشة كلها (1,316,640 بكسل)، وأطوال الأقسام السبعة متطابقة (173/314/146/146/57/167/289).
+كمان اتصلح `switchAdminTab`: الأصل بينادي `btn.scrollIntoView({behavior:'smooth',inline:'center'})` عشان
+التاب المختار يظهر — النسخة مكانتش بتعمله، فالتاب المختار كان يفضل بره الشاشة.

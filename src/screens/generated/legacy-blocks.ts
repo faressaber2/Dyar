@@ -275,48 +275,48 @@ export const ADMIN_OVERLAY_HTML = `<div class="admin-overlay hidden" id="admin-o
 
       <!-- SETTINGS TAB -->
       <div class="admin-tab-content" id="atab-settings">
-        <div class="settings-section">
-          <div class="settings-section-title">💰 الأسعار والمدفوعات</div>
-          <div class="settings-row">
-            <div><div class="settings-label">سعر التمييز</div><div class="settings-sub">تكلفة الإطار الذهبي ⭐</div></div>
-            <input class="settings-input" type="number" id="setting-price" placeholder="50">
+        <div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">
+          <div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">💰 الأسعار والمدفوعات</div>
+          <div class="flex items-center justify-between py-[12px] px-0 border-b border-b-[#f5f9ff] gap-[12px] last:border-b-0 last:pb-0">
+            <div><div class="text-[14px] font-bold text-[#1a2744]">سعر التمييز</div><div class="text-[11px] text-[#3d4a5c] mt-[2px]">تكلفة الإطار الذهبي ⭐</div></div>
+            <input class="px-[12px] py-[10px] border-2 border-[#e8f0f8] rounded-[12px] font-[Cairo,sans-serif] text-[14px] w-[155px] text-center outline-none bg-[#f7faff] transition-[border-color] duration-200" type="number" id="setting-price" placeholder="50">
           </div>
-          <div class="settings-row">
-            <div><div class="settings-label">سعر التوثيق</div><div class="settings-sub">تكلفة توثيق حساب السمسار/المالك 🏅</div></div>
-            <input class="settings-input" type="number" id="setting-verify-price" placeholder="100">
+          <div class="flex items-center justify-between py-[12px] px-0 border-b border-b-[#f5f9ff] gap-[12px] last:border-b-0 last:pb-0">
+            <div><div class="text-[14px] font-bold text-[#1a2744]">سعر التوثيق</div><div class="text-[11px] text-[#3d4a5c] mt-[2px]">تكلفة توثيق حساب السمسار/المالك 🏅</div></div>
+            <input class="px-[12px] py-[10px] border-2 border-[#e8f0f8] rounded-[12px] font-[Cairo,sans-serif] text-[14px] w-[155px] text-center outline-none bg-[#f7faff] transition-[border-color] duration-200" type="number" id="setting-verify-price" placeholder="100">
           </div>
-          <div class="settings-row">
-            <div><div class="settings-label">رقم فودافون كاش</div><div class="settings-sub">لاستقبال مدفوعات التمييز</div></div>
-            <input class="settings-input" type="text" id="setting-vodafone" placeholder="01005581620" style="direction:ltr">
-          </div>
-        </div>
-        <div class="settings-section">
-          <div class="settings-section-title">📱 التواصل</div>
-          <div class="settings-row">
-            <div><div class="settings-label">واتساب الإدارة</div><div class="settings-sub">لاستقبال الإشعارات والتأكيدات</div></div>
-            <input class="settings-input" type="text" id="setting-wa" placeholder="01040986955" style="direction:ltr">
+          <div class="flex items-center justify-between py-[12px] px-0 border-b border-b-[#f5f9ff] gap-[12px] last:border-b-0 last:pb-0">
+            <div><div class="text-[14px] font-bold text-[#1a2744]">رقم فودافون كاش</div><div class="text-[11px] text-[#3d4a5c] mt-[2px]">لاستقبال مدفوعات التمييز</div></div>
+            <input class="px-[12px] py-[10px] border-2 border-[#e8f0f8] rounded-[12px] font-[Cairo,sans-serif] text-[14px] w-[155px] text-center outline-none bg-[#f7faff] transition-[border-color] duration-200" type="text" id="setting-vodafone" placeholder="01005581620" style="direction:ltr">
           </div>
         </div>
-        <div class="settings-section">
-          <div class="settings-section-title">🔐 الأمان</div>
-          <div class="settings-row">
-            <div><div class="settings-label">كلمة سر الأدمن</div><div class="settings-sub">تغيير كلمة الدخول للوحة التحكم</div></div>
-            <input class="settings-input" type="password" id="setting-pass" placeholder="••••••••" style="direction:ltr">
+        <div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">
+          <div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">📱 التواصل</div>
+          <div class="flex items-center justify-between py-[12px] px-0 border-b border-b-[#f5f9ff] gap-[12px] last:border-b-0 last:pb-0">
+            <div><div class="text-[14px] font-bold text-[#1a2744]">واتساب الإدارة</div><div class="text-[11px] text-[#3d4a5c] mt-[2px]">لاستقبال الإشعارات والتأكيدات</div></div>
+            <input class="px-[12px] py-[10px] border-2 border-[#e8f0f8] rounded-[12px] font-[Cairo,sans-serif] text-[14px] w-[155px] text-center outline-none bg-[#f7faff] transition-[border-color] duration-200" type="text" id="setting-wa" placeholder="01040986955" style="direction:ltr">
           </div>
         </div>
-        <button class="settings-save" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+        <div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!">
+          <div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">🔐 الأمان</div>
+          <div class="flex items-center justify-between py-[12px] px-0 border-b border-b-[#f5f9ff] gap-[12px] last:border-b-0 last:pb-0">
+            <div><div class="text-[14px] font-bold text-[#1a2744]">كلمة سر الأدمن</div><div class="text-[11px] text-[#3d4a5c] mt-[2px]">تغيير كلمة الدخول للوحة التحكم</div></div>
+            <input class="px-[12px] py-[10px] border-2 border-[#e8f0f8] rounded-[12px] font-[Cairo,sans-serif] text-[14px] w-[155px] text-center outline-none bg-[#f7faff] transition-[border-color] duration-200" type="password" id="setting-pass" placeholder="••••••••" style="direction:ltr">
+          </div>
+        </div>
+        <button class="bg-[linear-gradient(135deg,#0a2455,#0077b6)]! text-white border-0 p-[14px] w-full rounded-[10px]! font-[Cairo,sans-serif] font-bold text-[15px] cursor-pointer shadow-[0_6px_20px_rgba(2,62,138,.25)] mt-[6px]" onclick="saveSettings()">💾 حفظ الإعدادات</button>
 
-        <div class="settings-section" style="margin-top:20px">
-          <div class="settings-section-title">🗑️ إدارة البيانات</div>
-          <div class="settings-row">
-            <div><div class="settings-label">مسح جميع البيانات</div><div class="settings-sub">حذف كل الإعلانات + المستخدمين + الصور نهائياً</div></div>
+        <div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!" style="margin-top:20px">
+          <div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase">🗑️ إدارة البيانات</div>
+          <div class="flex items-center justify-between py-[12px] px-0 border-b border-b-[#f5f9ff] gap-[12px] last:border-b-0 last:pb-0">
+            <div><div class="text-[14px] font-bold text-[#1a2744]">مسح جميع البيانات</div><div class="text-[11px] text-[#3d4a5c] mt-[2px]">حذف كل الإعلانات + المستخدمين + الصور نهائياً</div></div>
             <button onclick="clearAllData()" style="background:linear-gradient(135deg,#e53e3e,#c53030);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(229,62,62,0.35)">🗑️ مسح الكل</button>
           </div>
         </div>
 
         <!-- ══ بيانات وهمية ══ -->
-        <div class="settings-section" style="margin-top:20px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #86efac;border-radius:16px;padding:18px">
-          <div class="settings-section-title" style="color:#166534">🏠 بيانات تجريبية (200 عقار)</div>
+        <div class="bg-white rounded-[22px]! p-[18px] mb-[14px] shadow-[0_1px_4px_rgba(10,22,40,.06)]! border-[1px]! border-[rgba(10,22,40,.06)]!" style="margin-top:20px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #86efac;border-radius:16px;padding:18px">
+          <div class="text-[12px] font-extrabold text-[#3d4a5c] tracking-[1px] mb-[14px] pb-[10px] border-b border-b-[#f0f7ff] uppercase" style="color:#166534">🏠 بيانات تجريبية (200 عقار)</div>
           <p style="font-size:12px;color:#166534;margin:6px 0 14px;line-height:1.7">
             يضيف 200 إعلان عقاري وهمي بصور شقق حقيقية متنوعة (غرف معيشة، غرف نوم، مطابخ، واجهات)، مناطق مختلفة، أسعار واقعية — مفيدة لعرض التطبيق على العملاء.
           </p>

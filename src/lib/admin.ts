@@ -245,6 +245,8 @@ function applySubAdminTabVisibility(u: AppUser) {
 export async function switchAdminTab(tab: string, btn?: HTMLElement) {
   document.querySelectorAll('.atab').forEach((b) => b.classList.remove('on'));
   if (btn) btn.classList.add('on');
+  /* نفس الأصل: مرّر التاب المختار عشان يظهر على الشاشة */
+  if (btn) { try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {} }
   document.querySelectorAll('.admin-tab-content').forEach((c) => c.classList.remove('active'));
   const tabEl = el('atab-' + tab);
   if (tabEl) tabEl.classList.add('active');
